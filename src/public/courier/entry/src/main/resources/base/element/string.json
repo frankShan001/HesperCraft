@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "鸿蒙应用工厂手机协作入口"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "安全配对个人工厂，提交应用任务并同步交付进度"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "长庚开物"
+    }
+  ]
+}

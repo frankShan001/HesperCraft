@@ -1,0 +1,15 @@
+{
+  "name": "harmony-factory-workspace",
+  "private": true,
+  "workspaces": [
+    "relay",
+    "foreman",
+    "devtools",
+    "catalog",
+    "control-plane"
+  ],
+  "scripts": {
+    "test": "node devtools/scripts/test.js",
+    "check": "node devtools/scripts/check-layout.js"
+  }
+}

@@ -1,0 +1,41 @@
+name: 应用更新
+description: 申请应用更新
+title: "[应用更新] "
+body:
+  - type: dropdown
+    id: action
+    attributes:
+      label: 申请类型
+      default: 0
+      options:
+        - 应用更新
+    validations:
+      required: true
+  - type: input
+    id: repository
+    attributes:
+      label: 源码仓库
+      description: 公开的 HTTPS 仓库地址
+    validations:
+      required: true
+  - type: input
+    id: subpath
+    attributes:
+      label: 工程目录
+      description: 根目录填 .；不确定时留空，以便选择多工程
+      placeholder: 根目录填 .，也可留空自动识别
+    validations:
+      required: false
+  - type: input
+    id: ref
+    attributes:
+      label: 目标版本
+      description: 填写 commit、tag 或其他 ref
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: 补充说明
+    validations:
+      required: false

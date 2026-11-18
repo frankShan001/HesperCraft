@@ -1,0 +1,35 @@
+[Unit]
+Description=HarmonyOS App Factory - Device Tunnel Service
+After=network.target
+
+[Service]
+Type=simple
+User=harmony-relay
+Group=harmony-relay
+ExecStart=/usr/local/bin/node /opt/harmony-factory/relay/src/server.js
+EnvironmentFile=/opt/harmony-factory/relay/private/relay.env
+Restart=always
+RestartSec=3
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ReadWritePaths=/opt/harmony-factory/relay/private
+ReadOnlyPaths=/opt/harmony-factory/relay/private/server-cert.pem /opt/harmony-factory/relay/private/server-key.pem /opt/harmony-factory/relay/private/relay.env
+InaccessiblePaths=-/opt/harmony-center -/etc/harmony-center -/var/lib/harmony-center -/var/lib/harmony-center-acme -/etc/letsencrypt -/var/lib/harmony-node -/var/lib/harmony-node-tools -/etc/harmony-node -/opt/harmony-factory/node
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LimitNOFILE=4096
+TasksMax=128
+MemoryHigh=128M
+MemoryMax=256M
+CPUQuota=50%
+
+[Install]
+WantedBy=multi-user.target

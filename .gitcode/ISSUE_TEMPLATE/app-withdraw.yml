@@ -1,0 +1,34 @@
+name: 撤回收录
+description: 申请撤回收录
+title: "[撤回收录] "
+body:
+  - type: dropdown
+    id: action
+    attributes:
+      label: 申请类型
+      default: 0
+      options:
+        - 撤回收录
+    validations:
+      required: true
+  - type: input
+    id: repository
+    attributes:
+      label: 源码仓库
+      description: 公开的 HTTPS 仓库地址
+    validations:
+      required: true
+  - type: input
+    id: subpath
+    attributes:
+      label: 工程目录
+      description: 根目录填 .；不确定时留空，以便选择多工程
+      placeholder: 根目录填 .，也可留空自动识别
+    validations:
+      required: false
+  - type: textarea
+    id: notes
+    attributes:
+      label: 补充说明
+    validations:
+      required: false

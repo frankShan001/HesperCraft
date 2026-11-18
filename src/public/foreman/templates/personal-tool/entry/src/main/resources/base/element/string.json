@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "个人工厂实验室"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "个人工厂实验室应用"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "个人工厂实验室"
+    }
+  ]
+}

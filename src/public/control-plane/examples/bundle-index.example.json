@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "release": {
+    "path": "release/harmony-node-example.tar.gz",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "runtimes": [
+    {
+      "kind": "node",
+      "path": "runtime/node-example.tar.xz",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "archiveRoot": "node-example"
+    },
+    {
+      "kind": "jdk",
+      "path": "runtime/jdk-example.tar.gz",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "archiveRoot": "jdk-17.0.21+9"
+    },
+    {
+      "kind": "harmony-clt",
+      "path": "runtime/clt-example.zip",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "archiveRoot": "command-line-tools"
+    }
+  ],
+  "wheels": [
+    {
+      "path": "wheels/REPLACE_WITH_EACH_LOCKED_WHEEL.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ],
+  "pnpm": [
+    {
+      "path": "pnpm/pnpm-10.28.2.tgz",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "path": "pnpm/pnpm-10.28.2.lock.json",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ],
+  "certbotWheels": [
+    {
+      "path": "certbot/certbot-5.4.0-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "path": "certbot/REPLACE_WITH_EACH_LOCKED_DEPENDENCY.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ],
+  "offlineCli": {
+    "manifest": {
+      "path": "cli/manifest.json",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "bundles": [
+      {
+        "path": "cli/codex-linux-x64-npm-cache.tar",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ]
+  },
+  "codeartsCli": {
+    "path": "cli/codearts-cn-linux-x64-native.tar.gz",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  }
+}

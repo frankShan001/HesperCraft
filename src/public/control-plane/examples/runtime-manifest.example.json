@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "artifacts": [
+    {
+      "kind": "node",
+      "path": "/var/cache/harmony-node/materials/runtime/node.tar.xz",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "archiveRoot": "REPLACE_NODE_ROOT"
+    },
+    {
+      "kind": "jdk",
+      "path": "/var/cache/harmony-node/materials/runtime/jdk.tar.gz",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "archiveRoot": "REPLACE_JDK_ROOT"
+    },
+    {
+      "kind": "harmony-clt",
+      "path": "/var/cache/harmony-node/materials/runtime/harmony-clt.zip",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "archiveRoot": "REPLACE_CLT_ROOT"
+    }
+  ]
+}

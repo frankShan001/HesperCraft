@@ -1,0 +1,81 @@
+# Workspace-local private configuration, signing inputs and generated data
+/local/
+# User-facing promotion is maintained locally and excluded from the public repository.
+/promotion/
+# Public center implementation and operator material remain private.
+/planning/
+/reports/
+/src/private/
+# Internal documentation is retained locally, not deleted.
+/docs/*202611*.md
+/docs/HANDOFF.md
+/docs/workspace-overview-internal.md
+/docs/project-architecture.md
+/docs/application-description.md
+/docs/git-registry-workflow.md
+/docs/git-registry-sync.md
+/docs/public-center-self-host.md
+/docs/public-center-acceptance.md
+/docs/operations.md
+/docs/verification.md
+/docs/open-source-readiness.md
+/docs/user-guide-evidence.md
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.cer
+*.csr
+*.p7b
+*.truststore
+*.flow
+**/material/
+**/build-profile.json5
+# Unsigned module/template build descriptions are maintained source.
+!/src/public/courier/entry/build-profile.json5
+!/src/public/courier/tests/fixtures/background_lab/entry/build-profile.json5
+!/src/public/examples/dice/entry/build-profile.json5
+!/src/public/examples/signing-demo/entry/build-profile.json5
+!/src/public/foreman/templates/personal-tool/build-profile.json5
+!/src/public/foreman/templates/personal-tool/entry/build-profile.json5
+**/local.properties
+
+# Module build outputs and tool state
+**/build/
+**/dist/
+**/.hvigor/
+**/.idea/
+**/oh_modules/
+**/node_modules/
+**/.venv/
+**/__pycache__/
+*.pyc
+*.egg-info/
+*.hap
+*.app
+*.log
+.arts/
+.codeartsdoer/
+
+# Per-node public trust input, generated before the private Courier build
+/src/public/courier/entry/src/main/resources/rawfile/relay-trust.json
+
+# Internal release audits and historical device/operator acceptance records
+/docs/publication-scope.md
+/docs/*-acceptance.md
+/docs/background-debugging.md
+
+# Screenshot capture provenance is internal evidence, not user documentation.
+/docs/assets/user-guide/captures.json
+
+# Internal design history and retired maintainer migration tools
+/docs/courier-1170-guide.md
+/docs/courier-immersive-design.md
+/docs/courier-mascot.md
+/docs/discovery-phone-deployment-20261108.md
+/docs/source-presentation-20261108.md
+/src/public/delivery/harmony_delivery/cloud_migration.py
+/src/public/delivery/harmony_delivery/cloud_identity_rebind.py
+/src/public/delivery/harmony_delivery/cloud_legacy_profile_rebind.py
+/src/public/delivery/tests/test_cloud_migration.py

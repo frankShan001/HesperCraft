@@ -1,0 +1,21 @@
+{
+  "title": "长庚开物",
+  "subtitle": "用自己的工厂，创造和分享鸿蒙应用",
+  "sections": [
+    {
+      "title": "从想法到应用",
+      "body": "在手机上描述需求，连接自己的计算节点，完成应用开发、构建和安装。"
+    },
+    {
+      "title": "发现开源作品",
+      "body": "浏览开源鸿蒙项目，查看源码并在自己的环境中构建。也可以将其他开源项目加入个人收藏。"
+    },
+    {
+      "title": "一起创造",
+      "body": "HesperCraft 是一个面向开发者和技术爱好者的开源项目，欢迎了解项目、参与共建和分享作品。"
+    }
+  ],
+  "repository": "https://gitcode.com/shansjl/HesperCraft",
+  "url": "https://gitcode.com/shansjl/HesperCraft",
+  "updatedAt": "2026-11-10"
+}

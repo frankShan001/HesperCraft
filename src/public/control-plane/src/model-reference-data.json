@@ -1,0 +1,33 @@
+{
+  "checkedAt": "2026-11-13",
+  "models": [
+    {
+      "ids": ["glm-5.3"],
+      "inputModalities": ["text"],
+      "outputModalities": ["text"],
+      "multimodal": false,
+      "source": "https://docs.bigmodel.cn/cn/guide/models/text/glm-5.3"
+    },
+    {
+      "ids": ["glm-5.3-flash", "glm-5.3-flashx", "glm-5.3-flashx-legal"],
+      "inputModalities": ["text", "image", "video", "file"],
+      "outputModalities": ["text"],
+      "multimodal": true,
+      "source": "https://docs.bigmodel.cn/cn/guide/models/vlm/glm-5.3-flash"
+    },
+    {
+      "ids": ["deepseek-v4-pro", "deepseek-v4-pro-0813"],
+      "inputModalities": ["text"],
+      "outputModalities": ["text"],
+      "multimodal": false,
+      "source": "https://api-docs.deepseek.com/quick_start/pricing/"
+    },
+    {
+      "ids": ["deepseek-flash", "deepseek-v4.1-flash", "deepseek-v4.1-flash-1017"],
+      "inputModalities": ["text", "image"],
+      "outputModalities": ["text"],
+      "multimodal": true,
+      "source": "https://api-docs.deepseek.com/quick_start/pricing/"
+    }
+  ]
+}

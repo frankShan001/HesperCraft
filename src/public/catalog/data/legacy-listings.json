@@ -1,0 +1,534 @@
+{
+  "app.a6601a82b76f6d29d37f1b24": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSer-AdventureWheel",
+    "subPath": "",
+    "commit": "1a13362905ba1737beadcd35d8f685d4b2653a84",
+    "bundleType": "atomicService",
+    "publishedAt": "2026-11-09T01:02:23+08:00"
+  },
+  "app.cb09cb051f0a3ce36cb78911": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-Translation",
+    "subPath": "",
+    "commit": "ff748e4399ccfe6f3819bf98d52e04e9484466b1",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.3635231972e0cf6f2a80360e": {
+    "repository": "https://gitcode.com/harmony-practice-center/Recipes",
+    "subPath": "",
+    "commit": "9b569d32fa6fb38f719644d41c8b61bd3513ce55",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.ffe74189ed49299f5bd80bf3": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-ArtTraining",
+    "subPath": "Application",
+    "commit": "8f5415b2046280c5218de483121143e999d8933d",
+    "bundleType": "atomicService",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.b033bcef2db829eafe66ddb2": {
+    "repository": "https://gitcode.com/harmony-practice-center/2048",
+    "subPath": "",
+    "commit": "f9f6ebebcfce2b47704f318c78ddbddd60252adb",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.cba0757b8591c854a1be1ae0": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APP-OBSCloudAlbum",
+    "subPath": "",
+    "commit": "eb4162c9d8f7d67a455d91112f15570acf79ef54",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.309176fd398b0861fd7885da": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-Weather",
+    "subPath": "",
+    "commit": "270a15f92071cc61b2c1c339545eb5616b452fcb",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.bfafd3dfa4ab14f3e2617b96": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-MoneyTrack",
+    "subPath": "",
+    "commit": "c6852f774d6341871e0a72de211e2b9623c1932e",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.c9a6f703f524b0b55f7d8cc6": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-TouristAttraction",
+    "subPath": "",
+    "commit": "dda3bfbc1d6c52ec72d179b34d52ff4e5efa5f64",
+    "bundleType": "atomicService",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.0a506a12dc37635ecc64855f": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-Exam",
+    "subPath": "",
+    "commit": "55fa5a546d5d2f8fd87080e9f128ba2f85cab385",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.425cc437244e19c255c17d60": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-Music",
+    "subPath": "",
+    "commit": "6204d77fdb78bfe448ef0d131d808f296485c976",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.9ab80c3977ff66cf7173709c": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-Painting",
+    "subPath": "",
+    "commit": "b0f6c137886ae1eefb78346b5538b4fa65455f32",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.6aabc7bb0a93ab213f79552c": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-calculator",
+    "subPath": "",
+    "commit": "d9bfa02514d30136c9bc9355cb403e70c9ce720d",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.eab3bc0a74c0abd6e93253ff": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-SchoolLife",
+    "subPath": "",
+    "commit": "75ca92c0b38511c8218349a4804f625bb93f4b3d",
+    "bundleType": "atomicService",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.f713d23d34ded1f6d3af8bc6": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-SocialDating",
+    "subPath": "",
+    "commit": "2e45bf8fcc96e101a7eb861e60c7227ec5897f81",
+    "bundleType": "atomicService",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.0e21147b1734ac14dda1fb7d": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-Course",
+    "subPath": "",
+    "commit": "7801d641de1130364a9dba6f62bcf57e3fe3b88a",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.be030e10382f28fb4cb35de9": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APP-memory-card-game",
+    "subPath": "harmony_app",
+    "commit": "d8ef67fade1df9a25703262c8f22b439b391b81a",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.4f425803a510c31e0564609f": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSer-pixel-paint",
+    "subPath": "meta_service",
+    "commit": "a45f39d667db7cff269688948f2d7052f404b61a",
+    "bundleType": "atomicService",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.7862381691b783df39bc4b94": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APP-voice-assistant",
+    "subPath": "harmony_app",
+    "commit": "3588a5c5a855a42e135966eccde09bb6062287d2",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.02da463ec592b93465ea6bf1": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-Calendar",
+    "subPath": "",
+    "commit": "0388861d6a20466c4b51c69bfb5e8399714daebc",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.e19f98b7b89a8a7982826df3": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-ReservationQueue",
+    "subPath": "",
+    "commit": "bc68735f84bf549be3312a834cf7a48ec961fdf0",
+    "bundleType": "atomicService",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.03519f1e06bb331a516f112e": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-children-education",
+    "subPath": "",
+    "commit": "37b2bf6a5a3cc5d03469d485b609cf054e359a12",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.f506aacbf9eb3fb3385174b1": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APP-gomoku",
+    "subPath": "harmony_app",
+    "commit": "a457ef0803faf9ab4cfef15d45ee1e814a93d931",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.33441b9eafa26b67c3412c3a": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APP-Moonlight-Post",
+    "subPath": "",
+    "commit": "b17ee8f6968d8f8944774c16fc64d857dbe3d3f9",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.771a33fd261c11a4b43d4807": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APP-mortgage-calculator",
+    "subPath": "harmony_app",
+    "commit": "145213f15aed2d1f672109302715bb8e499fed7f",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.3ff8c9d17418fd7a8d360f8c": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-conference",
+    "subPath": "",
+    "commit": "c2247ddd28b3ee8fee475b2d323176fa7417683f",
+    "bundleType": "atomicService",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.33abfe345e66be0a1689f0f8": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-ShoppingMall",
+    "subPath": "",
+    "commit": "b59cea67ac376bbbc7d804317dc4eea66141842a",
+    "bundleType": "atomicService",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.53efd8144625c7aeab9cffaf": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSer-algorithm",
+    "subPath": "meta_service",
+    "commit": "3e4d99af64c4a0b36bb5a70f9b177d63eb0b4b4d",
+    "bundleType": "atomicService",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.6c6c0aa9e68dc6b32385b481": {
+    "repository": "https://gitcode.com/harmony-practice-center/Harmony-APP-sudoku",
+    "subPath": "harmony_app",
+    "commit": "acb01c36668df67b648cb2121918504be9fc2d4c",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.a1155331dbf05bee6f13517d": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APP-tomato-timer",
+    "subPath": "harmony_app",
+    "commit": "26972a6e9eebbb44768d5ea17475fbff8f122d13",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.964e033caaf8dbed2d6939a2": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-Parking",
+    "subPath": "",
+    "commit": "3d5e94caa792fa006da5ebb047c5f41837526fc7",
+    "bundleType": "atomicService",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.ab49d8bb8d1f9c8565c88b44": {
+    "repository": "https://gitcode.com/harmony-practice-center/word-check-in",
+    "subPath": "harmony_app",
+    "commit": "cb94f80f66a0e7cd451a85ac60ae560e67dcd075",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.85a6fcaebdf3a61dbec3ee4b": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APP-Inspiration-Note",
+    "subPath": "",
+    "commit": "6759376fe231a02cad95d73bfb90361d2cd7fff7",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.a9fe3ef663d4f7c400ba1b07": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-MedicalCare",
+    "subPath": "",
+    "commit": "7d1fdcdf636704cd51f7567c639ec819057b3db6",
+    "bundleType": "atomicService",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.083d9ee0bea73d60f6a4b78b": {
+    "repository": "https://gitcode.com/harmony-practice-center/todo_list",
+    "subPath": "harmony_app",
+    "commit": "859fb3504656cba108971f9a734acf233bf9fca9",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.b3aae21b0dc879d81b410289": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-MuseumTicket",
+    "subPath": "",
+    "commit": "e14ac75b2b5aeef2fa0e71d0345b0a1fcd1e7ee2",
+    "bundleType": "atomicService",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.3dac2fe6340c27400820e847": {
+    "repository": "https://gitcode.com/harmony-practice-center/account_book",
+    "subPath": "harmony_app",
+    "commit": "55999f735197b6e482b5eb400468a1d63b35757f",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.e5437ddee7f49c0d45d1b809": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-HouseholdService",
+    "subPath": "",
+    "commit": "b8b91f3266377b4ea8d46f23106ba4f29e20f5e0",
+    "bundleType": "atomicService",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.208491ba831e3cd38266e0d6": {
+    "repository": "https://gitcode.com/harmony-practice-center/check-in",
+    "subPath": "harmony_app",
+    "commit": "36b2b8635ad52b3c7b5abc81c853647876fe98c8",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.ac5d88b206e042c58f6f5719": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-LifeBeauty",
+    "subPath": "",
+    "commit": "b072a37844919abca1e7b610a8a76aaea71262c1",
+    "bundleType": "atomicService",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.4025f3f272c94617fb56a428": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-FitnessCenter",
+    "subPath": "",
+    "commit": "c07bd2d4e25d46b548049ca341b3357e009f3d14",
+    "bundleType": "atomicService",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.3d1811a16efa2f0f4645ffb9": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-AtomicMall",
+    "subPath": "",
+    "commit": "768796356dfd78322d700f64261af3cfbb30fa3c",
+    "bundleType": "atomicService",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.9c08ef2a271d79082897487b": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-CateringOrders",
+    "subPath": "",
+    "commit": "b030701c738472d0eff0440fb21fff94802fb5a5",
+    "bundleType": "atomicService",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.9c2fb6b3072fed13b3b90eec": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-TravelGuide",
+    "subPath": "",
+    "commit": "5d47952938ae89866facf1ead2de84a5120d3e81",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.5a02a5f9bb558526e0fdff51": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-AdministrativeAffairs",
+    "subPath": "Application",
+    "commit": "38a0028f14122b87098694336bcbd6550625dbcb",
+    "bundleType": "atomicService",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.7a6d7262924bdfa78f3874ce": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-StepCount",
+    "subPath": "",
+    "commit": "792e29f7eee19342fb134b27b678d4d8cad55a22",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.31ebdc8800d2342e608fb384": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-Takeaway",
+    "subPath": "",
+    "commit": "16d9578a5e97e27aa4e040ba86c7c955b0ede764",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.22b7121fd385fc7e24303db0": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-Recycling",
+    "subPath": "",
+    "commit": "bf8542cc488e58893404a45a967c4e512ab9768e",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.3660dd62b6fef64c1dad4a18": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-Recipes",
+    "subPath": "",
+    "commit": "91eef0c500e163e39d7f55c701976051a4825fc0",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.c63ce4b96253cc032d6ef842": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-Loans",
+    "subPath": "",
+    "commit": "5b7c124f428b4eaf5d22c7294c1a9ae96cda7fa0",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.9fbb9f8bb98acbddf0474fd9": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-HomeStay",
+    "subPath": "",
+    "commit": "79e6a63dc83f097933ed319d34426de8219d8cbe",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.7995902466a951da91a4fdda": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-GovernmentService",
+    "subPath": "Application",
+    "commit": "21f6fb769ddffc8b19edb20ec34cf5826727bcf1",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.f4068154f9b66597f9a18432": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-HealthManagement",
+    "subPath": "",
+    "commit": "bc8cf6e363315492b886e6f13e54a8ead1bc939f",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.578ddfb36e05bba1eb331ce3": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-FullServiceHotel",
+    "subPath": "",
+    "commit": "f33210ab94b1bd1910201d7cfc574f6333959981",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.4a48ced97f816e83b27ebe1c": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-ExerciseAndFitness",
+    "subPath": "",
+    "commit": "b0498066195306dd5f9d7e42c7c9926ff545a5e1",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.c9a7f5e9b9bc85c0e87ecc80": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-Express",
+    "subPath": "",
+    "commit": "219f040f5447669175e0461feb5e159bc9308bf0",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.7e42fd57cd902694821d5690": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-ComprehensiveMall",
+    "subPath": "",
+    "commit": "e6056080cc644668dd54625c437ef14691ace6ec",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.85e2fa6cae64a8db22f48874": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-Community",
+    "subPath": "",
+    "commit": "e00709640661651f3cd31143e997d8159970c4fe",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.93ba63d9f9b9fb74a3cf88a2": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-CouponsModule",
+    "subPath": "",
+    "commit": "7e874dc7b7110347ff4f03ad90255a356bd65fdb",
+    "bundleType": "atomicService",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.84a98edc103152a60d83cb60": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-FinancialManagement",
+    "subPath": "",
+    "commit": "e95eab0f60c012bf1d9265177c8af64f29385a83",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.1940a7aa903336ca635cb16b": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-rentandbuy",
+    "subPath": "",
+    "commit": "1e6acfa4e0165851e69276b464a31c234adc8e41",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.4920f9e8145fbfe824256ac0": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-home-decoration",
+    "subPath": "",
+    "commit": "11804727b76e9ce372186954e5cf9b71cad80e85",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.e806f2692e66a90fe66452b9": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-metro",
+    "subPath": "",
+    "commit": "6047be31255e63b2a84507dce353013d436c9df7",
+    "bundleType": "atomicService",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.79b01a822483eda568efbac2": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-airtrip",
+    "subPath": "",
+    "commit": "be8f886a7b6552cc79ba3c67e1235ca2e8daf0eb",
+    "bundleType": "atomicService",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.4bb477d3b6a7069bd37f9156": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-bustravel",
+    "subPath": "",
+    "commit": "8e4922bce4bc1e83c7cb6f7d6487ea81e9ef6548",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.18752b8dba551ce8e45935a3": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-comprehensive-news",
+    "subPath": "",
+    "commit": "d8704b0ececa98fb27144044ef239fef6d48ef5d",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.96c2834d7ab66188be1fc505": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSerTMPL-news",
+    "subPath": "",
+    "commit": "6fc02f2b7366219c72ff8a30ebaadac174a6e414",
+    "bundleType": "atomicService",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.883a0c1220176512b9264b50": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-car-beauty-care",
+    "subPath": "",
+    "commit": "89a27cafdb1beca0a6882dac21117f86dd438424",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.c0659028e73e845c04b9eed5": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-enterprise-recruitment",
+    "subPath": "",
+    "commit": "3a002d0cedd2d34422cf3f26e96150f97baa65a5",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.a6137265ea367a6107706882": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-postpartum-carecenter",
+    "subPath": "",
+    "commit": "fe55c4ec0bb94f78de24200e7c08545fe4ef4109",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.9c1b8ce5d6a24403541041dc": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSer-movie-seat-selection",
+    "subPath": "meta_service",
+    "commit": "5d8e26465fd56ec65ee7c7390cb36f8d9a03ae76",
+    "bundleType": "atomicService",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.59eaf728e57b6b87c6d73b80": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSer-multi-server",
+    "subPath": "harmony_app",
+    "commit": "0f91df1e49a5f0f3dade4a02d3c4d1624eb6acb1",
+    "bundleType": "atomicService",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.c96b86c20d2f8676bbcae7f7": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSer-smarthome",
+    "subPath": "meta_service",
+    "commit": "3f1199f7af191f73167db6c12d197ee23d1f3abe",
+    "bundleType": "atomicService",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.c636b04502ab12e716a688c2": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-AtomSer-airport-guide",
+    "subPath": "harmony_app",
+    "commit": "9414bf8fdf4183cf07e7f988fb5606e4f51fb2a2",
+    "bundleType": "atomicService",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.af2980d88d9c4504e5875927": {
+    "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APP-drink-record",
+    "subPath": "harmony_app",
+    "commit": "163eefdf3df8969865ee4b6809d4dbef5b881a94",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  },
+  "app.dbe1778e34f258a2f2846472": {
+    "repository": "https://gitcode.com/harmony-practice-center/treehole",
+    "subPath": "harmony_app",
+    "commit": "f17814eaf4851b888fe921e3942b593e4b65c31b",
+    "bundleType": "app",
+    "publishedAt": "2026-11-09T19:49:39+08:00"
+  }
+}

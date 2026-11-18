@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <title>连接手机 · 长庚开物</title>
+  <link rel="stylesheet" href="/first-connect/styles.css">
+  <script src="/first-connect/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <div id="notice" class="notice" role="status" aria-live="polite">正在检查连接状态…</div>
+    <header><span class="eyebrow">首次连接</span><h1>把手机连接到你的云端工作室</h1><p>按下面的步骤操作。此页面会等待手机连接和系统授权，不会自动安装应用。</p></header>
+    <section class="card" aria-labelledby="vpn-title">
+      <div class="step">1</div><div><h2 id="vpn-title">连接安全网络</h2>
+      <p>先下载 CA 证书。在手机中打开 <strong>设置 → 隐私和安全 → 高级 → 证书与凭据 → 从存储安装 → CA 证书</strong>，选择刚下载的证书。不同系统的菜单名称可能不同，也可在设置中搜索“证书”。</p>
+      <a id="ca-link" class="button secondary" href="/first-connect/ca.cer">下载 CA 证书</a>
+      <p>在手机设置中搜索 <strong>VPN</strong> 并添加 VPN，按以下内容填写。IPSec CA 证书选择刚安装的 CA 证书；服务器证书由服务器提供。若找不到 VPN、IKEv2 或证书安装选项，请在系统设置中搜索相应名称；如果系统不支持，请暂停操作并检查设备和系统版本。</p>
+      <dl id="vpn-details"><div><dt>服务器</dt><dd id="vpn-server">等待工作室提供</dd></div><div><dt>类型</dt><dd id="vpn-type">等待工作室提供</dd></div><div><dt>用户名</dt><dd id="vpn-username">等待工作室提供</dd></div><div><dt>密码</dt><dd id="vpn-password">等待工作室提供</dd></div><div><dt>IPSec 标识</dt><dd id="vpn-id">等待工作室提供</dd></div></dl>
+      <div class="copy-actions"><button type="button" class="secondary" id="copy-username" disabled>复制用户名</button> <button type="button" class="secondary" id="copy-password" disabled>复制 VPN 密码</button></div>
+      <p id="copy-status" class="hint" role="status" aria-live="polite">密码请直接复制粘贴，避免手工输入或带入空格。IPSec 标识与用户名相同。</p>
+      <p class="hint">连接信息仅用于本次连接，请勿分享本页或截图。连接成功后返回此页。</p></div>
+    </section>
+    <section class="card" aria-labelledby="device-title">
+      <div class="step">2</div><div><h2 id="device-title">打开无线调试</h2>
+      <p>在手机设置中开启开发者选项和无线调试。保持手机连接 Wi-Fi，在无线调试页面找到显示的端口号并填入下方；手机地址由工作室确定，无需填写 IP。</p>
+      <form id="connect-form"><label for="port">无线调试端口</label><div class="input-row"><input id="port" name="port" type="number" inputmode="numeric" min="1024" max="65535" required placeholder="例如 5555"><button type="submit" id="connect-button" disabled>连接手机</button></div><p class="hint">请输入 1024–65535 的整数。若端口变化，请重新填写。</p></form>
+      <p>连接时留意手机弹出的调试授权提示，确认来自自己的工作室后选择允许。找不到无线调试时，可在设置中搜索“开发者选项”或“无线调试”。</p></div>
+    </section>
+    <section class="card" aria-labelledby="install-title">
+      <div class="step">3</div><div><h2 id="install-title">准备并安装快递员</h2>
+      <p id="install-help">连接并授权后，工作室会检查签名准备情况。仅在准备就绪后，由你主动开始安装。</p>
+      <button type="button" id="install-button" disabled>安装快递员</button><p class="hint">只有工作室独立核对手机上的安装结果后，页面才会显示安装成功。</p></div>
+    </section>
+    <section class="help"><h2>遇到问题？</h2><p>保持页面打开并检查 VPN、Wi-Fi 和无线调试；授权提示消失时，可重新连接。错误提示会给出下一步操作。若会话过期，请从自己的工作室重新获取二维码。</p></section>
+  </main>
+</body>
+</html>

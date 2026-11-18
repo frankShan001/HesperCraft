@@ -1,0 +1,8 @@
+{
+  "name": "@harmony-factory/relay",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Device tunnel and message relay",
+  "main": "src/server.js",
+  "scripts": { "start": "node src/server.js" }
+}

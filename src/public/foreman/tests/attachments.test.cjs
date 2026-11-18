@@ -1,0 +1,35 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const os=require('node:os');
+const path=require('node:path');
+const crypto=require('node:crypto');
+const {Attachments}=require('../src/attachments');
+const {TaskStore}=require('../src/tasks');
+const {parseWorkspace}=require('../src/wire');
+test('scoped upload, wire chunks, durable references and conflict',t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'foreman-attachments-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const a=new Attachments(dir),scope={ownerId:'owner',deviceId:'device'};
+ const b=Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),Buffer.alloc(8000,1)]),sha256=crypto.createHash('sha256').update(b).digest('hex');
+ const call=(op,args,extra={})=>a.handle({...scope,...extra,op,args});
+ const {uploadId}=call('attachments.begin',{mimeType:'image/png',bytes:b.length,sha256});
+ const contentBase64=b.subarray(0,6144).toString('base64');
+ parseWorkspace(JSON.stringify({version:1,requestId:'r',...scope,op:'attachments.put',args:{uploadId,offset:0,contentBase64}}));
+ assert.throws(()=>call('attachments.put',{uploadId,offset:0,contentBase64},{deviceId:'other'}));
+ assert.equal(call('attachments.put',{uploadId,offset:0,contentBase64}).nextOffset,6144);
+ assert.throws(()=>call('attachments.put',{uploadId,offset:0,contentBase64}));
+ call('attachments.put',{uploadId,offset:6144,contentBase64:b.subarray(6144).toString('base64')});
+ const {attachment}=call('attachments.commit',{uploadId});
+ assert.equal(call('attachments.get',{id:attachment.id,offset:0}).nextOffset,6144);
+ assert.throws(()=>a.resolve({...scope,deviceId:'other'},[attachment.id]));
+ const store=new TaskStore(dir),req={...scope,requestId:'r',sessionId:'s',kind:'chat',text:'hello',attachments:[attachment]};
+ store.create(req);assert.throws(()=>store.create({...req,attachments:[{...attachment,sha256:'0'.repeat(64)}]}));store.close();
+ const reopened=new TaskStore(dir);assert.equal(reopened.findRequest('owner','device','r').attachments[0].sha256,sha256);reopened.close();
+});
+test('rejects mismatched image type and digest',t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'foreman-attachments-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const a=new Attachments(dir),scope={ownerId:'a',deviceId:'b'},b=Buffer.from('not an image');
+ const call=(op,args)=>a.handle({...scope,op,args});const {uploadId}=call('attachments.begin',{mimeType:'image/png',bytes:b.length,sha256:crypto.createHash('sha256').update(b).digest('hex')});
+ call('attachments.put',{uploadId,offset:0,contentBase64:b.toString('base64')});assert.throws(()=>call('attachments.commit',{uploadId}));
+});

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "workspaceRoot": "local/workspaces/tasks",
+  "versionLedger": "local/state/pipeline-versions.json",
+  "defaultAppId": "",
+  "devEcoHome": "C:/Program Files/Huawei/DevEco Studio",
+  "pythonExecutable": "py",
+  "deviceTransport": "ssh",
+  "hdcTarget": "127.0.0.1:7101",
+  "identities": {}
+}

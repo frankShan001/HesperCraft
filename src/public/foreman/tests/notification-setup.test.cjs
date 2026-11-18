@@ -1,0 +1,21 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const os = require('node:os');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const {install,doctor} = require('../src/notifications/setup-cli');
+test('setup validates project and key, never overwrites, and reports unverified', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(),'push-setup-')); t.after(()=>fs.rm(root,{recursive:true,force:true}));
+  const target=path.join(root,'push'); await fs.mkdir(target,{mode:0o700});
+  const source=path.join(root,'account.json');
+  const key=crypto.generateKeyPairSync('rsa',{modulusLength:2048}).privateKey.export({type:'pkcs8',format:'pem'});
+  await fs.writeFile(source,JSON.stringify({project_id:'123456',key_id:'key1',sub_account:'subject',private_key:key}),{mode:0o600});
+  const args={directory:target,accountPath:source,projectId:'123456',category:'SERVICE',mode:'test',entitlementConfirmed:true};
+  await assert.rejects(install({...args,projectId:'654321'}),{code:'E_PUSH_SERVICE_ACCOUNT'});
+  const result=await install(args); assert.equal(result.code,'PUSH_CONFIGURED_UNVERIFIED');
+  assert.equal((await doctor(result.configPath)).ready,true);
+  await assert.rejects(install(args),{code:'E_PUSH_ALREADY_EXISTS'});
+  assert.equal((await doctor(result.configPath)).ready,true);
+});

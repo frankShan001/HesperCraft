@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Application intake request",
+  "type": "object",
+  "required": [
+    "action",
+    "repository"
+  ],
+  "properties": {
+    "action": {
+      "enum": [
+        "create",
+        "update",
+        "withdraw"
+      ]
+    },
+    "repository": {
+      "type": "string",
+      "format": "uri"
+    },
+    "subPath": {
+      "type": "string"
+    },
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 8192
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "enum": [
+              "create",
+              "update"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "ref"
+        ]
+      },
+      "else": {
+        "properties": {
+          "ref": {
+            "maxLength": 0
+          }
+        }
+      }
+    }
+  ],
+  "additionalProperties": false,
+  "$comment": "公开投稿字段；身份上下文由托管平台提供，不由开发者填写。"
+}

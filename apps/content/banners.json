@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "banners": [
+    {"id":"project","title":"长庚开物","subtitle":"用自己的工厂，创造和分享鸿蒙应用","image":"images/project-banner.png","target":{"kind":"project"}},
+    {"id":"practice-center","title":"鸿蒙开发实践中心","subtitle":"发现更多开源鸿蒙案例","image":"images/cases-banner.png","target":{"kind":"developer","developerId":"https://gitcode.com/harmony-practice-center"}}
+  ]
+}

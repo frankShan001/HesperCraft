@@ -1,0 +1,173 @@
+{
+  "color": [
+    { "name": "theme_frosted", "value": "#B3F5F7F8" },
+    { "name": "anime_frosted", "value": "#B3F9FCFA" },
+    {
+      "name": "start_window_background",
+      "value": "#EDF7F1"
+    },
+    {
+      "name": "theme_canvas",
+      "value": "#F5F7F8"
+    },
+    {
+      "name": "theme_surface",
+      "value": "#E8FFFFFF"
+    },
+    {
+      "name": "theme_ink",
+      "value": "#172B35"
+    },
+    {
+      "name": "theme_secondary",
+      "value": "#526872"
+    },
+    {
+      "name": "theme_faint",
+      "value": "#526670"
+    },
+    {
+      "name": "theme_blue",
+      "value": "#006E67"
+    },
+    {
+      "name": "theme_blue_tint",
+      "value": "#E4F4F1"
+    },
+    {
+      "name": "theme_green",
+      "value": "#0D7163"
+    },
+    {
+      "name": "theme_green_tint",
+      "value": "#E3F2EC"
+    },
+    {
+      "name": "theme_amber",
+      "value": "#945A0A"
+    },
+    {
+      "name": "theme_amber_tint",
+      "value": "#FFF4E4"
+    },
+    {
+      "name": "theme_border",
+      "value": "#DDE5E8"
+    },
+    {
+      "name": "theme_red",
+      "value": "#B23B43"
+    },
+    {
+      "name": "theme_glass",
+      "value": "#D9FFFFFF"
+    },
+    {
+      "name": "theme_glass_edge",
+      "value": "#CCFFFFFF"
+    },
+    {
+      "name": "theme_glow_top",
+      "value": "#D7F0EA"
+    },
+    {
+      "name": "theme_glow_bottom",
+      "value": "#E8F1F5"
+    },
+    {
+      "name": "theme_shadow",
+      "value": "#242E5D62"
+    },
+    {
+      "name": "anime_canvas",
+      "value": "#EDF7F1"
+    },
+    {
+      "name": "anime_surface",
+      "value": "#E6F9FCFA"
+    },
+    {
+      "name": "anime_ink",
+      "value": "#223C36"
+    },
+    {
+      "name": "anime_secondary",
+      "value": "#586D65"
+    },
+    {
+      "name": "anime_faint",
+      "value": "#586D65"
+    },
+    {
+      "name": "anime_blue",
+      "value": "#14746A"
+    },
+    {
+      "name": "anime_blue_tint",
+      "value": "#DDEFEA"
+    },
+    {
+      "name": "anime_green",
+      "value": "#23776C"
+    },
+    {
+      "name": "anime_green_tint",
+      "value": "#E2F4ED"
+    },
+    {
+      "name": "anime_amber",
+      "value": "#8C5A16"
+    },
+    {
+      "name": "anime_amber_tint",
+      "value": "#FFF0DA"
+    },
+    {
+      "name": "anime_border",
+      "value": "#D2E5DD"
+    },
+    {
+      "name": "anime_red",
+      "value": "#AA3651"
+    },
+    {
+      "name": "anime_glass",
+      "value": "#D1F9FCFA"
+    },
+    {
+      "name": "anime_glass_edge",
+      "value": "#E6F9FCFA"
+    },
+    {
+      "name": "anime_glow_top",
+      "value": "#EDF7F1"
+    },
+    {
+      "name": "anime_glow_bottom",
+      "value": "#D8EEE7"
+    },
+    {
+      "name": "anime_shadow",
+      "value": "#20223C36"
+    },
+    {"name": "starry_canvas", "value": "#101C2D"},
+    {"name": "starry_surface", "value": "#E6203145"},
+    {"name": "starry_ink", "value": "#E6F0F1"},
+    {"name": "starry_secondary", "value": "#A5B8C8"},
+    {"name": "starry_faint", "value": "#A5B8C8"},
+    {"name": "starry_blue", "value": "#65D7C8"},
+    {"name": "starry_blue_tint", "value": "#294B50"},
+    {"name": "starry_green", "value": "#9BD7AE"},
+    {"name": "starry_green_tint", "value": "#284537"},
+    {"name": "starry_amber", "value": "#F4C181"},
+    {"name": "starry_amber_tint", "value": "#493A26"},
+    {"name": "starry_border", "value": "#354A5F"},
+    {"name": "starry_red", "value": "#FF9397"},
+    {"name": "starry_glass", "value": "#D9203145"},
+    {"name": "starry_frosted", "value": "#D1203145"},
+    {"name": "starry_glass_edge", "value": "#80577589"},
+    {"name": "starry_glow_top", "value": "#101C2D"},
+    {"name": "starry_glow_bottom", "value": "#192D3F"},
+    {"name": "starry_shadow", "value": "#44050C15"}
+  ]
+}

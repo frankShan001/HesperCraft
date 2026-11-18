@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "harmony-factory-delivery"
+version = "0.1.0"
+description = "Build, deployment and device diagnostics for a personal HarmonyOS factory"
+requires-python = ">=3.10"
+dependencies = ["paramiko", "json5>=0.12,<1", "cryptography>=42"]
+
+[project.scripts]
+harmony-delivery = "harmony_delivery.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["harmony_delivery*"]

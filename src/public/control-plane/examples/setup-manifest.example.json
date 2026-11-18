@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "package": {
+    "path": "/var/cache/harmony-node/materials/package/harmony-node-0.0.0-example.tar.gz",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "runtimeManifest": {
+    "path": "/var/cache/harmony-node/materials/runtime/manifest.json",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "wheelhouse": "/var/cache/harmony-node/materials/wheels",
+  "wheels": [
+    {
+      "name": "paramiko-5.1.0-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "json5-0.17.3-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "cryptography-44.0.3-REPLACE_WITH_REAL_PLATFORM_TAG.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "bcrypt-3.2.2-REPLACE_WITH_REAL_PLATFORM_TAG.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "invoke-3.0.3-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "PyNaCl-1.6.2-REPLACE_WITH_REAL_PLATFORM_TAG.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "cffi-2.1.1-REPLACE_WITH_REAL_PLATFORM_TAG.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "pycparser-3.11-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ],
+  "pnpmDirectory": "/var/cache/harmony-node/materials/pnpm",
+  "origin": "",
+  "browserOrigin": "",
+  "mobilePort": 8766,
+  "downloads": [
+    {
+      "name": "package/harmony-node-0.0.0-example.tar.gz",
+      "url": "https://publisher.example.invalid/replace/package/harmony-node-0.0.0-example.tar.gz",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "licenseAccepted": false
+    },
+    {
+      "name": "runtime/manifest.json",
+      "url": "https://publisher.example.invalid/replace/runtime/manifest.json",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "licenseAccepted": false
+    },
+    {
+      "name": "runtime/node.tar.xz",
+      "url": "https://publisher.example.invalid/replace/runtime/node.tar.xz",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "licenseAccepted": false
+    },
+    {
+      "name": "runtime/jdk.tar.gz",
+      "url": "https://publisher.example.invalid/replace/runtime/jdk.tar.gz",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "licenseAccepted": false
+    },
+    {
+      "name": "runtime/harmony-clt.zip",
+      "url": "https://publisher.example.invalid/replace/runtime/harmony-clt.zip",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "licenseAccepted": false
+    },
+    {
+      "name": "pnpm/pnpm-10.28.2.tgz",
+      "url": "https://publisher.example.invalid/replace/pnpm/pnpm-10.28.2.tgz",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "licenseAccepted": false
+    },
+    {
+      "name": "pnpm/pnpm-10.28.2.lock.json",
+      "url": "https://publisher.example.invalid/replace/pnpm/pnpm-10.28.2.lock.json",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "licenseAccepted": false
+    },
+    {
+      "name": "wheels/paramiko-5.1.0-py3-none-any.whl",
+      "url": "https://publisher.example.invalid/replace/wheels/paramiko-5.1.0-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "licenseAccepted": false
+    },
+    {
+      "name": "wheels/json5-0.17.3-py3-none-any.whl",
+      "url": "https://publisher.example.invalid/replace/wheels/json5-0.17.3-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "licenseAccepted": false
+    },
+    {
+      "name": "wheels/cryptography-44.0.3-REPLACE_WITH_REAL_PLATFORM_TAG.whl",
+      "url": "https://publisher.example.invalid/replace/wheels/cryptography-44.0.3-REPLACE_WITH_REAL_PLATFORM_TAG.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "licenseAccepted": false
+    },
+    {
+      "name": "wheels/bcrypt-3.2.2-REPLACE_WITH_REAL_PLATFORM_TAG.whl",
+      "url": "https://publisher.example.invalid/replace/wheels/bcrypt-3.2.2-REPLACE_WITH_REAL_PLATFORM_TAG.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "licenseAccepted": false
+    },
+    {
+      "name": "wheels/invoke-3.0.3-py3-none-any.whl",
+      "url": "https://publisher.example.invalid/replace/wheels/invoke-3.0.3-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "licenseAccepted": false
+    },
+    {
+      "name": "wheels/PyNaCl-1.6.2-REPLACE_WITH_REAL_PLATFORM_TAG.whl",
+      "url": "https://publisher.example.invalid/replace/wheels/PyNaCl-1.6.2-REPLACE_WITH_REAL_PLATFORM_TAG.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "licenseAccepted": false
+    },
+    {
+      "name": "wheels/cffi-2.1.1-REPLACE_WITH_REAL_PLATFORM_TAG.whl",
+      "url": "https://publisher.example.invalid/replace/wheels/cffi-2.1.1-REPLACE_WITH_REAL_PLATFORM_TAG.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "licenseAccepted": false
+    },
+    {
+      "name": "wheels/pycparser-3.11-py3-none-any.whl",
+      "url": "https://publisher.example.invalid/replace/wheels/pycparser-3.11-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "licenseAccepted": false
+    }
+  ],
+  "aiRuntime": {
+    "manifest": {
+      "path": "/var/cache/harmony-node/materials/ai/manifest.json",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "archive": {
+      "path": "/var/cache/harmony-node/materials/ai/image.oci.tar",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  },
+  "publicHttps": {
+    "identifier": "node.example.invalid",
+    "email": "owner@example.invalid",
+    "agreeTerms": false,
+    "wheelhouse": "/var/cache/harmony-node/materials/certbot-wheels",
+    "wheels": [
+      {
+        "name": "certbot-5.4.0-py3-none-any.whl",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "registerWithoutEmail": false
+  },
+  "offlineCli": {
+    "manifest": {
+      "path": "/var/cache/harmony-node/materials/cli/manifest.json",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "bundles": [
+      {
+        "path": "/var/cache/harmony-node/materials/cli/codex-linux-x64-npm-cache.tar",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ]
+  },
+  "codeartsCli": {
+    "path": "/var/cache/harmony-node/materials/cli/codearts-cn-linux-x64-native.tar.gz",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  }
+}

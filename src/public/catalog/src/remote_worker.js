@@ -1,0 +1,56 @@
+'use strict';
+// Deployed only on the dedicated private build node; no request controls mounts or commands.
+const fs=require('node:fs'); const fsp=require('node:fs/promises'); const path=require('node:path'); const os=require('node:os'); const crypto=require('node:crypto'); const {spawn}=require('node:child_process');
+const {SandboxRunner}=require('./index');
+const artifacts=require('./remote_artifacts');
+const identity=require('./remote_identity');
+const archives=require('./remote_archive');
+const {checkedInspectRequest,checkedInspectResult}=require('./remote_inspect');
+const ROOT='/var/lib/harmony-catalog-sandbox', ASSETS=ROOT+'/assets';
+const ARTIFACTS=ROOT+'/artifacts';
+const CONFIG=ROOT+'/config.json';
+let IMAGE;
+const fail=code=>Object.assign(new Error(code),{code});
+function verifyPath(p,kind,owner){let cursor='/';for(const part of p.slice(1).split('/')){cursor=path.join(cursor,part);const s=fs.lstatSync(cursor);if(s.isSymbolicLink() || (s.mode&0o022) || ![0,owner].includes(s.uid))throw fail('E_SANDBOX_CONFIG');}const s=fs.lstatSync(p);if(kind==='dir'?!s.isDirectory():!s.isFile())throw fail('E_SANDBOX_CONFIG');}
+function verifyAssets(){verifyPath(CONFIG,'file',0);const configStat=fs.lstatSync(CONFIG);if(configStat.uid!==0 || (configStat.mode&0o077)!==0 || configStat.nlink!==1 || configStat.size>4096)throw fail('E_SANDBOX_CONFIG');const config=JSON.parse(fs.readFileSync(CONFIG,'utf8'));if(!config || typeof config!=='object' || Array.isArray(config) || Object.keys(config).join(',')!=='image' || !/^sha256:[a-f0-9]{64}$/.test(config.image||''))throw fail('E_SANDBOX_CONFIG');IMAGE=config.image;const owner=0; for(const [p,k] of [[ROOT,'dir'],[ASSETS,'dir'],[ASSETS+'/sdk','dir'],[ASSETS+'/cache','dir'],[ASSETS+'/bin/build','file'],[ASSETS+'/source','dir']])verifyPath(p,k,owner);}
+function safeDiagnostic(value){const clean=String(value||'').replace(/-----BEGIN (?:[A-Z0-9 ]* )?PRIVATE KEY-----[\s\S]*?(?:-----END (?:[A-Z0-9 ]* )?PRIVATE KEY-----|$)/gi,'[已隐藏]')
+ .replace(/(--(?:[A-Za-z0-9_-]*?(?:password|pwd|token|secret|api[_-]?key))\s+)(?:"[^"]*"|'[^']*'|[^\s]+)/gi,'$1[已隐藏]').replace(/\bBearer\s+[^\s"']+/gi,'[已隐藏]').replace(/(["'](?:access[_-]?token|refresh[_-]?token|token|api[_-]?key|secret|store[_-]?(?:password|pwd)|key[_-]?(?:password|pwd)|password)["']\s*:\s*)(["'])(?:\\.|(?!\2)[\s\S])*?\2/gi,'$1$2[已隐藏]$2')
+ .replace(/\b((?:access[_-]?token|refresh[_-]?token|token|api[_-]?key|secret|store[_-]?(?:password|pwd)|key[_-]?(?:password|pwd)|password)\s*[:=]\s*)[^\s&;,"'<>]+/gi,'$1[已隐藏]')
+ .replace(/https?:\/\/[^\s"']+/gi,'[URL]').replace(/\/(?:home|root|tmp|opt|var)\/[^\s"']+/g,'[路径]').replace(/\x1b\[[0-?]*[ -/]*[@-~]/g,'');return clean.length>4000?'[前文已截断]\n'+clean.slice(-3988):clean;}
+function run(cmd,args,{cwd,env,timeout=120000}={}) {return new Promise((resolve,reject)=>{const c=spawn(cmd,args,{cwd,env,stdio:['ignore','pipe','pipe'],shell:false});let out='',stderr='',size=0,finished=false;const end=(e,r)=>{if(finished)return;finished=true;clearTimeout(timer);e?reject(e):resolve(r);};const timer=setTimeout(()=>{c.kill('SIGKILL');end(fail('E_SANDBOX_TIMEOUT'));},timeout);for(const [stream,isout] of [[c.stdout,true],[c.stderr,false]])stream.on('data',x=>{size+=x.length;if(size>1048576){c.kill('SIGKILL');end(fail('E_SANDBOX_OUTPUT'));}else if(isout)out+=x;else stderr+=x;});c.on('error',()=>end(fail('E_SANDBOX_UNAVAILABLE')));c.on('close',code=>code===0?end(null,{stdout:out,stderr}):end(Object.assign(fail('E_SANDBOX_COMMAND'),{diagnostic:safeDiagnostic(out+'\n'+stderr)})));});}
+async function checkSource(root){let count=0;async function walk(p){for(const e of await fsp.readdir(p,{withFileTypes:true})){if(++count>20000)throw fail('E_SANDBOX_SOURCE');const n=e.name.toLowerCase();if(n==='.git'){await fsp.rm(path.join(p,e.name),{recursive:true,force:true});continue;}if(['.ssh','.config','.aws','.gnupg','.npmrc','.netrc','.gitconfig'].includes(n)||n==='.env'||n.startsWith('.env.')||/\.(p12|p7b|pem|key|pfx|jks|keystore)$/i.test(n))throw fail('E_SANDBOX_SOURCE');const s=await fsp.lstat(path.join(p,e.name));if(s.isSymbolicLink())throw fail('E_SANDBOX_SOURCE');if(s.isDirectory())await walk(path.join(p,e.name));else if(!s.isFile())throw fail('E_SANDBOX_SOURCE');}}await walk(root);}
+class Worker extends SandboxRunner {
+ constructor(probe,identityPatch,archive,inspectArchive=false,archiveRoot){super({docker:'/usr/bin/podman',image:IMAGE,command:run});this.isProbe=probe;this.identityPatch=identityPatch;this.archive=archive;this.inspectArchive=inspectArchive;this.archiveRoot=archiveRoot;this.container='harmony-catalog-'+crypto.randomBytes(12).toString('hex');}
+ async withSource(project,fn){if(this.archive){const base=await fsp.mkdtemp(path.join(os.tmpdir(),'harmony-source-'));try{const root=path.join(base,'source'),allowed=this.archiveRoot||(this.archive.path.startsWith('/var/lib/harmony-catalog-sandbox/incoming/')?'/var/lib/harmony-catalog-sandbox/incoming':'/opt/harmony-factory/node/local/workspaces/git-source-inputs');await archives.unpack(this.archive,root,allowed,project.commit);await checkSource(root);let current=root;for(const part of project.subPath.split('/').filter(Boolean)){current=path.join(current,part);const st=await fsp.lstat(current);if(st.isSymbolicLink()||!st.isDirectory())throw fail('E_PROJECT_PATH');}if(this.identityPatch)this.provenance=await identity.patchIdentity(current,project.commit,this.identityPatch);if(this.inspectArchive)await fsp.mkdir(path.join(root,'.git'),{mode:0o700});return await fn(current,root,base);}finally{await fsp.rm(base,{recursive:true,force:true});}}if(!this.isProbe)return super.withSource(project,async(current,root,base)=>{await checkSource(root);if(this.identityPatch)this.provenance=await identity.patchIdentity(current,project.commit,this.identityPatch);return fn(current,root,base);});const base=await fsp.mkdtemp(path.join(os.tmpdir(),'harmony-probe-'));try{const root=path.join(base,'source');await fsp.cp(ASSETS+'/source',root,{recursive:true,errorOnExist:true});await checkSource(root);return await fn(root,root,base);}finally{await fsp.rm(base,{recursive:true,force:true});}}
+ async build(project){const baseCommand=this.command;this.command=async(cmd,args,opts)=>{if(cmd===this.docker&&args[0]==='image'){const r=await baseCommand(cmd,args,opts);const v=JSON.parse(r.stdout);if(v.Id===IMAGE.slice(7))v.Id='sha256:'+v.Id;return {stdout:JSON.stringify(v),stderr:''};}if(cmd===this.docker&&args[0]==='run'){const index=args.indexOf(IMAGE);if(index<0)throw fail('E_SANDBOX_CONFIG');args.splice(index,0,'--name',this.container,'--timeout','600','--entrypoint','/bin/bash','--mount',`type=bind,src=${ASSETS}/sdk,dst=/opt/harmony-sdk,readonly`,'--mount',`type=bind,src=${ASSETS}/cache,dst=/opt/harmony-cache,readonly`,'--mount',`type=bind,src=${ASSETS}/bin/build,dst=/opt/harmony-sandbox/build,readonly`);}try{const result=await baseCommand(cmd,args,opts);if(cmd===this.docker&&args[0]==='run')this.diagnostic=safeDiagnostic(result.stdout+'\n'+result.stderr);return result;}catch(e){if(cmd===this.docker&&args[0]==='run'&&e.diagnostic)e.diagnostic=safeDiagnostic(e.diagnostic);throw e;}};try{const result=await super.build(project);return {...result,...(this.provenance?{provenance:this.provenance}:{}),...(this.diagnostic?{diagnostic:this.diagnostic}:{})};}finally{await run('/usr/bin/podman',['rm','-f',this.container],{timeout:15000}).catch(()=>{});}}
+}
+let streaming=false;
+process.stdout.on('error',()=>{});
+function frame(value){return new Promise((resolve,reject)=>{const line=JSON.stringify(value)+'\n';if(Buffer.byteLength(line)>65536)return reject(fail('E_SANDBOX_OUTPUT'));process.stdout.write(line,e=>e?reject(fail('E_SANDBOX_OUTPUT')):resolve());});}
+async function main(){let raw='';for await(const chunk of process.stdin){raw+=chunk;if(Buffer.byteLength(raw)>8192)throw fail('E_SANDBOX_REQUEST');}const v=JSON.parse(raw);if(!v||typeof v!=='object'||Array.isArray(v)||!['inspect','inspectLocalSource','build','probe','buildRetained','buildLocalSource','buildRetainedLocalSource','readArtifact','streamArtifact','deleteArtifact'].includes(v.operation))throw fail('E_SANDBOX_REQUEST');
+const keys=Object.keys(v).sort().join(',');
+if(v.operation==='probe'&&keys!=='operation'||['build','buildRetained'].includes(v.operation)&&((keys!=='operation,project'&&!(v.operation==='buildRetained'&&keys==='identityPatch,operation,project'))||!v.project||Object.keys(v.project).sort().join(',')!=='commit,repository,subPath')||v.operation==='readArtifact'&&keys!=='artifactId,length,offset,operation'||['streamArtifact','deleteArtifact'].includes(v.operation)&&keys!=='artifactId,operation')throw fail('E_SANDBOX_REQUEST');
+if(v.operation==='inspect')checkedInspectRequest(v);
+if(v.operation==='inspectLocalSource'){if(keys!=='archive,declarations,operation,project')throw fail('E_SANDBOX_REQUEST');checkedInspectRequest({operation:'inspect',project:v.project,declarations:v.declarations});}
+if(['buildLocalSource','buildRetainedLocalSource'].includes(v.operation)){if(!['archive,identityPatch,operation,project','archive,operation,project'].includes(keys)||!v.project||Object.keys(v.project).sort().join(',')!=='commit,repository,subPath')throw fail('E_SANDBOX_REQUEST');checkedInspectRequest({operation:'inspect',project:v.project,declarations:{license:'',permissionsDeclared:false}});}
+if(v.identityPatch!==undefined)identity.checkedPatch(v.identityPatch);
+streaming=v.operation==='streamArtifact';
+verifyAssets();
+if(v.operation==='inspect'){
+ const {project,declarations}=v;
+ const result=await new SandboxRunner().inspect({...project,license:declarations.license,
+   ...(declarations.permissionsDeclared?{permissions:declarations.permissions}:{})},
+   {permissionsDeclared:declarations.permissionsDeclared});
+ return checkedInspectResult(result,project.commit);
+}
+if(v.operation==='inspectLocalSource'){const {project,declarations}=v;const worker=new Worker(false,undefined,v.archive,true);const result=await worker.inspect({...project,license:declarations.license,...(declarations.permissionsDeclared?{permissions:declarations.permissions}:{})},{permissionsDeclared:declarations.permissionsDeclared});return checkedInspectResult(result,project.commit);}
+if(v.operation==='readArtifact')return artifacts.read(ARTIFACTS,v);
+if(streaming){await artifacts.stream(ARTIFACTS,v.artifactId,frame);return;}
+if(v.operation==='deleteArtifact')return artifacts.remove(ARTIFACTS,v.artifactId);
+const worker=new Worker(v.operation==='probe',v.identityPatch,v.archive);const project=v.operation==='probe'?{commit:'0'.repeat(40)}:v.project;
+const result=['buildRetained','buildRetainedLocalSource'].includes(v.operation)?await artifacts.retainedBuild(ARTIFACTS,async dir=>{worker.retainOutputDir=dir;return worker.build(project);}):await worker.build(project);
+if(v.operation==='probe')delete result.commit;return result;}
+if(require.main===module)main().then(result=>{if(!streaming)process.stdout.write(JSON.stringify({ok:true,result}));}).catch(e=>{const code=/^E_[A-Z0-9_]{1,60}$/.test(e.code||'')?e.code:'E_SANDBOX_REMOTE';if(streaming)frame({type:'error',code}).catch(()=>{});else process.stdout.write(JSON.stringify({ok:false,code,...(typeof e.diagnostic==='string'&&e.diagnostic?{diagnostic:safeDiagnostic(e.diagnostic)}:{})}));});
+module.exports={Worker};
+
+

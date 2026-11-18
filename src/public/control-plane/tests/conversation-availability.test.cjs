@@ -1,0 +1,34 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto');
+const {batch}=require('../src/conversation-availability.cjs');
+test('availability detects missing CLI, credentials and native state, then recovers without changing state',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'cli-availability-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const c={aiHome:path.join(root,'home'),aiWorkRoot:path.join(root,'ai-work')};fs.mkdirSync(c.aiHome);
+ const s={ownerId:'o',deviceId:'d',sessionId:'s',boundToolId:'codebuddy',selection:{toolId:'codebuddy'}};
+ const executable=path.join(root,'cli');fs.writeFileSync(executable,'original');let credentials=true,authorized=true;
+ const h={findProfile:()=>({toolId:'codebuddy'}),executable:()=>executable,runtimeAllowed:()=>true,validateRuntime:()=>{},credentialsMatch:()=>credentials,lastStatus:()=>({authorized}),home:()=>c.aiHome};
+ const get=()=>batch(c,[s],h).items[0].availability;
+ assert.equal(get().canSend,true);fs.renameSync(executable,executable+'.held');assert.equal(get().state,'not_installed');fs.renameSync(executable+'.held',executable);assert.equal(get().canSend,true);
+ credentials=false;assert.equal(get().canSend,false);credentials=true;authorized=false;assert.equal(get().state,'authorization_required');authorized=true;
+ s.nativeSessionEstablished=true;assert.equal(get().state,'context_missing');
+ const key=crypto.createHash('sha256').update(JSON.stringify(['o','d','s'])).digest('hex'),base=path.join(c.aiWorkRoot,'conversations',key);
+ fs.mkdirSync(path.join(base,'workspace'),{recursive:true});fs.writeFileSync(path.join(base,'codebuddy.json'),JSON.stringify({toolId:'codebuddy',sessionId:'s',nativeSessionId:'native-one'}));
+ const before=fs.readFileSync(path.join(base,'codebuddy.json'));assert.equal(get().canSend,true);assert.deepEqual(fs.readFileSync(path.join(base,'codebuddy.json')),before);assert.equal(fs.readFileSync(executable,'utf8'),'original');
+});
+test('studio availability follows the coordinator state and private HOME, never an unrelated legacy context',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'studio-availability-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const c={aiHome:path.join(root,'legacy-home'),aiWorkRoot:path.join(root,'ai-work')};
+ const s={ownerId:'o',deviceId:'d',sessionId:'s',boundToolId:'codebuddy',selection:{toolId:'codebuddy'},nativeSessionEstablished:true};
+ const executable=path.join(root,'cli');fs.writeFileSync(executable,'original');
+ const h={findProfile:()=>({toolId:'codebuddy'}),executable:()=>executable,runtimeAllowed:()=>true,validateRuntime:()=>{},credentialsMatch:()=>true,lastStatus:()=>({authorized:true}),home:()=>c.aiHome};
+ const base=path.join(c.aiWorkRoot,'conversations',crypto.createHash('sha256').update(JSON.stringify(['o','d','s','coordinator'])).digest('hex'));
+ fs.mkdirSync(path.join(base,'workspace'),{recursive:true});fs.mkdirSync(path.join(base,'home'));
+ const file=path.join(base,'codebuddy.json');fs.writeFileSync(file,JSON.stringify({toolId:'codebuddy',sessionId:'s',nativeSessionId:'native-coordinator'}));
+ const before=fs.readFileSync(file),get=()=>batch(c,[s],h).items[0].availability;
+ assert.equal(get().canSend,true,'pre-role studio records remain usable without a shared legacy HOME');assert.deepEqual(fs.readFileSync(file),before);
+ s.nativeContextRole='coordinator';fs.renameSync(path.join(base,'home'),path.join(base,'held-home'));assert.equal(get().state,'context_missing');fs.renameSync(path.join(base,'held-home'),path.join(base,'home'));
+ const legacy=path.join(c.aiWorkRoot,'conversations',crypto.createHash('sha256').update(JSON.stringify(['o','d','s'])).digest('hex'));
+ fs.mkdirSync(path.join(legacy,'workspace'),{recursive:true});fs.mkdirSync(c.aiHome);fs.writeFileSync(path.join(legacy,'codebuddy.json'),before);
+ fs.unlinkSync(file);assert.equal(get().state,'context_missing','missing studio state cannot reuse a valid legacy context');
+ fs.rmSync(base,{recursive:true});assert.equal(get().state,'context_missing','a removed studio tree cannot fall back either');
+});

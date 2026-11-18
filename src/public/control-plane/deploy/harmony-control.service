@@ -1,0 +1,20 @@
+[Unit]
+Description=Harmony personal node control plane
+After=network.target
+
+[Service]
+Type=simple
+User=harmony-control
+Group=harmony-control
+WorkingDirectory=/opt/harmony-factory
+ExecStart=/usr/bin/node /opt/harmony-factory/src/public/control-plane/src/cli.js serve --state-dir /var/lib/harmony-control
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/harmony-control
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

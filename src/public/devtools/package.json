@@ -1,0 +1,13 @@
+{
+  "name": "@harmony-factory/devtools",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "test": "node scripts/test.js",
+    "check": "node scripts/check-layout.js",
+    "doctor": "node scripts/onboarding/doctor.cjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.64.1"
+  }
+}

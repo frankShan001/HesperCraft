@@ -1,0 +1,8 @@
+{
+  "version": 2,
+  "host": "relay.example.invalid",
+  "port": 9100,
+  "serverName": "relay.example.invalid",
+  "ca": "-----BEGIN CERTIFICATE-----\nREPLACE_WITH_PUBLIC_CA_PEM\n-----END CERTIFICATE-----",
+  "serverCertSha256": "REPLACE_WITH_PUBLIC_LEAF_SHA256"
+}

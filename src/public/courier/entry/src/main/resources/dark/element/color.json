@@ -1,0 +1,81 @@
+{
+  "color": [
+    { "name": "theme_frosted", "value": "#B31B2732" },
+    {
+      "name": "start_window_background",
+      "value": "#EDF7F1"
+    },
+    {
+      "name": "theme_canvas",
+      "value": "#10171E"
+    },
+    {
+      "name": "theme_surface",
+      "value": "#E01F303D"
+    },
+    {
+      "name": "theme_ink",
+      "value": "#EAF0F4"
+    },
+    {
+      "name": "theme_secondary",
+      "value": "#AFBFC8"
+    },
+    {
+      "name": "theme_faint",
+      "value": "#8FA3AE"
+    },
+    {
+      "name": "theme_blue",
+      "value": "#57D4C2"
+    },
+    {
+      "name": "theme_blue_tint",
+      "value": "#183C3B"
+    },
+    {
+      "name": "theme_green",
+      "value": "#9BD77A"
+    },
+    {
+      "name": "theme_green_tint",
+      "value": "#284432"
+    },
+    {
+      "name": "theme_amber",
+      "value": "#F4BF75"
+    },
+    {
+      "name": "theme_amber_tint",
+      "value": "#3C3020"
+    },
+    {
+      "name": "theme_border",
+      "value": "#344650"
+    },
+    {
+      "name": "theme_red",
+      "value": "#FF9397"
+    },
+    {
+      "name": "theme_glass",
+      "value": "#D919232D"
+    },
+    {
+      "name": "theme_glass_edge",
+      "value": "#667C99A3"
+    },
+    {
+      "name": "theme_glow_top",
+      "value": "#255651"
+    },
+    {
+      "name": "theme_glow_bottom",
+      "value": "#314554"
+    },
+    {
+      "name": "theme_shadow",
+      "value": "#66000000"
+    }
+  ]
+}

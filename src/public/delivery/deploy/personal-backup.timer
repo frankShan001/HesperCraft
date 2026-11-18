@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily private Harmony node backup
+
+[Timer]
+OnCalendar=*-*-* 19:30:00 UTC
+Persistent=true
+Unit=harmony-node-backup.service
+
+[Install]
+WantedBy=timers.target

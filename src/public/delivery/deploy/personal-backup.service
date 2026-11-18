@@ -1,0 +1,31 @@
+[Unit]
+Description=Verified private Harmony node backup
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+ExecStart=/usr/bin/python3 /opt/harmony-node/maintenance/backup-personal-node.py --run
+UMask=0077
+NoNewPrivileges=true
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_UNIX
+TemporaryFileSystem=/opt:ro /var:ro /etc:ro /run:ro /srv:ro /mnt:ro /media:ro
+BindReadOnlyPaths=/opt/harmony-node/maintenance/backup-personal-node.py
+BindReadOnlyPaths=-/opt/harmony-factory/node/local/config -/opt/harmony-factory/node/local/signing -/opt/harmony-factory/node/local/jobs-v2 -/opt/harmony-factory/node/local/workspaces
+BindReadOnlyPaths=-/opt/harmony-factory/relay/private
+BindReadOnlyPaths=-/var/lib/harmony-node/control -/var/lib/harmony-node/ai-home -/var/lib/harmony-node/foreman-home -/etc/harmony-node
+BindPaths=/var/backups/harmony-node
+ReadWritePaths=/var/backups/harmony-node
+MemoryMax=256M
+CPUQuota=50%
+TasksMax=32
+TimeoutStartSec=2h

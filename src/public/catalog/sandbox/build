@@ -1,0 +1,56 @@
+#!/bin/bash
+set -euo pipefail
+
+source_dir="${1:-}"
+output_dir="${2:-}"
+tool_home="${HARMONY_TOOL_HOME:-/opt/harmony-sdk}"
+cache_home="${HARMONY_CACHE_HOME:-/opt/harmony-cache}"
+
+if [[ "$source_dir" != /* || "$output_dir" != /* || ! -d "$source_dir" || ! -d "$output_dir" ||
+      ! -f "$tool_home/tools/hvigor/bin/hvigorw.js" || ! -d "$tool_home/sdk/default/openharmony" ]]; then
+  echo 'E_SANDBOX_INPUT' >&2
+  exit 2
+fi
+if [[ -n "$(find "$source_dir" -type l -print -quit)" ||
+      -n "$(find "$source_dir" -type f \( -iname '*.p12' -o -iname '*.p7b' -o -iname '*.pem' -o -iname '*.key' \) -print -quit)" ]]; then
+  echo 'E_SANDBOX_SOURCE' >&2
+  exit 2
+fi
+if [[ $(du -sk "$source_dir" | cut -f1) -gt 262144 ]]; then
+  echo 'E_SANDBOX_SOURCE_SIZE' >&2
+  exit 2
+fi
+
+scratch="$(mktemp -d /tmp/harmony-build.XXXXXXXX)"
+trap 'rm -rf -- "$scratch"' EXIT
+mkdir -p "$scratch/work" "$scratch/home" "$scratch/cache"
+cp -R -- "$source_dir"/. "$scratch/work"/
+if [[ -d "$cache_home" ]]; then cp -R -- "$cache_home"/. "$scratch/cache"/; fi
+rm -rf -- "$scratch/work/entry/build"
+export HOME="$scratch/home" DEVECO_SDK_HOME="$tool_home/sdk"
+if [[ -d "$cache_home/hvigor-home" ]]; then
+  mkdir -p "$HOME/.hvigor"
+  cp -R -- "$cache_home/hvigor-home/." "$HOME/.hvigor/"
+fi
+export PATH="$tool_home/jbr/bin:$PATH" npm_config_offline=true npm_config_cache="$scratch/cache"
+export OHPM_HOME="$scratch/cache" OHPM_CACHE_DIR="$scratch/cache"
+cd "$scratch/work"
+node "$tool_home/tools/hvigor/bin/hvigorw.js" assembleHap --mode module -p product=default --no-daemon
+
+found=0
+while IFS= read -r -d '' hap; do
+  name="$(basename -- "$hap")"
+  [[ "$name" =~ ^[A-Za-z0-9._-]+\.hap$ && "$name" != *-signed.hap ]] || continue
+  [[ ! -e "$output_dir/$name" ]] || { echo 'E_SANDBOX_OUTPUT_COLLISION' >&2; exit 3; }
+  bytes="$(stat -c %s -- "$hap")"
+  [[ "$bytes" -gt 0 ]] || continue
+  filesystem="$(stat -f -c '%a %S %b' -- "$output_dir")" || { echo 'E_SANDBOX_STORAGE' >&2; exit 3; }
+  read -r available_blocks block_bytes total_blocks <<< "$filesystem"
+  [[ "$available_blocks" =~ ^[0-9]+$ && "$block_bytes" =~ ^[0-9]+$ && "$total_blocks" =~ ^[0-9]+$ && "$block_bytes" -gt 0 ]] || { echo 'E_SANDBOX_STORAGE' >&2; exit 3; }
+  available=$((available_blocks * block_bytes)); total=$((total_blocks * block_bytes)); reserve=$((total / 20)); (( reserve < 67108864 )) && reserve=67108864
+  (( available - bytes >= reserve )) || { echo 'E_SANDBOX_STORAGE' >&2; exit 3; }
+  cp -- "$hap" "$output_dir/$name"
+  found=$((found+1))
+done < <(find "$scratch/work/entry/build" -type f -name '*.hap' -print0 2>/dev/null || true)
+[[ "$found" -gt 0 ]] || { echo 'E_SANDBOX_NO_HAP' >&2; exit 3; }
+printf 'Built %s unsigned-named HAP artifact(s); installation and signing not performed.\n' "$found"
