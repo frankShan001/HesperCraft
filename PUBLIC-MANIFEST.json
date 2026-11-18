@@ -1,8 +1,8 @@
 {
   "version": 1,
   "files": 841,
-  "sourceSHA": "06f526f4fc9c994b82a460f57f7e21a53da0f223a421d86b36f363a25bf71e9d",
-  "bytes": 23153494,
+  "sourceSHA": "7945a0026c5eb39dc1eb1869c465a9e34219576bb54678fa65f85cec88b5ec36",
+  "bytes": 23156942,
   "entries": [
     {
       "path": ".gitcode/ISSUE_TEMPLATE/app-create.yml",
@@ -46,8 +46,8 @@
     },
     {
       "path": "apps/catalog.json",
-      "bytes": 483486,
-      "sha256": "8ab0d7c48620b69789918f63f1d1dfdf3eef561d1a2be1bdec7e9e3d54cbbe82"
+      "bytes": 486934,
+      "sha256": "b04f1636aee4c42993af5e58b23f9ab0e503c930bedd71ec20190ad832aeb5c0"
     },
     {
       "path": "apps/content/banners.json",

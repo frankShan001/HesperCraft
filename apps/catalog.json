@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "revision": 9,
-  "updatedAt": "2026-11-16T01:09:23.167Z",
+  "revision": 10,
+  "updatedAt": "2026-11-18T17:06:07.873Z",
   "entries": [
     {
       "id": "app.a6601a82b76f6d29d37f1b24",
@@ -487,88 +487,87 @@
       }
     },
     {
-      "id": "app.309176fd398b0861fd7885da",
-      "name": "天气应用模板",
-      "summary": "城市、天气趋势与主题页面等功能。",
-      "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-Weather",
-      "commit": "270a15f92071cc61b2c1c339545eb5616b452fcb",
+      "id": "app.ffc391054fdb93dfb18b902d",
+      "name": "收录状态验收计数器",
+      "summary": "用于发布链路验收的 HarmonyOS 测试应用，展示 V1 版本标记和计数，支持递增计数并保存到设备本地。",
+      "repository": "https://gitcode.com/shansjl/hc-listing-qa-20261119",
+      "commit": "5bd33d13d662e41bd3343142b94a599f2b07c0c2",
       "subPath": "",
-      "license": "Apache-2.0",
-      "permissions": [
-        "ohos.permission.APPROXIMATELY_LOCATION",
-        "ohos.permission.APP_TRACKING_CONSENT",
-        "ohos.permission.GET_NETWORK_INFO",
-        "ohos.permission.INTERNET"
-      ],
+      "license": "MIT",
+      "permissions": [],
       "review": {
         "status": "passed",
-        "commit": "270a15f92071cc61b2c1c339545eb5616b452fcb",
-        "summary": "已收录，维护者确认已完成测试。"
+        "commit": "5bd33d13d662e41bd3343142b94a599f2b07c0c2",
+        "summary": "已收录并完成初步检查；不代表完整安全审计或设备运行验收。"
       },
       "developer": {
-        "id": "https://gitcode.com/harmony-practice-center",
-        "name": "harmony-practice-center",
-        "url": "https://gitcode.com/harmony-practice-center"
+        "id": "https://gitcode.com/shansjl",
+        "name": "shansjl",
+        "url": "https://gitcode.com/shansjl"
       },
+      "changelog": "1.0.1 首次提交 V1 页面，提供计数递增和本地保存。V2 页面及覆盖更新后保留计数的验证仍属后续计划。",
+      "bundleType": "app",
       "versionName": "1.0.1",
-      "versionCode": 1000000,
+      "versionCode": 1000001,
       "category": "utilities",
-      "iconDataUri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAMAAABiM0N1AAABgFBMVEVEmNE4eb1Iotg8hcTt49g6fcDm2s1Ajcr4uQvy6+T3yCz49fH6wxLWybwV0/na0cb0qQf41ksp1vkMyfSNpbf+5VBomq9upq381DTPpzBWlLZP2Pb122nTzMKQtZN6pJi1pU755Yz65ms45P7NnTCRtc9nmsb366/12Kn/0RXEx3LPwVH2yUl4mZCit4bavDZN5P23u7pwpM2JqsOmu8mZxtG5wW8ruOYsyfCDrZr/4Db1vEgsl9Ct09Pjzb5x5fr6tiP3y3OxyNdv9/+26viRnHXCqED41pH/8XUqqt1YvdbIvVOM6vzd0L+nmlq+tVOwtWcVuenK8/vbu20wruBbzeK+8Px4z97489GAm4mVpHW6x4Rbj74Wqt4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA13qReAAAAgHRSTlP/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAl5lAcAAANsSURBVHja7dTXcuIwFAZgOZK7wNiJjYFQAiEVEiC9982mbrK9vv9rrGRcwY0ye7GTf4YZXPRxfHwEmJlSwBv0H0P5Sj4BSpe8pNfzYOLMgNqqpK+BmcmpApbUNTCFvMOSOSUIm+tjrj3IBx4Nmw++plXSd37zUP/lHdWwsPriHlXJO5xL6fwk3X3vdcXICYLhOths6Wkf9EYQsOSTgOHVgyVJWv2Q+oVTqb7RH8fKy+7urt2XPMYSxl59SSkSSZAk2vV181C3Ml+x2oWFERySRVJTARgPpmmqqjq/sLC8oKt52necM0YagOdcwajiVUmypeXvy3X9ABRyteLIw2RgTFtL0qdQXa+OM5RF0g3sWKZFqaYx1l4VaJyqWkSaV8fYKm3Bjiep86o5+h9TQXBjS7RVZupZrGyQVOi+sBKUaOhY0hSTtqtKp28T3JwftVpH50MUNoqbJrmnXo99gz/oDqBN7iqyFXRxngtIuE3+ea3njO27Ya3KXSBZFsU+JV7YRdlQ9dl+m4X4d7VIsiLa6VMrtkQpAbeLi1b3CskjpYjIiks5kvXUZH2Rhk92ZIQGpNucNwuha/ihAH7bdVxKFI8cCdd4PmzV8Jke4tCARMI5YyC0QSqI58tByJFWVsg3hG4/gVQVgeblgONgshNxByRC4NLqRyjkp3rDEPTCwyVR7j9GOOSzmuTuQIDfAUh2FiAUa4lDkgeR8hQZJcWhRLkXlHwQbCY7riTKShQEeQWlSp8S0VJA8kFLKG36VDMc4uFW2PxEUkjejoHSSyTpIPqNs2IfD/9IM7JHvnXIdYLxXUW9KIjPuHeTDxcez1eiBhLCLS4TtvbkJFTcjtwitKQQSdG0MEmJ3mukS+VyJqMMLChls1qZC55VFG4JxkDQIDVZUZycfuto2eyX07J75olcfuLmYCwE+S5nUzTl8ulO6ZFA2Z2MP1zGgAkQKarr71Om9PWMQNq+72SmO8fDZIhUZcy5uX+US7Qi7d49ZfyGYRmE2OCh9vG6D+3DhAB2KL6rd53rM82CGsf+XwsJYKMD4Z5Wos5sNtv4zEI2LnEQC2ftEGhvEoh9dRytcceyE0B/srZDepQEMdFhGWg7nat9lolPHESkY+uNnV2VIMNOAJHAV63RKe1BhmEmgwhF5oZhpgClzBv0D6G/4H94kDFhv7wAAAAASUVORK5CYII=",
+      "publishedAt": "2026-11-18T17:06:07.214Z",
       "descriptor": {
+        "schemaVersion": 1,
+        "id": "app.ffc391054fdb93dfb18b902d",
+        "name": "收录状态验收计数器",
+        "summary": "用于发布链路验收的 HarmonyOS 测试应用，展示 V1 版本标记和计数，支持递增计数并保存到设备本地。",
+        "version": {
+          "code": 1000001,
+          "name": "1.0.1"
+        },
         "source": {
-          "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-Weather",
-          "commit": "270a15f92071cc61b2c1c339545eb5616b452fcb",
+          "commit": "5bd33d13d662e41bd3343142b94a599f2b07c0c2",
+          "repository": "https://gitcode.com/shansjl/hc-listing-qa-20261119",
           "subPath": "."
         },
-        "version": {
-          "name": "1.0.1",
-          "code": 1000000
-        },
+        "license": "MIT",
         "compatibility": {
-          "minApi": 21,
+          "bundleType": "app",
           "deviceTypes": [
-            "phone",
-            "tablet"
-          ]
+            "phone"
+          ],
+          "minApi": 24
         },
+        "permissions": [],
         "assets": {
-          "icon": "AppScope/resources/base/media/template_app_icon.json"
+          "icon": "AppScope/resources/base/media/app_icon.png",
+          "screenshots": []
+        },
+        "readme": "README.md",
+        "changelog": "1.0.1 首次提交 V1 页面，提供计数递增和本地保存。V2 页面及覆盖更新后保留计数的验证仍属后续计划。",
+        "developer": {
+          "account": "shansjl",
+          "platform": "gitcode.com",
+          "url": "https://gitcode.com/shansjl"
         },
         "details": {
           "features": [
             {
-              "title": "天气与趋势",
-              "body": "首页展示当前城市天气、24小时和15天趋势、生活指数及雨效。天气来自本地模拟数据，部分指标随机生成，并非实时天气服务。"
+              "body": "页面显示 V1 版本标记和当前计数，点击“增加一次”可递增计数。",
+              "title": "计数与版本显示"
             },
             {
-              "title": "城市管理与定位",
-              "body": "可搜索、选择、删除和排序关注城市。真实定位需要模糊定位权限和地图服务配置；定位不可用时回退北京，仍可手动选择城市。"
-            },
-            {
-              "title": "主题与语音",
-              "body": "可浏览并选择主题，联动首页背景与配色；语音播报页提供语音包下载和切换，首页可触发气温示例播报。语音能力受设备支持情况影响。"
-            },
-            {
-              "title": "个人中心与桌面卡片",
-              "body": "提供个人信息、字号、隐私协议、版本和关于页面，桌面卡片展示位置与天气摘要。登录入口当前使用本地模拟成功态。"
+              "body": "计数通过 Preferences 保存到设备本地，页面加载时读取已保存的数值。覆盖更新后保留计数尚待实测。",
+              "title": "本地保存"
             }
           ],
           "technologies": [
             {
-              "title": "ArkTS 与 ArkUI",
-              "body": "使用 ArkTS 和 ArkUI 组织天气、城市及个人中心页面，入口通过 Navigation 承载页面导航。"
+              "body": "使用 ArkTS 编写页面和应用入口，通过 ArkUI 构建计数界面。",
+              "title": "ArkTS 与 ArkUI"
             },
             {
-              "title": "定位与地图 Kit",
-              "body": "使用 LocationKit 和 MapKit 进行定位与反地理编码；真实定位需要权限和地图服务配置。"
+              "body": "使用 Preferences 读取、写入并持久化本地计数。",
+              "title": "ArkData Preferences"
             },
             {
-              "title": "主题持久化",
-              "body": "使用 PersistenceV2 保存主题编号；该机制不能据此推断其他页面状态也会持久保存。"
-            },
-            {
-              "title": "本地天气模拟",
-              "body": "天气核心模块生成当前、逐小时、15天和指数样例；日期和小时随当前时间变化，不请求天气服务。"
+              "body": "使用 UIAbility 加载页面，并获取应用上下文以访问本地 Preferences。",
+              "title": "AbilityKit"
             }
           ]
         }
@@ -992,17 +991,22 @@
       }
     },
     {
-      "id": "app.6aabc7bb0a93ab213f79552c",
-      "name": "计算器应用模板",
-      "summary": "计算器、日期工具与输入状态的组件组织，基于现有 ArkTS/ArkUI 工程完成业务定制。",
-      "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-calculator",
-      "commit": "d9bfa02514d30136c9bc9355cb403e70c9ce720d",
+      "id": "app.309176fd398b0861fd7885da",
+      "name": "天气应用模板",
+      "summary": "城市、天气趋势与主题页面等功能。",
+      "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-Weather",
+      "commit": "270a15f92071cc61b2c1c339545eb5616b452fcb",
       "subPath": "",
       "license": "Apache-2.0",
-      "permissions": [],
+      "permissions": [
+        "ohos.permission.APPROXIMATELY_LOCATION",
+        "ohos.permission.APP_TRACKING_CONSENT",
+        "ohos.permission.GET_NETWORK_INFO",
+        "ohos.permission.INTERNET"
+      ],
       "review": {
         "status": "passed",
-        "commit": "d9bfa02514d30136c9bc9355cb403e70c9ce720d",
+        "commit": "270a15f92071cc61b2c1c339545eb5616b452fcb",
         "summary": "已收录，维护者确认已完成测试。"
       },
       "developer": {
@@ -1010,24 +1014,25 @@
         "name": "harmony-practice-center",
         "url": "https://gitcode.com/harmony-practice-center"
       },
-      "versionName": "1.0.2",
+      "versionName": "1.0.1",
       "versionCode": 1000000,
       "category": "utilities",
-      "iconDataUri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAMAAABiM0N1AAABgFBMVEUWJFMiNm/l6PDW2ugSHkrd4u4bLWMeMGcIOKby8/brizf2pkvwmETxkzsONZUBKpUxV7HHyNf4tFavtc1OdtRmeLJpiM8TQq45ZcvRdjb5w2+8wdb1uGZKZq+wxvKYp8/k29jX0tnjeybzyIvWmHDyuoXkdBYqRpJ2hrQjS63GzeEqKUu80v1vl+4jPYbMubSMm8aNlbfv5NREbc13k9Sircr75a8XS8J5ofDwrGeyp7PHvML205MBF23LqI3apHMuWsBWNDnXxbPOfEI2MVGJqfK5Yij3oj1LWpTOiU+wdUjXspNcdbVhNzV6SDZiR0pZh+1cgtfk3uDqy6i5ppzNaCSQhZvz2alUYZZCXKRki+U8U5NOS3MALqFKLTeORydAL0D98sInYORQQlM/YrKOYErdmVZBTo2Cc4mqvuyJjq99YGiao76ihok1Jz4hHUWJsf/RgT8ZQJxLd+HsgB2oUibUjmS7cz63iHOaYj8AAAAAAAAAAAAAAAAAAAAAAACPlG1lAAAAgHRSTlP//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////wAAAAAAAOUc6EkAAATGSURBVHja7Zbne9pIEMblXa+QUEcCCdOMsQ9wobiee0tcY18uved67/3++5tZSSAwknN58imP3y82gv3xTtkZhLF3JOEGdAO6Af0/UNNz+vJM9y1B5rMyI32x8rO1+tuAnLIMipBkUlnT+VutponaM/f2zKbbSgYtzQ9Q0BKTO3iq7i2U5yloHlVe8IZRAyCzPMwBEKWmVDcXmDwg6qy14kELPY5MaEiirCF9djsaMAMR4rixIDAUfpbuuRWZ8TOUdQwn6hQ58BSMxoE81jO0LOlmGBrr6OQKiFHSkVpjqVGglEMiIKlEWABqdGQyzIHUWaYedZTqy+kXnYP8U5R26RU/+JiW9LH+4ShoKUw0B5mEMb9qlWGIz6F3kkFlx/O8piS52H4VAiHYPr8vn0+zRiLIk/rSXahOACrnenKWfVCcI4/bb0ZARj0AMVJeC569fGkYRo5cCyI2huSCG/jz1A5CY3JFciNfULoKEgOlxMARdCMlOUg2uMf/aWGFt+gXwA5Vt4PQxJ4GQCyseAjisiucT61CT5S/lwRihEVAPsru9i9GVFWo2ggQyKS99l82MA3+wW5jBAVBd/QYkHQ7BDFaemoHjqxGlrBRJKsU50j3KA1OMBKes+z6E0JHGLLspiGOBol6jiJq8OPfbZ/QEZq1G0YqDiRKWWt2AFOwu6ntVsF/FQ1v1t6oRw2JQkRAlczOih1oZWXlh+4TcdswspafXevgoN22rGrVsuyN5wZ8XhgtUWiuGSU7+E5QoZLVDWjAhm1tttsH97dqtdr5zoON9kYX/AixEgXvbjlyx/HKw7Bwdf3rb84fr65uTXAVT79/MRTMsMzokPenEXSC3pTGHiyu1iaKmUxGUZRM5uxncSyJU//l6lqDuaZLJ5OfgpuAoyhq5qtETupuwGH+pSN+N9mt52hnItPjaJpyeispsHk5HLbMH7m41qr2i4MgLJ+DIE05S0j17/7Zbz0HzZAcDFpwVN3Y8Tkccqz5SqsfxYL0Bc6hMApxwzkwwCjOtZ3HgZ/AkKIgSDuMB30o85nquq7kUQcm4m8Ias9sFYGzGCnBTFpLp9XPk0EMZhGQcK7quEOqbfRzXOuXc5FMpkHqlwkgPteQJPkcSJG1AxzleD3aFOfoSDtLAnHJOZ8j40CydicwN5q6vjsd6K88OtIO564BEfIxXxVL4I/SzV2eYzX9xwc9AQWy/es1IMLrhTtnCduxzUGqtl6bCVXkDaDmY0EL/k8o9KObBpAcSPbmdAY5xehvy/voSP1bSASRMprpkhKQ9FkEAUfVajLWf3FxEnSvikVT/70GNCsZBu6NkmGYOCT/URGkTt6b5KqCpqc0VU3Htrbo+Lm2s9g/jDYaOBitH0/xcqXTh/nDfCjwE58iQXDLuC4oLxYN9jW1Hl2qeEvT6alQGJeqXsbfWt2h9OrWeTSeV/k1DQVhQbRHcwlzRMpdXTv2yfattBoBcY6ST5pHsERy1jAna4jjF1MBR0OKqhSV/L4gJJNKnYIVwCzLKqxkdRzy+w8hLb4ZVVkvqkefCNdINCSzlO2p1AyWztyfUzzDirK+ruRfzwnXSzSi6u+c/dcP+V3NH12+CSZJc6/2Ly5e/STc6D3S+DvSewz6D3BLoOyEAbylAAAAAElFTkSuQmCC",
+      "iconDataUri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAMAAABiM0N1AAABgFBMVEVEmNE4eb1Iotg8hcTt49g6fcDm2s1Ajcr4uQvy6+T3yCz49fH6wxLWybwV0/na0cb0qQf41ksp1vkMyfSNpbf+5VBomq9upq381DTPpzBWlLZP2Pb122nTzMKQtZN6pJi1pU755Yz65ms45P7NnTCRtc9nmsb366/12Kn/0RXEx3LPwVH2yUl4mZCit4bavDZN5P23u7pwpM2JqsOmu8mZxtG5wW8ruOYsyfCDrZr/4Db1vEgsl9Ct09Pjzb5x5fr6tiP3y3OxyNdv9/+26viRnHXCqED41pH/8XUqqt1YvdbIvVOM6vzd0L+nmlq+tVOwtWcVuenK8/vbu20wruBbzeK+8Px4z97489GAm4mVpHW6x4Rbj74Wqt4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA13qReAAAAgHRSTlP/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAl5lAcAAANsSURBVHja7dTXcuIwFAZgOZK7wNiJjYFQAiEVEiC9982mbrK9vv9rrGRcwY0ye7GTf4YZXPRxfHwEmJlSwBv0H0P5Sj4BSpe8pNfzYOLMgNqqpK+BmcmpApbUNTCFvMOSOSUIm+tjrj3IBx4Nmw++plXSd37zUP/lHdWwsPriHlXJO5xL6fwk3X3vdcXICYLhOths6Wkf9EYQsOSTgOHVgyVJWv2Q+oVTqb7RH8fKy+7urt2XPMYSxl59SSkSSZAk2vV181C3Ml+x2oWFERySRVJTARgPpmmqqjq/sLC8oKt52necM0YagOdcwajiVUmypeXvy3X9ABRyteLIw2RgTFtL0qdQXa+OM5RF0g3sWKZFqaYx1l4VaJyqWkSaV8fYKm3Bjiep86o5+h9TQXBjS7RVZupZrGyQVOi+sBKUaOhY0hSTtqtKp28T3JwftVpH50MUNoqbJrmnXo99gz/oDqBN7iqyFXRxngtIuE3+ea3njO27Ya3KXSBZFsU+JV7YRdlQ9dl+m4X4d7VIsiLa6VMrtkQpAbeLi1b3CskjpYjIiks5kvXUZH2Rhk92ZIQGpNucNwuha/ihAH7bdVxKFI8cCdd4PmzV8Jke4tCARMI5YyC0QSqI58tByJFWVsg3hG4/gVQVgeblgONgshNxByRC4NLqRyjkp3rDEPTCwyVR7j9GOOSzmuTuQIDfAUh2FiAUa4lDkgeR8hQZJcWhRLkXlHwQbCY7riTKShQEeQWlSp8S0VJA8kFLKG36VDMc4uFW2PxEUkjejoHSSyTpIPqNs2IfD/9IM7JHvnXIdYLxXUW9KIjPuHeTDxcez1eiBhLCLS4TtvbkJFTcjtwitKQQSdG0MEmJ3mukS+VyJqMMLChls1qZC55VFG4JxkDQIDVZUZycfuto2eyX07J75olcfuLmYCwE+S5nUzTl8ulO6ZFA2Z2MP1zGgAkQKarr71Om9PWMQNq+72SmO8fDZIhUZcy5uX+US7Qi7d49ZfyGYRmE2OCh9vG6D+3DhAB2KL6rd53rM82CGsf+XwsJYKMD4Z5Wos5sNtv4zEI2LnEQC2ftEGhvEoh9dRytcceyE0B/srZDepQEMdFhGWg7nat9lolPHESkY+uNnV2VIMNOAJHAV63RKe1BhmEmgwhF5oZhpgClzBv0D6G/4H94kDFhv7wAAAAASUVORK5CYII=",
       "descriptor": {
         "source": {
-          "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-calculator",
-          "commit": "d9bfa02514d30136c9bc9355cb403e70c9ce720d",
+          "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-Weather",
+          "commit": "270a15f92071cc61b2c1c339545eb5616b452fcb",
           "subPath": "."
         },
         "version": {
-          "name": "1.0.2",
+          "name": "1.0.1",
           "code": 1000000
         },
         "compatibility": {
-          "minApi": 16,
+          "minApi": 21,
           "deviceTypes": [
-            "phone"
+            "phone",
+            "tablet"
           ]
         },
         "assets": {
@@ -1036,30 +1041,38 @@
         "details": {
           "features": [
             {
-              "title": "标准与科学计算",
-              "body": "提供标准计算器、科学计算器和历史记录入口。"
+              "title": "天气与趋势",
+              "body": "首页展示当前城市天气、24小时和15天趋势、生活指数及雨效。天气来自本地模拟数据，部分指标随机生成，并非实时天气服务。"
             },
             {
-              "title": "日期工具",
-              "body": "可计算两个日期之间的天数，以及选中日期前后的时间。日期间隔按两日期之差的绝对天数计算。"
+              "title": "城市管理与定位",
+              "body": "可搜索、选择、删除和排序关注城市。真实定位需要模糊定位权限和地图服务配置；定位不可用时回退北京，仍可手动选择城市。"
             },
             {
-              "title": "关于与协议",
-              "body": "“我的”页面提供关于信息，以及用户协议和隐私政策入口。"
+              "title": "主题与语音",
+              "body": "可浏览并选择主题，联动首页背景与配色；语音播报页提供语音包下载和切换，首页可触发气温示例播报。语音能力受设备支持情况影响。"
+            },
+            {
+              "title": "个人中心与桌面卡片",
+              "body": "提供个人信息、字号、隐私协议、版本和关于页面，桌面卡片展示位置与天气摘要。登录入口当前使用本地模拟成功态。"
             }
           ],
           "technologies": [
             {
               "title": "ArkTS 与 ArkUI",
-              "body": "使用 ArkTS 和 ArkUI 构建界面，入口通过 Navigation 和 Tabs 组织计算器、工具和我的页面。"
+              "body": "使用 ArkTS 和 ArkUI 组织天气、城市及个人中心页面，入口通过 Navigation 承载页面导航。"
             },
             {
-              "title": "AbilityKit 与 ArkUI 窗口",
-              "body": "使用 AbilityKit 的 UIAbility 作为应用入口，并通过 ArkUI 窗口接口加载页面和监听窗口尺寸。"
+              "title": "定位与地图 Kit",
+              "body": "使用 LocationKit 和 MapKit 进行定位与反地理编码；真实定位需要权限和地图服务配置。"
             },
             {
-              "title": "模块化组件",
-              "body": "日期计算与标准计算器采用独立组件；应用包含 HSP 依赖，安装时需要完整安装入口 HAP 和所需 HSP。"
+              "title": "主题持久化",
+              "body": "使用 PersistenceV2 保存主题编号；该机制不能据此推断其他页面状态也会持久保存。"
+            },
+            {
+              "title": "本地天气模拟",
+              "body": "天气核心模块生成当前、逐小时、15天和指数样例；日期和小时随当前时间变化，不请求天气服务。"
             }
           ]
         }
@@ -1468,20 +1481,17 @@
       }
     },
     {
-      "id": "app.7862381691b783df39bc4b94",
-      "name": "朗读助手：CoreSpeechKit 实现 TTS 朗读与 ASR 语音输入",
-      "summary": "一个纯端侧、无需额外 SDK 的鸿蒙语音应用：输入文字即可用小艺AI 语音合成朗读，点一下就能语音输入转文字，内置 5 篇儿童故事一键播放。全程调用系统内置 CoreSpeechKit，0.5–1 小时从零跑通 TTS + ASR 双向语音闭环。",
-      "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APP-voice-assistant",
-      "commit": "3588a5c5a855a42e135966eccde09bb6062287d2",
-      "subPath": "harmony_app",
-      "license": "MIT",
-      "permissions": [
-        "ohos.permission.INTERNET",
-        "ohos.permission.MICROPHONE"
-      ],
+      "id": "app.6aabc7bb0a93ab213f79552c",
+      "name": "计算器应用模板",
+      "summary": "计算器、日期工具与输入状态的组件组织，基于现有 ArkTS/ArkUI 工程完成业务定制。",
+      "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-calculator",
+      "commit": "d9bfa02514d30136c9bc9355cb403e70c9ce720d",
+      "subPath": "",
+      "license": "Apache-2.0",
+      "permissions": [],
       "review": {
         "status": "passed",
-        "commit": "3588a5c5a855a42e135966eccde09bb6062287d2",
+        "commit": "d9bfa02514d30136c9bc9355cb403e70c9ce720d",
         "summary": "已收录，维护者确认已完成测试。"
       },
       "developer": {
@@ -1489,56 +1499,56 @@
         "name": "harmony-practice-center",
         "url": "https://gitcode.com/harmony-practice-center"
       },
-      "versionName": "1.0.0",
+      "versionName": "1.0.2",
       "versionCode": 1000000,
       "category": "utilities",
-      "iconDataUri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAMAAABiM0N1AAABgFBMVEVWZrU7SIVFU5dNXKVhcsddbsE2Qn1ATo/NyM7w6ufk2tTs49vb1NJecMR4mPL49fOMpvK0ts+3xfTR1u2oue9W6OdmdLWLl8tqiemZpNJxhculq81u9/dU9PKatPXEzO2BnPBo6u2spa54hLlTd7SJ+vzEu7pPuM9Qq8mHjrdOmsK9wdzc4vZMzdhhbqegna6Rl7lJlrxH3uEtScVspdBstNeCjcG6sK7CvMPk3+JG1dwtRLLLwr+grOCF6fN+kNS+0f9GoL9QiblNbeRWY58/3t8/osI+or8/jbU+XuA7VcgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD0J6MCAAAAgHRSTlP///////////////////////////////////////////////////////////////////////////////////////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD9PyyoAAARfSURBVHja3Zdnn6M2EIe1IxyLYpAAAwJ3vL3c3ia5muRS7tK+/wfKjACXxLAxu797sfPCxiqP/9MEMOuZjL1g0OiZjA2eyb4qyLK+qqJOo+k81TrN2RNtoCM7CGzbu06fxMkjpLiu43leVFj9OWlAZttIEmKuB731BBXINSAV9vUusbeCCKTins6pYNczBBXZ6ImCapCyBkkPkN5GqFFk/dWnnoRtbwTVoPzbrAfIq0DuPuj4eCeea+8KqkD+MSBrF+TugqyBrCbz9eOYT2FoVhuQvQfSqW8UrZenp9892hU/x3Lm1yC7ARlSLP3MgG4nk8ljpDyMpZTZPsj0bBQSx6dC+jBdIqm7Eoiz8EcG5LjEQRJ+1xiftLKr6Xg5Of2piyNDKX3D2YJQVhT7lclKxgWSlqffd+QrnKGeJmsIMt7NYxysOE3/n0/H6Nx+6viOSXTMz2iIcQKRT1EYzyTp9KWMV2YZ7nowkvjObrZzxYjjMxqrQNE8JCMQmT5T1XrGTZiWbG/79ionH/LqL3niRHEchoQykqR+tRLKTNLHwxhJa35IEeeLGUW6/pGEckagOYFmUt+v3p55arP2nCRdHVSEIAoqDZQpKpIVCIMUxqjm7ZkQBEp0SWtfT8fjycVhRWyBgjK8wJNI8QxjG4YRhqlYrVZnP1BtO4qXeCJc4po1gc5bQJRhBLH3tivwB4FiQxG1ISjFkiAH1+N2EG9AmHc1ItCP6SukeF7Tt54BuapWNG1xjZse2ICkLC9XgqrJtNsG5BjQrxMEvW4BWaaZKtDAz9mlElWbbECFARW49gJB4730Q2McKEjSAua5bsGyj0khnM1JIioQGBBwvkTXbjlsje1ck2/S5wRSbPAxFeYk2R5tIkoNSANckWe/QAsIRpUkYUB/p8ax7aGNt/+EQM49sCWCHlgrCCVhUXLluhFjv2nhmOOo4SghOSjb8Uo4N6GGVhBGaSElL2zHLmEgMWXO5qBFTozxi1xHJPBhOp7eQgcInUPXyveYYoAco2usLkc8gSEPXKxK+GM6/cI6QcBwgAnHiRKAghJVU+bxIrOAz9Gze1z25+//2QgHLPU8N8RyUFXSsW9niyyzOOjA9cTBLYdB7Fp4doHfai5ESLehzHDyAAVdwv8HQTnHWsRygTd4shAlywcYNBs5BRwDghRb3Y5xkjMrz/FNg8ZQj1DsOBBojI0dpdvpJMSECZXAkSBDcoNIlyQrScMgwIZr5wAbHjQYQh4bVIB3JHpox3QJzXCixVpAtCHRoajOo6r9VQ7tnFaQgSVpjPk3lGuddy3tBiGKWdi6GOOcwbDb2Em7DYf4kUcEAvo17Fh70g6qt71pQA35aNDJyee7uzuWRq7rKfPgAf0UJdHNzY1JPRY03XGjSEMPEAjzuG5XrxG1lT1ALKYacirz6kf2tI8iqa6bW7V49w5faVShkz4xYnJGFseEKLSmV2TolTX41xMm75m1I+0lg755JnvBoH8AqDmIlVpzX9AAAAAASUVORK5CYII=",
+      "iconDataUri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAMAAABiM0N1AAABgFBMVEUWJFMiNm/l6PDW2ugSHkrd4u4bLWMeMGcIOKby8/brizf2pkvwmETxkzsONZUBKpUxV7HHyNf4tFavtc1OdtRmeLJpiM8TQq45ZcvRdjb5w2+8wdb1uGZKZq+wxvKYp8/k29jX0tnjeybzyIvWmHDyuoXkdBYqRpJ2hrQjS63GzeEqKUu80v1vl+4jPYbMubSMm8aNlbfv5NREbc13k9Sircr75a8XS8J5ofDwrGeyp7PHvML205MBF23LqI3apHMuWsBWNDnXxbPOfEI2MVGJqfK5Yij3oj1LWpTOiU+wdUjXspNcdbVhNzV6SDZiR0pZh+1cgtfk3uDqy6i5ppzNaCSQhZvz2alUYZZCXKRki+U8U5NOS3MALqFKLTeORydAL0D98sInYORQQlM/YrKOYErdmVZBTo2Cc4mqvuyJjq99YGiao76ihok1Jz4hHUWJsf/RgT8ZQJxLd+HsgB2oUibUjmS7cz63iHOaYj8AAAAAAAAAAAAAAAAAAAAAAACPlG1lAAAAgHRSTlP//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////wAAAAAAAOUc6EkAAATGSURBVHja7Zbne9pIEMblXa+QUEcCCdOMsQ9wobiee0tcY18uved67/3++5tZSSAwknN58imP3y82gv3xTtkZhLF3JOEGdAO6Af0/UNNz+vJM9y1B5rMyI32x8rO1+tuAnLIMipBkUlnT+VutponaM/f2zKbbSgYtzQ9Q0BKTO3iq7i2U5yloHlVe8IZRAyCzPMwBEKWmVDcXmDwg6qy14kELPY5MaEiirCF9djsaMAMR4rixIDAUfpbuuRWZ8TOUdQwn6hQ58BSMxoE81jO0LOlmGBrr6OQKiFHSkVpjqVGglEMiIKlEWABqdGQyzIHUWaYedZTqy+kXnYP8U5R26RU/+JiW9LH+4ShoKUw0B5mEMb9qlWGIz6F3kkFlx/O8piS52H4VAiHYPr8vn0+zRiLIk/rSXahOACrnenKWfVCcI4/bb0ZARj0AMVJeC569fGkYRo5cCyI2huSCG/jz1A5CY3JFciNfULoKEgOlxMARdCMlOUg2uMf/aWGFt+gXwA5Vt4PQxJ4GQCyseAjisiucT61CT5S/lwRihEVAPsru9i9GVFWo2ggQyKS99l82MA3+wW5jBAVBd/QYkHQ7BDFaemoHjqxGlrBRJKsU50j3KA1OMBKes+z6E0JHGLLspiGOBol6jiJq8OPfbZ/QEZq1G0YqDiRKWWt2AFOwu6ntVsF/FQ1v1t6oRw2JQkRAlczOih1oZWXlh+4TcdswspafXevgoN22rGrVsuyN5wZ8XhgtUWiuGSU7+E5QoZLVDWjAhm1tttsH97dqtdr5zoON9kYX/AixEgXvbjlyx/HKw7Bwdf3rb84fr65uTXAVT79/MRTMsMzokPenEXSC3pTGHiyu1iaKmUxGUZRM5uxncSyJU//l6lqDuaZLJ5OfgpuAoyhq5qtETupuwGH+pSN+N9mt52hnItPjaJpyeispsHk5HLbMH7m41qr2i4MgLJ+DIE05S0j17/7Zbz0HzZAcDFpwVN3Y8Tkccqz5SqsfxYL0Bc6hMApxwzkwwCjOtZ3HgZ/AkKIgSDuMB30o85nquq7kUQcm4m8Ias9sFYGzGCnBTFpLp9XPk0EMZhGQcK7quEOqbfRzXOuXc5FMpkHqlwkgPteQJPkcSJG1AxzleD3aFOfoSDtLAnHJOZ8j40CydicwN5q6vjsd6K88OtIO564BEfIxXxVL4I/SzV2eYzX9xwc9AQWy/es1IMLrhTtnCduxzUGqtl6bCVXkDaDmY0EL/k8o9KObBpAcSPbmdAY5xehvy/voSP1bSASRMprpkhKQ9FkEAUfVajLWf3FxEnSvikVT/70GNCsZBu6NkmGYOCT/URGkTt6b5KqCpqc0VU3Htrbo+Lm2s9g/jDYaOBitH0/xcqXTh/nDfCjwE58iQXDLuC4oLxYN9jW1Hl2qeEvT6alQGJeqXsbfWt2h9OrWeTSeV/k1DQVhQbRHcwlzRMpdXTv2yfattBoBcY6ST5pHsERy1jAna4jjF1MBR0OKqhSV/L4gJJNKnYIVwCzLKqxkdRzy+w8hLb4ZVVkvqkefCNdINCSzlO2p1AyWztyfUzzDirK+ruRfzwnXSzSi6u+c/dcP+V3NH12+CSZJc6/2Ly5e/STc6D3S+DvSewz6D3BLoOyEAbylAAAAAElFTkSuQmCC",
       "descriptor": {
         "source": {
-          "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APP-voice-assistant",
-          "commit": "3588a5c5a855a42e135966eccde09bb6062287d2",
-          "subPath": "harmony_app"
+          "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APPTMPL-calculator",
+          "commit": "d9bfa02514d30136c9bc9355cb403e70c9ce720d",
+          "subPath": "."
         },
         "version": {
-          "name": "1.0.0",
+          "name": "1.0.2",
           "code": 1000000
         },
         "compatibility": {
-          "minApi": 24,
+          "minApi": 16,
           "deviceTypes": [
             "phone"
           ]
         },
         "assets": {
-          "icon": "AppScope/resources/base/media/case_app_icon.json"
+          "icon": "AppScope/resources/base/media/template_app_icon.json"
         },
         "details": {
           "features": [
             {
-              "title": "文字朗读",
-              "body": "输入文字或选择内置儿童故事进行朗读，可调整语速和音调并暂停。"
+              "title": "标准与科学计算",
+              "body": "提供标准计算器、科学计算器和历史记录入口。"
             },
             {
-              "title": "语音输入",
-              "body": "授权麦克风后，可将语音识别结果填入文本框。设备和模拟器的语音能力可能受限。"
+              "title": "日期工具",
+              "body": "可计算两个日期之间的天数，以及选中日期前后的时间。日期间隔按两日期之差的绝对天数计算。"
             },
             {
-              "title": "音色选择",
-              "body": "提供设备可用音色的选择；模拟器上的音色包可能有限，多音色体验取决于设备。"
+              "title": "关于与协议",
+              "body": "“我的”页面提供关于信息，以及用户协议和隐私政策入口。"
             }
           ],
           "technologies": [
             {
               "title": "ArkTS 与 ArkUI",
-              "body": "使用 ArkTS 和 ArkUI 构建语音应用界面及状态管理，兼容和目标 SDK 为 API 24。"
+              "body": "使用 ArkTS 和 ArkUI 构建界面，入口通过 Navigation 和 Tabs 组织计算器、工具和我的页面。"
             },
             {
-              "title": "CoreSpeechKit",
-              "body": "调用系统的 textToSpeech 和 speechRecognizer 能力进行文字合成及语音识别。"
+              "title": "AbilityKit 与 ArkUI 窗口",
+              "body": "使用 AbilityKit 的 UIAbility 作为应用入口，并通过 ArkUI 窗口接口加载页面和监听窗口尺寸。"
             },
             {
-              "title": "AudioKit 与权限",
-              "body": "使用 AudioKit 采集麦克风音频，通过 AbilityKit 申请麦克风权限；模块还声明了网络权限。"
+              "title": "模块化组件",
+              "body": "日期计算与标准计算器采用独立组件；应用包含 HSP 依赖，安装时需要完整安装入口 HAP 和所需 HSP。"
             }
           ]
         }
@@ -1945,17 +1955,20 @@
       }
     },
     {
-      "id": "app.771a33fd261c11a4b43d4807",
-      "name": "鸿蒙房贷计算器：ArkTS 实现等额本息/等额本金计算与 Canvas 图表",
-      "summary": "使用 ArkTS 和 ArkUI 构建一个纯本地的 HarmonyOS 房贷计算器应用，支持商业贷款、公积金贷款和组合贷款的等额本息/等额本金计算，包含还款明细、Canvas 环形图/趋势图可视化、历史记录和方案对比功能。",
-      "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APP-mortgage-calculator",
-      "commit": "145213f15aed2d1f672109302715bb8e499fed7f",
+      "id": "app.7862381691b783df39bc4b94",
+      "name": "朗读助手：CoreSpeechKit 实现 TTS 朗读与 ASR 语音输入",
+      "summary": "一个纯端侧、无需额外 SDK 的鸿蒙语音应用：输入文字即可用小艺AI 语音合成朗读，点一下就能语音输入转文字，内置 5 篇儿童故事一键播放。全程调用系统内置 CoreSpeechKit，0.5–1 小时从零跑通 TTS + ASR 双向语音闭环。",
+      "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APP-voice-assistant",
+      "commit": "3588a5c5a855a42e135966eccde09bb6062287d2",
       "subPath": "harmony_app",
-      "license": "Apache-2.0",
-      "permissions": [],
+      "license": "MIT",
+      "permissions": [
+        "ohos.permission.INTERNET",
+        "ohos.permission.MICROPHONE"
+      ],
       "review": {
         "status": "passed",
-        "commit": "145213f15aed2d1f672109302715bb8e499fed7f",
+        "commit": "3588a5c5a855a42e135966eccde09bb6062287d2",
         "summary": "已收录，维护者确认已完成测试。"
       },
       "developer": {
@@ -1966,11 +1979,11 @@
       "versionName": "1.0.0",
       "versionCode": 1000000,
       "category": "utilities",
-      "iconDataUri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAMAAABiM0N1AAABgFBMVEU5i4QlW1oxd3IraGU1g3s7kons5Nnj2s3z7OPPxbbZ1cgnYF5yxrP38epNppNouqnHu6hJmolVuKSwqZSR2MVGdG+xuKhSs5txpo7rmFXUzcH2qWawx7WNppHGqo2p6NdMi3G39ORxm4ZRl3qJyLe11sXrt5DS5dfNtJpslHl30rmG0r05qpJUw6o6k3j0olz4tXeSuqVminOV48vs07eImobVpHj3x5pFjYR1s5yysZ6NsZw7sZhkrKC58d3cik3gjU/zzKhBbmmy0L6FlXyaqqGjmIR60MDAlnDB0L/B//XkvaLfkE/mnGJ5joNPr6AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAdofPDAAAAgHRSTlP//////////////////////////////////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGXAKEAAAUGSURBVHja7Zbpcqs4EIUdgyUkY4GAACZgOzjeY2e85Ga/We46+/u/zXRLOKtDkpr8msmpiiJc6KN1ultQqb2TKv9h0Ic+VCZ5Ydvxe3Amnz8vJ7b8txzR/hzYjmPbAq+cYA/lvB3raA4ISXIZ2Epv3qq928almnRRkbYToYSomE/uNZ9TxZR7u+2JigBBnh2b3VhLbrr9WclAcxwpVEiRI3NCUaH5FpBoa47oLBZdz/E8T3hzAiT+NpDT3l1qjs/cw44Ad0TkpPSNILB5N0CO7JwmnHO/I8BiIZw9/iYQ2qzSNRu5nBLYUNiVQpMY568Goc3I8WY5A45lgTNsVFMkz2avjghsDsbKnoxBJF0OQ87ZaKZJTvoQVNWg6kPBz05bhaNspjF4k8KwnxKWmYok7D2469G6auXJD1DNY1U9nTDh5CRyvB4MUY9Qnpk1iVbZ9nH1JdBxsLvESva0zVYKzIEawHFIXk3WJMYkXwBJsAc5EdpM0OZej1skTWFA0mkH32FQ6oEoBV0gB8IRZqY5jbOZmPWyGTiuSWHHLEgXJSBnt+B0kGOBGieRXXiEoDuSFIHzLAiq8IcNTVWDdGmO1ZgjCAcVEZLYyNTbe0i6B3J+Q5uRc8qo5liNQRAEFoeBaNB9ku1sBB1D9WCPzxYhw64oUCA1IwWH0qQg1aRT2QSSP9RRYQIH9tVQguXWegIzBaQ8YbkuZnG8CdQBzN/CHLkJJY1CFl3PiJpZ+BMH0qHqC2lu9MgUtZr5VXU7PLsBpQOPb1jFvjhEBYZzQhktSDPzmazBMxZYPqqAGt0UljKcqg3BjHfSOLYAhKQF3F5S2ZnyGOyYx9085gia53DaIwj6xcwJRgQknpe3SLhO069pN0s5cQlJ5+E8JRRmJO52UwTBRsm3clCqM4MxwdYIgoq0w4zHJDzTIDLYKweBpYCiWH1oOnXpGjRczzhW62C5PH4BBAkGj6mW67KVmqyGQ1fPmAtutSfjQJaCaEPliDMXNXQ5G7aUhoy1Wj6K8cFyDHp0jlSMO1WNbaJBuiItVZKMrVar6+sjUH/oMniJnER4hEbGA1UeXGkQ0TjdIZStjvq/gHZQQw67Ox3Z9nTqVV8BUq01j7XLRxpycAB/nxBEe9OpNEU5CJNGqGrRNEMmbQFnpZA7B81PCXDIeBplWbV8a7rBYVkYx1mcUQTt7PR/7/f7w2ZTgUh76gmXGaUgegtKs7MsO0MQ7KivpEFkAJwsYaURVe9ApDHPVf0BqHmtvov+VKCB7Z3HjJdHdA9ESXqGfiDooHl1dXl5iRFxq7F3LuDV+QKIqyri63YAMV9l7KCp1MKExvCOoeUgQ4OgCNdyfbelGc2rPy5/pgPYJJzFnKbloESfh9z112IJd1WT+H5r+GXsQCwKFJaDGBYSfifeiRZX8C8An0eKzem3clCoKu/LgNBbEQSDaYPAhrznvoscTvNyUE6gUMJ9e9IbrN3GUuftYDz1vEhkbqLCS5LtctB2AvYuavv7kWfbkyDoBT045qinKIBhqtfg8H9s0WOQkcHJ5fq5FPtK5+cRlgB+PsawKeUYWMZY5yWQESaY9FM/y6XEz7Nuxtyvo0M/ZElS2A83HBpPQPVHMvyigNx1CXz/7sORe1/uX3Xj8bonoHp9kYV4zt6u0rqdhv7h9lPOJhBEZdxsP6ObG8PYtKRe2Xqi+tYLqm+6o7L1TvoA/a9B/wBn5aqdgAcnhgAAAABJRU5ErkJggg==",
+      "iconDataUri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAMAAABiM0N1AAABgFBMVEVWZrU7SIVFU5dNXKVhcsddbsE2Qn1ATo/NyM7w6ufk2tTs49vb1NJecMR4mPL49fOMpvK0ts+3xfTR1u2oue9W6OdmdLWLl8tqiemZpNJxhculq81u9/dU9PKatPXEzO2BnPBo6u2spa54hLlTd7SJ+vzEu7pPuM9Qq8mHjrdOmsK9wdzc4vZMzdhhbqegna6Rl7lJlrxH3uEtScVspdBstNeCjcG6sK7CvMPk3+JG1dwtRLLLwr+grOCF6fN+kNS+0f9GoL9QiblNbeRWY58/3t8/osI+or8/jbU+XuA7VcgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD0J6MCAAAAgHRSTlP///////////////////////////////////////////////////////////////////////////////////////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD9PyyoAAARfSURBVHja3Zdnn6M2EIe1IxyLYpAAAwJ3vL3c3ia5muRS7tK+/wfKjACXxLAxu797sfPCxiqP/9MEMOuZjL1g0OiZjA2eyb4qyLK+qqJOo+k81TrN2RNtoCM7CGzbu06fxMkjpLiu43leVFj9OWlAZttIEmKuB731BBXINSAV9vUusbeCCKTins6pYNczBBXZ6ImCapCyBkkPkN5GqFFk/dWnnoRtbwTVoPzbrAfIq0DuPuj4eCeea+8KqkD+MSBrF+TugqyBrCbz9eOYT2FoVhuQvQfSqW8UrZenp9892hU/x3Lm1yC7ARlSLP3MgG4nk8ljpDyMpZTZPsj0bBQSx6dC+jBdIqm7Eoiz8EcG5LjEQRJ+1xiftLKr6Xg5Of2piyNDKX3D2YJQVhT7lclKxgWSlqffd+QrnKGeJmsIMt7NYxysOE3/n0/H6Nx+6viOSXTMz2iIcQKRT1EYzyTp9KWMV2YZ7nowkvjObrZzxYjjMxqrQNE8JCMQmT5T1XrGTZiWbG/79ionH/LqL3niRHEchoQykqR+tRLKTNLHwxhJa35IEeeLGUW6/pGEckagOYFmUt+v3p55arP2nCRdHVSEIAoqDZQpKpIVCIMUxqjm7ZkQBEp0SWtfT8fjycVhRWyBgjK8wJNI8QxjG4YRhqlYrVZnP1BtO4qXeCJc4po1gc5bQJRhBLH3tivwB4FiQxG1ISjFkiAH1+N2EG9AmHc1ItCP6SukeF7Tt54BuapWNG1xjZse2ICkLC9XgqrJtNsG5BjQrxMEvW4BWaaZKtDAz9mlElWbbECFARW49gJB4730Q2McKEjSAua5bsGyj0khnM1JIioQGBBwvkTXbjlsje1ck2/S5wRSbPAxFeYk2R5tIkoNSANckWe/QAsIRpUkYUB/p8ax7aGNt/+EQM49sCWCHlgrCCVhUXLluhFjv2nhmOOo4SghOSjb8Uo4N6GGVhBGaSElL2zHLmEgMWXO5qBFTozxi1xHJPBhOp7eQgcInUPXyveYYoAco2usLkc8gSEPXKxK+GM6/cI6QcBwgAnHiRKAghJVU+bxIrOAz9Gze1z25+//2QgHLPU8N8RyUFXSsW9niyyzOOjA9cTBLYdB7Fp4doHfai5ESLehzHDyAAVdwv8HQTnHWsRygTd4shAlywcYNBs5BRwDghRb3Y5xkjMrz/FNg8ZQj1DsOBBojI0dpdvpJMSECZXAkSBDcoNIlyQrScMgwIZr5wAbHjQYQh4bVIB3JHpox3QJzXCixVpAtCHRoajOo6r9VQ7tnFaQgSVpjPk3lGuddy3tBiGKWdi6GOOcwbDb2Em7DYf4kUcEAvo17Fh70g6qt71pQA35aNDJyee7uzuWRq7rKfPgAf0UJdHNzY1JPRY03XGjSEMPEAjzuG5XrxG1lT1ALKYacirz6kf2tI8iqa6bW7V49w5faVShkz4xYnJGFseEKLSmV2TolTX41xMm75m1I+0lg755JnvBoH8AqDmIlVpzX9AAAAAASUVORK5CYII=",
       "descriptor": {
         "source": {
-          "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APP-mortgage-calculator",
-          "commit": "145213f15aed2d1f672109302715bb8e499fed7f",
+          "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APP-voice-assistant",
+          "commit": "3588a5c5a855a42e135966eccde09bb6062287d2",
           "subPath": "harmony_app"
         },
         "version": {
@@ -1980,9 +1993,7 @@
         "compatibility": {
           "minApi": 24,
           "deviceTypes": [
-            "phone",
-            "tablet",
-            "2in1"
+            "phone"
           ]
         },
         "assets": {
@@ -1991,38 +2002,30 @@
         "details": {
           "features": [
             {
-              "title": "房贷计算",
-              "body": "支持商业贷款、公积金贷款和组合贷款，可选择等额本息或等额本金，查看月供、总利息和还款总额。利率为可编辑的演示预设，实际利率以贷款机构政策为准。"
+              "title": "文字朗读",
+              "body": "输入文字或选择内置儿童故事进行朗读，可调整语速和音调并暂停。"
             },
             {
-              "title": "还款明细与图表",
-              "body": "按月查看本金、利息和剩余本金，并通过环形图和趋势图了解还款情况。明细默认从计算当月的下一个自然月开始，并非真实放款日。"
+              "title": "语音输入",
+              "body": "授权麦克风后，可将语音识别结果填入文本框。设备和模拟器的语音能力可能受限。"
             },
             {
-              "title": "历史记录与方案对比",
-              "body": "保存并查看计算历史，对比多个方案；仅当方案本金和期限相同时标记总利息最低。"
-            },
-            {
-              "title": "复制结果摘要",
-              "body": "通过分享结果按钮，将月供、总利息和还款总额摘要复制到系统剪贴板。"
+              "title": "音色选择",
+              "body": "提供设备可用音色的选择；模拟器上的音色包可能有限，多音色体验取决于设备。"
             }
           ],
           "technologies": [
             {
               "title": "ArkTS 与 ArkUI",
-              "body": "使用 ArkTS 和 ArkUI 声明式组件构建界面，并通过状态管理刷新计算结果。"
+              "body": "使用 ArkTS 和 ArkUI 构建语音应用界面及状态管理，兼容和目标 SDK 为 API 24。"
             },
             {
-              "title": "Canvas 图表",
-              "body": "使用 Canvas 自绘环形图和趋势图，展示还款结构与变化趋势。"
+              "title": "CoreSpeechKit",
+              "body": "调用系统的 textToSpeech 和 speechRecognizer 能力进行文字合成及语音识别。"
             },
             {
-              "title": "Preferences 本地存储",
-              "body": "使用 Preferences 在端侧持久化历史记录和对比方案；应用无需网络或账号。"
-            },
-            {
-              "title": "AbilityKit 与 ArkUI 窗口",
-              "body": "使用 UIAbility 作为应用入口，通过窗口加载主页面，并响应系统深浅色配置。"
+              "title": "AudioKit 与权限",
+              "body": "使用 AudioKit 采集麦克风音频，通过 AbilityKit 申请麦克风权限；模块还声明了网络权限。"
             }
           ]
         }
@@ -2341,6 +2344,90 @@
             {
               "title": "Ability 与窗口",
               "body": "使用 AbilityKit 的 UIAbility 管理应用入口，通过 ArkUI 窗口加载首页。"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "app.771a33fd261c11a4b43d4807",
+      "name": "鸿蒙房贷计算器：ArkTS 实现等额本息/等额本金计算与 Canvas 图表",
+      "summary": "使用 ArkTS 和 ArkUI 构建一个纯本地的 HarmonyOS 房贷计算器应用，支持商业贷款、公积金贷款和组合贷款的等额本息/等额本金计算，包含还款明细、Canvas 环形图/趋势图可视化、历史记录和方案对比功能。",
+      "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APP-mortgage-calculator",
+      "commit": "145213f15aed2d1f672109302715bb8e499fed7f",
+      "subPath": "harmony_app",
+      "license": "Apache-2.0",
+      "permissions": [],
+      "review": {
+        "status": "passed",
+        "commit": "145213f15aed2d1f672109302715bb8e499fed7f",
+        "summary": "已收录，维护者确认已完成测试。"
+      },
+      "developer": {
+        "id": "https://gitcode.com/harmony-practice-center",
+        "name": "harmony-practice-center",
+        "url": "https://gitcode.com/harmony-practice-center"
+      },
+      "versionName": "1.0.0",
+      "versionCode": 1000000,
+      "category": "utilities",
+      "iconDataUri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAMAAABiM0N1AAABgFBMVEU5i4QlW1oxd3IraGU1g3s7kons5Nnj2s3z7OPPxbbZ1cgnYF5yxrP38epNppNouqnHu6hJmolVuKSwqZSR2MVGdG+xuKhSs5txpo7rmFXUzcH2qWawx7WNppHGqo2p6NdMi3G39ORxm4ZRl3qJyLe11sXrt5DS5dfNtJpslHl30rmG0r05qpJUw6o6k3j0olz4tXeSuqVminOV48vs07eImobVpHj3x5pFjYR1s5yysZ6NsZw7sZhkrKC58d3cik3gjU/zzKhBbmmy0L6FlXyaqqGjmIR60MDAlnDB0L/B//XkvaLfkE/mnGJ5joNPr6AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAdofPDAAAAgHRSTlP//////////////////////////////////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGXAKEAAAUGSURBVHja7Zbpcqs4EIUdgyUkY4GAACZgOzjeY2e85Ga/We46+/u/zXRLOKtDkpr8msmpiiJc6KN1ultQqb2TKv9h0Ic+VCZ5Ydvxe3Amnz8vJ7b8txzR/hzYjmPbAq+cYA/lvB3raA4ISXIZ2Epv3qq928almnRRkbYToYSomE/uNZ9TxZR7u+2JigBBnh2b3VhLbrr9WclAcxwpVEiRI3NCUaH5FpBoa47oLBZdz/E8T3hzAiT+NpDT3l1qjs/cw44Ad0TkpPSNILB5N0CO7JwmnHO/I8BiIZw9/iYQ2qzSNRu5nBLYUNiVQpMY568Goc3I8WY5A45lgTNsVFMkz2avjghsDsbKnoxBJF0OQ87ZaKZJTvoQVNWg6kPBz05bhaNspjF4k8KwnxKWmYok7D2469G6auXJD1DNY1U9nTDh5CRyvB4MUY9Qnpk1iVbZ9nH1JdBxsLvESva0zVYKzIEawHFIXk3WJMYkXwBJsAc5EdpM0OZej1skTWFA0mkH32FQ6oEoBV0gB8IRZqY5jbOZmPWyGTiuSWHHLEgXJSBnt+B0kGOBGieRXXiEoDuSFIHzLAiq8IcNTVWDdGmO1ZgjCAcVEZLYyNTbe0i6B3J+Q5uRc8qo5liNQRAEFoeBaNB9ku1sBB1D9WCPzxYhw64oUCA1IwWH0qQg1aRT2QSSP9RRYQIH9tVQguXWegIzBaQ8YbkuZnG8CdQBzN/CHLkJJY1CFl3PiJpZ+BMH0qHqC2lu9MgUtZr5VXU7PLsBpQOPb1jFvjhEBYZzQhktSDPzmazBMxZYPqqAGt0UljKcqg3BjHfSOLYAhKQF3F5S2ZnyGOyYx9085gia53DaIwj6xcwJRgQknpe3SLhO069pN0s5cQlJ5+E8JRRmJO52UwTBRsm3clCqM4MxwdYIgoq0w4zHJDzTIDLYKweBpYCiWH1oOnXpGjRczzhW62C5PH4BBAkGj6mW67KVmqyGQ1fPmAtutSfjQJaCaEPliDMXNXQ5G7aUhoy1Wj6K8cFyDHp0jlSMO1WNbaJBuiItVZKMrVar6+sjUH/oMniJnER4hEbGA1UeXGkQ0TjdIZStjvq/gHZQQw67Ox3Z9nTqVV8BUq01j7XLRxpycAB/nxBEe9OpNEU5CJNGqGrRNEMmbQFnpZA7B81PCXDIeBplWbV8a7rBYVkYx1mcUQTt7PR/7/f7w2ZTgUh76gmXGaUgegtKs7MsO0MQ7KivpEFkAJwsYaURVe9ApDHPVf0BqHmtvov+VKCB7Z3HjJdHdA9ESXqGfiDooHl1dXl5iRFxq7F3LuDV+QKIqyri63YAMV9l7KCp1MKExvCOoeUgQ4OgCNdyfbelGc2rPy5/pgPYJJzFnKbloESfh9z112IJd1WT+H5r+GXsQCwKFJaDGBYSfifeiRZX8C8An0eKzem3clCoKu/LgNBbEQSDaYPAhrznvoscTvNyUE6gUMJ9e9IbrN3GUuftYDz1vEhkbqLCS5LtctB2AvYuavv7kWfbkyDoBT045qinKIBhqtfg8H9s0WOQkcHJ5fq5FPtK5+cRlgB+PsawKeUYWMZY5yWQESaY9FM/y6XEz7Nuxtyvo0M/ZElS2A83HBpPQPVHMvyigNx1CXz/7sORe1/uX3Xj8bonoHp9kYV4zt6u0rqdhv7h9lPOJhBEZdxsP6ObG8PYtKRe2Xqi+tYLqm+6o7L1TvoA/a9B/wBn5aqdgAcnhgAAAABJRU5ErkJggg==",
+      "descriptor": {
+        "source": {
+          "repository": "https://gitcode.com/harmony-practice-center/HarmonyOS-APP-mortgage-calculator",
+          "commit": "145213f15aed2d1f672109302715bb8e499fed7f",
+          "subPath": "harmony_app"
+        },
+        "version": {
+          "name": "1.0.0",
+          "code": 1000000
+        },
+        "compatibility": {
+          "minApi": 24,
+          "deviceTypes": [
+            "phone",
+            "tablet",
+            "2in1"
+          ]
+        },
+        "assets": {
+          "icon": "AppScope/resources/base/media/case_app_icon.json"
+        },
+        "details": {
+          "features": [
+            {
+              "title": "房贷计算",
+              "body": "支持商业贷款、公积金贷款和组合贷款，可选择等额本息或等额本金，查看月供、总利息和还款总额。利率为可编辑的演示预设，实际利率以贷款机构政策为准。"
+            },
+            {
+              "title": "还款明细与图表",
+              "body": "按月查看本金、利息和剩余本金，并通过环形图和趋势图了解还款情况。明细默认从计算当月的下一个自然月开始，并非真实放款日。"
+            },
+            {
+              "title": "历史记录与方案对比",
+              "body": "保存并查看计算历史，对比多个方案；仅当方案本金和期限相同时标记总利息最低。"
+            },
+            {
+              "title": "复制结果摘要",
+              "body": "通过分享结果按钮，将月供、总利息和还款总额摘要复制到系统剪贴板。"
+            }
+          ],
+          "technologies": [
+            {
+              "title": "ArkTS 与 ArkUI",
+              "body": "使用 ArkTS 和 ArkUI 声明式组件构建界面，并通过状态管理刷新计算结果。"
+            },
+            {
+              "title": "Canvas 图表",
+              "body": "使用 Canvas 自绘环形图和趋势图，展示还款结构与变化趋势。"
+            },
+            {
+              "title": "Preferences 本地存储",
+              "body": "使用 Preferences 在端侧持久化历史记录和对比方案；应用无需网络或账号。"
+            },
+            {
+              "title": "AbilityKit 与 ArkUI 窗口",
+              "body": "使用 UIAbility 作为应用入口，通过窗口加载主页面，并响应系统深浅色配置。"
             }
           ]
         }
