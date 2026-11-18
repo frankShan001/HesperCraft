@@ -1,6 +1,6 @@
-name: 应用更新
-description: 申请应用更新
-title: "[应用更新] "
+name: 更新收录
+description: 为已收录作品提交新版本或更新展示资料
+title: "[更新收录] "
 body:
   - type: dropdown
     id: action
@@ -8,7 +8,7 @@ body:
       label: 申请类型
       default: 0
       options:
-        - 应用更新
+        - 更新收录
     validations:
       required: true
   - type: input
@@ -22,8 +22,8 @@ body:
     id: subpath
     attributes:
       label: 工程目录
-      description: 根目录填 .；不确定时留空，以便选择多工程
-      placeholder: 根目录填 .，也可留空自动识别
+      description: 根目录填 .，单工程可留空，多工程请填写相对路径，例如 apps/timer
+      placeholder: . 或 apps/timer
     validations:
       required: false
   - type: input

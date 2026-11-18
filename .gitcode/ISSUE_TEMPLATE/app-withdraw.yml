@@ -22,8 +22,8 @@ body:
     id: subpath
     attributes:
       label: 工程目录
-      description: 根目录填 .；不确定时留空，以便选择多工程
-      placeholder: 根目录填 .，也可留空自动识别
+      description: 根目录填 .，单工程可留空，多工程请填写相对路径，例如 apps/timer
+      placeholder: . 或 apps/timer
     validations:
       required: false
   - type: textarea

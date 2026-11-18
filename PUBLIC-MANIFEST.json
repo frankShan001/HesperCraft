@@ -1,23 +1,23 @@
 {
   "version": 1,
   "files": 841,
-  "sourceSHA": "e772be125561f82aca8dcfd217dc52c5cdcae1d4a8d5ef7dd3b85cd64b9cffc8",
-  "bytes": 23153231,
+  "sourceSHA": "06f526f4fc9c994b82a460f57f7e21a53da0f223a421d86b36f363a25bf71e9d",
+  "bytes": 23153494,
   "entries": [
     {
       "path": ".gitcode/ISSUE_TEMPLATE/app-create.yml",
-      "bytes": 983,
-      "sha256": "7d8201e84f866cd5675cf619cdd72fd221cecbe42d10f30a2d2f1fcf337251d5"
+      "bytes": 946,
+      "sha256": "01490cf31d2ff5e787c351fa4dbf1a3b2cc0ddca44b10d2c5b09c8118b294273"
     },
     {
       "path": ".gitcode/ISSUE_TEMPLATE/app-update.yml",
-      "bytes": 983,
-      "sha256": "c8d86776fe043c7f73a7f151a5550690dccfb9e81eb7b9e4aa50701fb06160cd"
+      "bytes": 982,
+      "sha256": "b62e80475c14eb6afa644c8eb7f871eb3bda9d9ff71765f61b233b5b9f71d895"
     },
     {
       "path": ".gitcode/ISSUE_TEMPLATE/app-withdraw.yml",
-      "bytes": 815,
-      "sha256": "91f1db89fc658f3fc94cdc738daf9356482e20c0131abb1c224de4f81b99c1d4"
+      "bytes": 785,
+      "sha256": "bc583e0b8ab812263375c3f58e3391143ba1ccb2ee6b062aa992ee544aeb5dfc"
     },
     {
       "path": ".gitcode/ISSUE_TEMPLATE/config.yml",
@@ -76,8 +76,8 @@
     },
     {
       "path": "docs/app-submission.md",
-      "bytes": 5570,
-      "sha256": "a8a88be55196e448d2f1139250291fbfb58014621b4f29a5ed747e651e3f8e70"
+      "bytes": 5901,
+      "sha256": "fd17f7b1be18ebf30498bef00b02e0c99b6523b4f2845d0915bde58fe847c9cf"
     },
     {
       "path": "docs/assets/node-console/mcp-create-client.png",
