@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Prepare a fresh Ubuntu node directly from a trusted HesperCraft Git checkout."""
 import argparse
-import fcntl
+try:
+    import fcntl
+except ImportError:
+    fcntl = None
+import ipaddress
 import json
 import os
 from pathlib import Path
@@ -9,6 +13,7 @@ import platform
 import re
 import runpy
 import shutil
+import socket
 import subprocess
 import sys
 import tarfile
@@ -163,7 +168,7 @@ def source_inputs(base, args, commit):
     return bundle, index_sha
 
 
-def run(args):
+def run(args, execute=False):
     host = module('host-prerequisites')
     if os.geteuid() != 0 or platform.machine() != 'x86_64' or not host.ubuntu_2404():
         raise ValueError('请在全新 Ubuntu 24.04 x86_64 云服务器上以 root 运行')
@@ -188,6 +193,7 @@ def run(args):
     setup.input_path(str(BASE), True, directory=True)
     # Lock the directory itself; a competing preparation never replaces its inputs.
     lock = os.open(BASE, os.O_DIRECTORY)
+    manifest_path = BASE / 'output' / 'setup-manifest.json'
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         bundle, index_sha = source_inputs(BASE, args, commit)
@@ -196,19 +202,203 @@ def run(args):
         prepare['prepare'](bundle, index_sha, output, args.origin,
                            args.acme_email, False, True)
         subprocess.run([sys.executable, HERE / 'setup-node.py', '--config',
-                        output / 'setup-manifest.json'], check=True)
+                        manifest_path], check=True)
     finally:
         os.close(lock)
+    if execute:
+        print('\n[3/3] 正在执行工作室安装（首次准备需要下载依赖，请耐心等待）...', flush=True)
+        subprocess.run([sys.executable, str(HERE / 'setup-node.py'), '--config',
+                        str(manifest_path), '--execute'], check=True)
+    return origin, browser
+
+
+def detect_public_ipv4():
+    """Return a best-effort public IPv4 candidate from local interfaces or outbound socket."""
+    candidates = []
+    try:
+        out = subprocess.check_output(['ip', '-4', '-o', 'addr', 'show', 'scope', 'global'],
+                                      text=True, stderr=subprocess.DEVNULL, timeout=3)
+        for match in re.finditer(r'\binet\s+(\d+\.\d+\.\d+\.\d+)/', out):
+            candidates.append(match.group(1))
+    except (OSError, subprocess.SubprocessError):
+        pass
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+            sock.settimeout(1)
+            sock.connect(('223.5.5.5', 53))
+            candidates.append(sock.getsockname()[0])
+    except OSError:
+        pass
+    for addr in candidates:
+        try:
+            ip = ipaddress.ip_address(addr)
+            if ip.version == 4 and ip.is_global:
+                return addr
+        except ValueError:
+            pass
+    return candidates[0] if candidates else None
+
+
+def prompt_line(prompt_text, default=None, validator=None):
+    """Prompt the user until validator passes or return default on empty input."""
+    suffix = f' [{default}]' if default else ''
+    while True:
+        try:
+            raw = input(f'{prompt_text}{suffix}: ').strip()
+        except EOFError as exc:
+            raise ValueError('交互输入已结束，安装取消') from exc
+        value = raw or (default or '')
+        if not value:
+            print('  输入不能为空，请重新输入。')
+            continue
+        if validator is None:
+            return value
+        try:
+            return validator(value)
+        except ValueError as err:
+            print(f'  {err}')
+
+
+def prompt_yes_no(prompt_text, default=True):
+    hint = 'Y/n' if default else 'y/N'
+    while True:
+        try:
+            raw = input(f'{prompt_text} ({hint}): ').strip().lower()
+        except EOFError as exc:
+            raise ValueError('交互输入已结束，安装取消') from exc
+        if not raw:
+            return default
+        if raw in ('y', 'yes', '是'):
+            return True
+        if raw in ('n', 'no', '否'):
+            return False
+        print('  请输入 y 或 n。')
+
+
+def print_completion_banner(browser_origin):
+    console_url = browser_origin.rstrip('/') + '/console/'
+    print('\n' + '=' * 60)
+    print('  长庚开物（HesperCraft）云端工作室安装完成')
+    print('=' * 60)
+    print(f'  管理台地址 : {console_url}')
+    print('  初始密码   : 666666（首次登录后请立即修改）')
+    print('  下一步操作 :')
+    print('    1. 用浏览器打开上方管理台地址，完成改密；')
+    print('    2. 跟随页面六步向导配置 AGC 签名与 AI 工具；')
+    print('    3. 在手机安装「快递员」并扫码配对即可使用。')
+    print('=' * 60 + '\n', flush=True)
+
+
+def interactive_wizard():
+    """Interactive deployment wizard for fresh Ubuntu 24.04 nodes."""
+    print('\n' + '=' * 60)
+    print('  长庚开物（HesperCraft）云端工作室 · 一键部署向导')
+    print('=' * 60)
+
+    manifest_path = BASE / 'output' / 'setup-manifest.json'
+    if manifest_path.is_file():
+        print(f'\n检测到未完成的安装清单：{manifest_path}')
+        if prompt_yes_no('是否直接使用该清单继续执行安装？', default=True):
+            data = json.loads(manifest_path.read_text(encoding='utf-8'))
+            browser_origin = data.get('browserOrigin') or data.get('origin') or ''
+            subprocess.run([sys.executable, str(HERE / 'setup-node.py'), '--config',
+                            str(manifest_path), '--execute'], check=True)
+            if browser_origin:
+                print_completion_banner(browser_origin)
+            return
+
+    print('\n[1/4] 服务器与网络设置')
+    print('  请确认已在云厂商安全组放行入站端口：TCP 80, 443, 9100, 9443, 22')
+    detected_ip = detect_public_ipv4()
+    if detected_ip:
+        print(f'  已探测到服务器 IPv4：{detected_ip}')
+
+    def validate_host(value):
+        cleaned = re.sub(r'^https?://', '', value).strip().rstrip('/')
+        if not cleaned or '/' in cleaned:
+            raise ValueError('请只填写公网 IPv4 或域名（例如 1.2.3.4 或 node.example.com）')
+        return 'https://' + cleaned
+
+    origin = prompt_line('请输入工作室公网 IPv4 或域名', default=detected_ip, validator=validate_host)
+
+    print('\n[2/4] 华为 Linux Command Line Tools（CLT）')
+    print('  下载地址：https://developer.huawei.com/consumer/cn/download/')
+
+    def validate_clt(value):
+        p = Path(value).expanduser()
+        if not p.is_file():
+            raise ValueError(f'找不到文件：{p}')
+        clt_root(p)
+        return p
+
+    clt_path = prompt_line('请输入华为 Linux CLT 归档路径', validator=validate_clt)
+    computed_sha = digest(clt_path)
+    print(f'  本机计算 SHA-256：{computed_sha}')
+
+    def validate_sha(value):
+        normalized = value.lower().strip()
+        if not re.fullmatch(r'[a-f0-9]{64}', normalized):
+            raise ValueError('SHA-256 必须是 64 位十六进制字符')
+        if normalized != computed_sha:
+            raise ValueError('与本机计算的文件 SHA-256 不一致，请核对归档文件是否完整或与官网一致')
+        return normalized
+
+    clt_sha256 = prompt_line('请核对官网 SHA-256（直接回车采用上述计算值）',
+                             default=computed_sha, validator=validate_sha)
+
+    print('\n[3/4] HTTPS 证书配置')
+
+    def validate_email(value):
+        if '@' not in value or '.' not in value.split('@', 1)[1]:
+            raise ValueError('请输入有效的电子邮箱地址')
+        return value
+
+    acme_email = prompt_line('请输入用于 Let\'s Encrypt 证书通知的邮箱', validator=validate_email)
+    if not prompt_yes_no('是否同意 Let\'s Encrypt / ACME 服务条款以自动签发 HTTPS 证书？', default=True):
+        raise ValueError('未同意 ACME 服务条款，安装已取消')
+
+    print('\n[4/4] 配置确认')
+    print(f'  工作室地址 : {origin}')
+    print(f'  CLT 归档   : {clt_path}')
+    print(f'  CLT SHA256 : {clt_sha256}')
+    print(f'  证书邮箱   : {acme_email}')
+    if not prompt_yes_no('\n确认以上信息无误并开始安装工作室？', default=True):
+        raise ValueError('已取消安装')
+
+    print('\n正在准备依赖并运行环境预检...', flush=True)
+    args = argparse.Namespace(
+        clt=clt_path,
+        clt_sha256=clt_sha256,
+        origin=origin,
+        acme_email=acme_email,
+        agree_acme_terms=True,
+    )
+    _, browser = run(args, execute=True)
+    print_completion_banner(browser)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--clt', type=Path, required=True)
-    parser.add_argument('--clt-sha256', type=str.lower, required=True)
-    parser.add_argument('--origin', required=True)
-    parser.add_argument('--acme-email', required=True)
+    parser.add_argument('--interactive', action='store_true', help='启动交互式一键部署向导')
+    parser.add_argument('--execute', action='store_true', help='在准备与预检通过后直接执行安装')
+    parser.add_argument('--clt', type=Path)
+    parser.add_argument('--clt-sha256', type=str.lower)
+    parser.add_argument('--origin')
+    parser.add_argument('--acme-email')
     parser.add_argument('--agree-acme-terms', action='store_true')
+    parsed = parser.parse_args()
     try:
-        run(parser.parse_args())
+        if parsed.interactive or not any((parsed.clt, parsed.clt_sha256, parsed.origin, parsed.acme_email)):
+            interactive_wizard()
+        else:
+            missing = [flag for flag, val in (
+                ('--clt', parsed.clt), ('--clt-sha256', parsed.clt_sha256),
+                ('--origin', parsed.origin), ('--acme-email', parsed.acme_email),
+            ) if not val]
+            if missing:
+                parser.error('非交互模式缺少必要参数：' + ', '.join(missing))
+            _, browser_origin = run(parsed, execute=parsed.execute)
+            if parsed.execute:
+                print_completion_banner(browser_origin)
     except (OSError, ValueError, subprocess.SubprocessError, tarfile.TarError) as error:
         sys.exit(str(error))

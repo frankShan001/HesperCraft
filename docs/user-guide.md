@@ -41,6 +41,10 @@
 
 [连续对话、工具权限与多工程隔离](assistant-guide.md)
 
+![在工厂助手输入框描述需求并点击发送](assets/user-guide/create-assistant.jpg)
+
+在「工厂助手」用日常语言描述你想做的应用并发送。
+
 ## 收藏、更新与安装记录
 
 我的应用
@@ -63,6 +67,10 @@
 
 [作品发布与目录收录指南](app-submission.md) · [外部项目与代码托管同步](external-projects.md)
 
+![在应用详情页查看源码仓库并提交建议或收录](assets/user-guide/share-feedback.jpg)
+
+在应用详情页可打开源码仓库、提建议或发起收录申请。
+
 ## 让本地 AI 帮忙排查
 
 电脑上的 AI 助手
@@ -71,6 +79,10 @@
 2. 如果已经在工作室管理台给电脑 AI 配好了只读 MCP 连接，助手就能直接查看你授权范围内的任务和阶段日志；还没配 MCP 时，把页面上显示的阶段名称和错误码发给它也一样能帮你分析。
 
 [使用本地 AI 部署、接入 MCP 与排查](local-ai-setup.md)
+
+![在工作室管理台连接管理页为电脑 AI 创建只读 MCP 凭据](assets/user-guide/mcp-client.png)
+
+在管理台「连接管理 → MCP 接入」为电脑 AI 创建只读凭据。
 
 ## 截图来源
 
