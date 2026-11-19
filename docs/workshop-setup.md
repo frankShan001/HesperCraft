@@ -157,9 +157,12 @@
 > **`操作位置`**　🌐 电脑浏览器 → `初始化向导 → 应用签名`
 
 1. **准备开发者账号**：注册并登录你自己的 [华为开发者账号](https://developer.huawei.com/consumer/cn/) 并完成实名认证。后续制作与安装的应用都将绑定在你自己的账号名下。
-2. **创建 AGC API 客户端**：前往华为 AppGallery Connect（AGC）控制台，创建一个具备**应用、证书、设备与调试 Profile 管理权限**的 API 客户端，获取 `Client ID` 和 `Client Secret`（详见 [官方创建 API 客户端教程](https://developer.huawei.com/consumer/cn/codelab/AGCPreparation-connectapi/)）。
+2. **创建 API 客户端凭据**：
+   - 进入 **HarmonyOS 开发者中心**（AppGallery Connect），依次点击顶部 **`开发者管理`** → 左侧 **`ID、证书和 Profile → 凭据`** → **`开发者级凭据`** 页签；
+   - 向下找到页面下方的 **`API 客户端凭据`** 区域（注意不是上方的「服务账号凭据」），点击右侧 **`「创建」`**；
+   - 填写凭据名称并选择具备**应用、证书、设备与调试 Profile 管理权限**的角色（例如 `管理员`），保存后在列表中复制生成的 **`凭据 ID`** 和 **`密钥`**（详见 [官方：创建 API 客户端指南](https://developer.huawei.com/consumer/cn/doc/AppGallery-connect-Guides/agcapi-getstarted-0000001111845114#section1679462873111)）。
 3. **保存凭据并验证项目**：
-   - 回到向导的 **`「应用签名」`** 页面，填入 `Client ID` 和 `Client Secret`，点击 **`「保存 API Client 凭据」`**；
+   - 回到工作室向导的 **`「应用签名」`** 页面，将 **`凭据 ID`** 填入 `Client ID`、将 **`密钥`** 填入 `Client Secret`，点击 **`「保存 API Client 凭据」`**；
    - 点击 **`「检查项目访问」`**；
    - 若状态显示 `待选择项目`，先选中你的 AGC 项目并点击 **`「保存所选项目」`**，再检查一次，直到状态变为 **`项目访问已验证`**。
 
@@ -172,7 +175,7 @@
 > - 这里的凭据**仅用于向华为申请调试签名**，与下一步的 AI 账号完全独立。
 > - 下方的「允许登记当前已配对手机」**现在先不用勾选**，等第 6 步手机连上工作室后再回来开启即可。
 
-**延伸参考**：[华为开发者联盟](https://developer.huawei.com/consumer/cn/) · [官方创建 API 客户端](https://developer.huawei.com/consumer/cn/codelab/AGCPreparation-connectapi/) · [官方调试 Profile 与设备绑定](https://developer.huawei.com/consumer/cn/doc/doccenter-getting-started/agc-help-debug-profile-0000002248181278)
+**延伸参考**：[华为开发者联盟](https://developer.huawei.com/consumer/cn/) · [官方：创建 API 客户端指南](https://developer.huawei.com/consumer/cn/doc/AppGallery-connect-Guides/agcapi-getstarted-0000001111845114#section1679462873111) · [官方：调试 Profile 与设备绑定](https://developer.huawei.com/consumer/cn/doc/doccenter-getting-started/agc-help-debug-profile-0000002248181278)
 
 ---
 
