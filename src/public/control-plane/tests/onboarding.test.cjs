@@ -61,6 +61,60 @@ test('descriptor mobile endpoint is public, QR management is private, and Host c
   assert.equal((await request(app.mobileServer,'/onboarding/descriptor',{headers:{host:'wrong.example'}})).status,403);
   assert.equal((await request(app.mobileServer,'/onboarding/descriptor',{headers:{host:'node.example','x-node-session':'x'}})).status,403);
 });
+test('only a private owner can prepare phone installation and obtain its one-time HTTPS invitation',async t=>{
+  const c=config(), calls=[],token='t'.repeat(43);
+  const invite={state:'issued',url:c.origin+'/first-connect/#token='+'a'.repeat(43),expiresAt:Math.floor(Date.now()/1000)+3600};
+  const app=createServer({...c,stateDir:temporary(t),token},{phoneInstallExecutor:async(action,{descriptor})=>{
+    calls.push(action);assert.equal(descriptor.apiBase,c.origin+'/console/api/v1');
+    return action==='issue'?invite:{state:action==='start'?'preparing':'available'};
+  }});
+  await Promise.all([app.server,app.mobileServer].map(s=>new Promise(r=>s.listen(0,'127.0.0.1',r))));
+  t.after(()=>Promise.all([app.server,app.mobileServer].map(s=>new Promise(r=>s.close(r)))));
+  const base='/onboarding/phone-install', headers={host:'node.example:9443',origin:c.browserOrigin,'content-type':'application/json'};
+  const post=(route,body,extra={})=>request(app.server,route,{method:'POST',headers:{...headers,...extra},body:JSON.stringify(body)});
+  assert.equal((await post(base+'/invitation',{})).status,401);
+  const session=(await post('/session',{token})).json();
+  headers['x-node-session']=session.sessionToken;
+  assert.equal((await post(base+'/invitation',{})).status,401);
+  headers['x-csrf-token']=session.csrf;
+  assert.equal((await request(app.mobileServer,base,{headers:{host:'node.example'}})).status,404);
+  assert.equal((await request(app.server,base,{headers})).json().state,'available');
+  assert.equal((await post(base,{url:'https://elsewhere.invalid'})).status,400);
+  assert.equal((await post(base,{})).json().state,'preparing');
+  assert.deepEqual((await post(base+'/invitation',{})).json(),invite);
+  invite.url='https://elsewhere.invalid/first-connect/#token='+'a'.repeat(43);
+  assert.equal((await post(base+'/invitation',{})).status,503);
+  assert.deepEqual(calls,['status','start','issue','issue']);
+});
+
+test('guide rejects jumping or finishing with missing prerequisites, including old saved positions',async t=>{
+  const c=config(),token='t'.repeat(43);
+  let verified=false;
+  const app=createServer({...c,stateDir:temporary(t),token},{
+    statusExecutor:()=>({services:{relay:{state:'active'},foreman:{state:'active'}},build:{configured:true}}),
+    agcExecutor:()=>({configured:true,projectSelected:true,state:verified?'ready':'configured_unchecked'})
+  });
+  await new Promise(r=>app.server.listen(0,'127.0.0.1',r));t.after(()=>new Promise(r=>app.server.close(r)));
+  const headers={host:'node.example:9443',origin:c.browserOrigin,'content-type':'application/json'};
+  const login=await request(app.server,'/session',{headers,method:'POST',body:JSON.stringify({token})});
+  headers['x-node-session']=login.json().sessionToken;headers['x-csrf-token']=login.json().csrf;
+  const get=async()=>(await request(app.server,'/onboarding/guide',{headers})).json();
+  const select=(step,extra={})=>request(app.server,'/onboarding/guide',{method:'PUT',headers,body:JSON.stringify({step,...extra})});
+  app.store.data.guideStep='first-app';
+  const progress=await get();
+  assert.equal(progress.guideStep,'signing');
+  assert.deepEqual(progress.steps.map(s=>s.allowed),[true,true,false,false,false,false]);
+  for(const step of ['ai','push','first-app',null])assert.equal((await select(step)).status,409);
+  assert.equal((await select('first-app',{skipPush:true})).status,409);
+  assert.equal((await select('node')).status,200);
+  verified=true;
+  assert.equal((await select('ai')).status,200);
+  verified=false;
+  assert.equal((await get()).guideStep,'signing');
+  assert.equal((await select('phone')).status,409);
+  assert.equal(app.store.data.guidePushSkipped,undefined);
+});
+
 test('owner approval gates independent encrypted Relay claim; lost responses and restart preserve same envelope',async t=>{
   const journal=temporary(t);let calls=0,mutation;
   let f;
@@ -132,4 +186,39 @@ test('wizard distinguishes configured, validated and device installation, includ
   const stopped=await summary({config:config(),store,overrides});
   assert.equal(stopped.stages[0].code,'E_NODE_FOREMAN_REQUIRED');assert.notEqual(stopped.stages[0].status,'configured');
   assert.equal(stopped.nextStep,'ai');
+});
+
+test('node checks distinguish missing, failed and partial status without leaking executor errors',async t=>{
+  const store=new Store(temporary(t));
+  async function check(statusExecutor) {
+    const result=await summary({config:config(),store,overrides:{statusExecutor}});
+    const stage=result.stages.find(stage=>stage.id==='node');
+    return stage.checks.map(check=>check.result);
+  }
+  assert.deepEqual(await check(undefined),['在线','未配置','待检测','待检测','待检测']);
+  const timeout=()=>{throw Object.assign(Error('private fixture detail'),{code:'E_EXECUTOR_TIMEOUT'});};
+  assert.deepEqual(await check(timeout),['在线','查询超时','待检测','待检测','待检测']);
+  const failed=await summary({config:config(),store,overrides:{statusExecutor:()=>Promise.reject(Error('private fixture detail'))}});
+  assert.equal(failed.stages[0].checks[1].result,'查询失败');
+  assert.ok(!JSON.stringify(failed).includes('private fixture detail'));
+  assert.deepEqual(await check(()=>({services:{relay:{state:'inactive',loadState:'not-found'},foreman:{state:'failed'}},build:{configured:false}})),
+    ['在线','已连接','未找到服务单元','运行失败','未找到构建入口']);
+  assert.deepEqual(await check(()=>({services:{foreman:{state:'activating'}}})),['在线','已连接','状态未知','启动中','状态未知']);
+});
+
+test('signing checks distinguish executor errors, legacy settings and confirmed project access',async t=>{
+  const store=new Store(temporary(t));
+  for(const [value,expectedCode,configured] of [
+    [undefined,'E_SIGNING_STATUS_UNAVAILABLE',null],
+    [{},'E_SIGNING_STATUS_UNAVAILABLE',null],
+    [{configured:false},'E_SIGNING_CONFIGURATION_REQUIRED',false],
+    [{configured:true,projectSelected:true},'E_SIGNING_CHECK_PENDING',true],
+    [{configured:true,state:'ready',projectSelected:false},'E_SIGNING_PROJECT_REQUIRED',false],
+    [{configured:true,state:'check_failed',projectSelected:true},'E_SIGNING_CHECK_FAILED',true],
+    [{configured:true,state:'ready',projectSelected:true},'E_FIRST_APP_VALIDATION_REQUIRED',true]
+  ]){
+    const result=await summary({config:config(),store,overrides:{agcExecutor:value===undefined?undefined:()=>value}});
+    assert.equal(result.stages.find(s=>s.id==='first-app').code,expectedCode);
+    assert.equal(result.facts.signingConfigured,configured);
+  }
 });

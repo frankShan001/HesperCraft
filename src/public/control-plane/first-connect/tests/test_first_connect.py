@@ -48,6 +48,77 @@ class FirstConnectTests(unittest.TestCase):
         fc.save(self.base / 'artifact.json', value)
         return value
 
+    @unittest.skipUnless(os.name == 'posix' and os.geteuid() == 0, 'owner helper requires a Linux root fixture')
+    def test_owner_wizard_prepares_once_and_issues_only_after_services_are_ready(self):
+        from contextlib import ExitStack
+        from unittest.mock import patch
+        script = Path(__file__).parents[2] / 'scripts/phone-install.py'
+        spec = importlib.util.spec_from_file_location('wizard_install', script)
+        wizard = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(wizard)
+        owner = self.base/'owner'
+        coordinator = self.base/'coordinator'
+        coordinator.mkdir()
+        host = '8.8.8.8'  # Local fixture only; no network access.
+        desc = {'apiBase': 'https://' + host + '/console/api/v1'}
+        fc.save(self.base/'acme.json', {'identifier':host})
+        fc.save(coordinator/'config.json', {'origin':'https://'+host})
+        hdc = self.base/'sdk/default/openharmony/toolchains/hdc'
+        java = self.base/'bin/java'
+        for file in (hdc, java):
+            file.parent.mkdir(parents=True,exist_ok=True)
+            file.touch()
+        fc.save(self.base/'executor.json', {'javaHome':str(self.base),'sdkHome':str(self.base),'foremanPython':str(java)})
+        request = {'descriptor':desc}
+        account = {'version':1,'clientId':'test','clientSecret':'test','projectId':'project'}
+        services = set()
+        with ExitStack() as stack:
+            for key, value in [('OWNER',owner),('STATE',coordinator),('ACME',self.base/'acme.json'),('EXECUTOR',self.base/'executor.json')]:
+                stack.enter_context(patch.object(wizard,key,value))
+            stack.enter_context(patch.object(wizard,'active',side_effect=lambda name:name in services))
+            launch = stack.enter_context(patch.object(wizard.subprocess,'run'))
+            self.assertEqual(wizard.status({'apiBase':'https://example.test/console/api/v1'})['state'],'network')
+            self.assertEqual(wizard.handle('issue',request)['state'],'conflict')
+            coordinator.rename(self.base/'prepared')
+            self.assertEqual(wizard.handle('status',request)['state'],'available')
+            self.assertEqual(wizard.handle('start',request)['state'],'preparing')
+            services.add(wizard.UNIT)
+            self.assertEqual(wizard.handle('start',request)['state'],'preparing')
+            self.assertEqual(launch.call_count,1)
+            services.clear()
+            services.update(wizard.SERVICES)
+            (self.base/'prepared').rename(coordinator)
+            fc.save(owner/'result.json',{'state':'ready'})
+            self.assertEqual(wizard.handle('status',request),{'state':'ready'})
+            invite = wizard.handle('issue',{**request,'account':account})
+            self.assertEqual(invite['state'],'issued')
+            self.assertEqual(invite,wizard.handle('issue',{**request,'account':account}))
+            self.assertEqual(wizard.handle('issue',{**request,'account':{**account,'projectId':'another'}})['state'],'conflict')
+            fc.save(coordinator/'state.json',{'installation':'verified'})
+            self.assertEqual(wizard.handle('issue',request),{'state':'installed'})
+
+    def test_wizard_invitation_retries_redeem_only_once_and_bind_workshop_artifact(self):
+        from unittest.mock import patch
+        owner = self.base / 'owner'
+        owner.mkdir()
+        bundle = 'com.harmonyfactory.courier.n' + 'a' * 16
+        self.app.config['bundleName'] = bundle
+        fc.save(self.base / 'config.json', self.app.config)
+        with patch.object(fc, 'OWNER_DIR', owner):
+            invite = fc.issue_invitation(self.base, 1, reuse=True, tickets=owner)
+            self.assertEqual(invite, fc.issue_invitation(self.base, 1, reuse=True, tickets=owner))
+            token = invite['url'].split('#token=')[1]
+            self.app.session(token)
+            with self.assertRaisesRegex(ValueError, 'E_INVITATION'):
+                self.app.session(token)
+            with self.assertRaisesRegex(ValueError, 'E_PHONE_SESSION_ACTIVE'):
+                fc.issue_invitation(self.base, 1, reuse=True, tickets=owner)
+        self.make_artifact()
+        with self.assertRaisesRegex(ValueError, 'E_ARTIFACT_IDENTITY'):
+            self.app.artifact()
+        self.make_artifact(bundle)
+        self.assertEqual(self.app.artifact()['bundleName'], bundle)
+
     def test_one_time_invitation_and_expiring_private_session(self):
         token = 'a' * 43
         fc.save(self.base / 'invitations.json', {fc.digest(token): {'expires': time.time() + 60, 'used': False}})

@@ -112,4 +112,4 @@ async function install(c,toolId,version,integrity,deps={}){
       fs.rmSync(extracted,{recursive:true,force:true});
   }
 }
-module.exports={verifyFiles,plan,install,regular,validateSandbox,verifyInstalled};
+module.exports={VERSION,verifyBinary,verifyFiles,plan,install,regular,validateSandbox,verifyInstalled};

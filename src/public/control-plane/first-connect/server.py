@@ -4,6 +4,7 @@
 Only a root-issued, expiring invitation can create a browser session. HDC uses
 its own HOME and loopback server; its target is derived from the VPN lease.
 """
+from contextlib import contextmanager
 import argparse
 import hashlib
 import http.cookies
@@ -22,6 +23,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
 BASE = Path('/var/lib/harmony-first-connect')
+OWNER_DIR = Path('/etc/harmony-node/phone-install')
 VPN_BASE = Path('/var/lib/harmony-first-vpn')
 VICI = 'unix:///run/harmony-first-vpn.vici'
 COOKIE = '__Secure-harmony-first'
@@ -57,6 +59,42 @@ def save(file, value):
         os.replace(temp, file)
     finally:
         temp.unlink(missing_ok=True)
+
+
+@contextmanager
+def invitation_lock(base):
+    # Separate invocations of the owner CLI and the running HTTP service share this file.
+    with (base / '.invite-lock').open('a+b') as stream:
+        if os.name == 'posix':
+            import fcntl
+            fcntl.flock(stream, fcntl.LOCK_EX)
+        yield
+
+
+def issue_invitation(base, hours, reuse=False, tickets=None):
+    if not 1 <= hours <= 24:
+        raise ValueError('E_EXPIRY')
+    config = read_private(base / 'config.json')
+    tickets = tickets or base
+    with invitation_lock(tickets):
+        now = int(time.time())
+        invitations = read_private(tickets / 'invitations.json', {})
+        if reuse:
+            previous = read_private(tickets / 'invitation.json', {})
+            token = previous.get('url', '').partition('#token=')[2]
+            record = invitations.get(digest(token), {})
+            if record.get('expires', 0) > now and not record.get('used'):
+                return previous
+            if any(expiry > now for expiry in read_private(base / 'state.json', {}).get('sessions', {}).values()):
+                raise ValueError('E_PHONE_SESSION_ACTIVE')
+        token = secrets.token_urlsafe(32)
+        expires = now + hours * 3600
+        invitations = {} if reuse else {key: item for key, item in invitations.items() if item['expires'] > now}
+        invitations[digest(token)] = {'expires': expires, 'used': False}
+        invitation = {'url': config['origin'] + '/first-connect/#token=' + token, 'expiresAt': expires}
+        save(tickets / 'invitations.json', invitations)
+        save(tickets / 'invitation.json', invitation)
+        return invitation
 
 
 def lease_address(text):
@@ -158,6 +196,13 @@ def trusted_verifier(config):
                     check(item.resolve(strict=True))
 
 
+def expected_bundle(config):
+    bundle = config.get('bundleName', TEST_BUNDLE)
+    if bundle != TEST_BUNDLE and not re.fullmatch(r'com\.harmonyfactory\.courier\.n[a-f0-9]{16}', bundle):
+        raise ValueError('E_ARTIFACT_IDENTITY')
+    return bundle
+
+
 def official_verify_fixed(file, config, udid):
     """Verify frozen bytes without importing anything from a builder-owned venv."""
     trusted_verifier(config)
@@ -194,15 +239,15 @@ def official_verify_fixed(file, config, udid):
                     visit(child, depth + 1)
         visit(json.loads(profile_json.read_text(encoding='utf-8')))
         if (len(profiles) != 1 or profiles[0].get('type') != 'debug'
-                or profiles[0].get('bundle-info', {}).get('bundle-name') != TEST_BUNDLE
+                or profiles[0].get('bundle-info', {}).get('bundle-name') != expected_bundle(config)
                 or udid.lower() not in [str(value).lower() for value in profiles[0].get('debug-info', {}).get('device-ids', [])]):
             raise ValueError('E_BUILD_VERIFY')
-        if 'ohos.permission.KEEP_BACKGROUND_RUNNING_SYSTEM' not in profiles[0].get('acls', {}).get('allowed-acls', []):
+        if expected_bundle(config) == TEST_BUNDLE and 'ohos.permission.KEEP_BACKGROUND_RUNNING_SYSTEM' not in profiles[0].get('acls', {}).get('allowed-acls', []):
             raise ValueError('E_FIRST_COURIER_BACKGROUND_ACL')
         unpacked = root / 'unpacked'
         call('app_unpacking_tool.jar', ['--mode', 'hap', '--hap-path', file, '--out-path', unpacked])
         app = json.loads((unpacked / 'pack.info').read_text(encoding='utf-8'))['summary']['app']
-        if app.get('bundleName') != TEST_BUNDLE or type(app.get('version', {}).get('code')) is not int:
+        if app.get('bundleName') != expected_bundle(config) or type(app.get('version', {}).get('code')) is not int:
             raise ValueError('E_BUILD_VERIFY')
         return {'versionCode': app['version']['code']}
 
@@ -257,14 +302,15 @@ class Bootstrap:
     def session(self, token):
         if not isinstance(token, str) or not re.fullmatch(r'[A-Za-z0-9_-]{43}', token):
             raise ValueError('E_INVITATION')
-        with self.lock:
-            invitations = read_private(self.base / 'invitations.json', {})
+        tickets = OWNER_DIR if self.config.get('bundleName') else self.base
+        with self.lock, invitation_lock(tickets):
+            invitations = read_private(tickets / 'invitations.json', {})
             record = invitations.get(digest(token))
             if not record or record['expires'] <= time.time() or record.get('used'):
                 raise ValueError('E_INVITATION')
             session = secrets.token_urlsafe(32)
             record['used'] = True
-            save(self.base / 'invitations.json', invitations)
+            save(tickets / 'invitations.json', invitations)
             sessions = {key: value for key, value in self.state.get('sessions', {}).items() if value > time.time()}
             sessions[digest(session)] = record['expires']
             self.state['sessions'] = sessions
@@ -279,7 +325,7 @@ class Bootstrap:
         value = read_private(self.base / 'artifact.json')
         if not value:
             return None
-        if value.get('bundleName') != TEST_BUNDLE or value.get('verified') is not True:
+        if value.get('bundleName') != expected_bundle(self.config) or value.get('verified') is not True:
             raise ValueError('E_ARTIFACT_IDENTITY')
         file = Path(value.get('path', ''))
         build = (self.base / 'build').resolve()
@@ -420,7 +466,7 @@ class Bootstrap:
             uid, gid = config['uid'], config['gid']
             if type(uid) is not int or type(gid) is not int or uid < 1 or gid < 1:
                 raise ValueError('E_BUILD_CONFIG')
-            account = read_private(self.base / 'agc-seed.json')
+            account = read_private((OWNER_DIR if self.config.get('bundleName') else self.base) / 'agc-seed.json')
             account.update(allowDeviceRegistration=True, allowedDeviceSha256=digest(self.state['udid'].lower()))
             account_path = Path(config['agcConfig'])
             save(account_path, account)
@@ -454,7 +500,7 @@ class Bootstrap:
             file = Path(built['path'])
             project_root = Path(config['project']).resolve(strict=True)
             resolved = file.resolve(strict=True)
-            if (built.get('bundleName') != TEST_BUNDLE or built.get('verified') is not True
+            if (built.get('bundleName') != expected_bundle(self.config) or built.get('verified') is not True
                     or built.get('deviceUdIDHash') != self.state['deviceUdIDHash']
                     or any(p.is_symlink() for p in (file, *file.parents))
                     or not resolved.is_relative_to(project_root)
@@ -653,6 +699,7 @@ def main():
     parser.add_argument('action', choices=('init', 'issue', 'serve', 'status'))
     parser.add_argument('--origin')
     parser.add_argument('--hdc')
+    parser.add_argument('--bundle')
     parser.add_argument('--hours', type=int, default=12)
     args = parser.parse_args()
     if args.action == 'init':
@@ -660,22 +707,18 @@ def main():
             raise ValueError('E_CONFIG')
         BASE.mkdir(mode=0o700, exist_ok=True)
         config = {'origin': args.origin.rstrip('/'), 'hdc': args.hdc}
+        if args.bundle:
+            config['bundleName'] = args.bundle
+            expected_bundle(config)
         previous = read_private(BASE / 'config.json')
         if previous and previous != config:
             raise ValueError('E_CONFIG_CONFLICT')
         save(BASE / 'config.json', config)
         print('{"initialized":true}')
     elif args.action == 'issue':
-        if not 1 <= args.hours <= 24:
-            raise ValueError('E_EXPIRY')
-        config = read_private(BASE / 'config.json')
-        token = secrets.token_urlsafe(32)
-        invitations = read_private(BASE / 'invitations.json', {})
-        invitations = {key: value for key, value in invitations.items() if value['expires'] > time.time()}
-        invitations[digest(token)] = {'expires': int(time.time() + args.hours * 3600), 'used': False}
-        save(BASE / 'invitations.json', invitations)
-        save(BASE / 'invitation.json', {'url': config['origin'] + '/first-connect/#token=' + token,
-             'expiresAt': int(time.time() + args.hours * 3600)})
+        if read_private(BASE / 'config.json', {}).get('bundleName'):
+            raise ValueError('E_USE_WORKSHOP_WIZARD')
+        issue_invitation(BASE, args.hours)
         print('{"issued":true,"invitationFile":"/var/lib/harmony-first-connect/invitation.json"}')
     elif args.action == 'status':
         app = Bootstrap()

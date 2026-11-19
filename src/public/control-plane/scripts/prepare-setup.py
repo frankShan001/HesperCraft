@@ -31,7 +31,7 @@ def sha256(path):
     return digest.hexdigest()
 
 
-def prepare(bundle, expected_index_sha256, output, origin, email, without_email, agree_terms):
+def prepare(bundle, expected_index_sha256, output, origin, email, without_email, agree_terms, *, proxy_origin=None):
     setup=module('setup-node');bootstrap=module('bootstrap-node')
     secure=sys.platform=='linux' and os.geteuid()==0
     bundle=setup.input_path(str(bundle),execute=secure,directory=True)
@@ -40,8 +40,9 @@ def prepare(bundle, expected_index_sha256, output, origin, email, without_email,
     index=setup.input_path(str(bundle/'bundle-index.json'),execute=secure)
     if index.stat().st_size>1024*1024 or sha256(index)!=expected_index_sha256:fail('E_INDEX_HASH')
     data=json.loads(index.read_text(encoding='utf8'))
-    required={'version','release','runtimes','wheels','pnpm','certbotWheels'}
-    if not isinstance(data,dict) or not required.issubset(data) or set(data)-required-{'aiRuntime','offlineCli','codeartsCli'} or data['version']!=1:fail('E_INDEX_SCHEMA')
+    required={'version','release','runtimes','wheels','pnpm'}
+    if not proxy_origin: required.add('certbotWheels')
+    if not isinstance(data,dict) or not required.issubset(data) or set(data)-required-{'certbotWheels','aiRuntime','offlineCli','codeartsCli'} or data['version']!=1:fail('E_INDEX_SCHEMA')
     def artifact(value, extras=()):
         if not isinstance(value,dict) or set(value)!={'path','sha256',*extras}:fail('E_INDEX_SCHEMA')
         relative=value['path'];expected=value['sha256']
@@ -64,21 +65,20 @@ def prepare(bundle, expected_index_sha256, output, origin, email, without_email,
         if len({x.parent for x in files})!=1 or len({x.name for x in files})!=len(files):fail('E_INDEX_SCHEMA')
         return files[0].parent,[{'name':path.name,'sha256':item['sha256']} for path,item in zip(files,items)]
     wheelhouse,wheels=wheel_records(data['wheels'])
-    cert_house,cert_wheels=wheel_records(data['certbotWheels'])
     if not isinstance(data['pnpm'],list) or len(data['pnpm'])!=2:fail('E_INDEX_SCHEMA')
     pnpm=[artifact(item) for item in data['pnpm']]
     if len({x.parent for x in pnpm})!=1 or {x.name for x in pnpm}!={'pnpm-10.28.2.tgz','pnpm-10.28.2.lock.json'}:fail('E_INDEX_SCHEMA')
     runtime_body=(json.dumps({'version':1,'artifacts':runtimes},indent=2)+'\n').encode()
-    browser=''
-    https={'identifier':None,'agreeTerms':agree_terms,'wheelhouse':str(cert_house),'wheels':cert_wheels}
-    from urllib.parse import urlsplit
-    parsed=urlsplit(origin)
-    https['identifier']=parsed.hostname
-    if without_email:https.update({'email':None,'registerWithoutEmail':True})
-    else:https['email']=email
+    browser=proxy_origin or ''
     base={'version':1,'package':{'path':str(release),'sha256':data['release']['sha256']},
           'runtimeManifest':None,'wheelhouse':str(wheelhouse),'wheels':wheels,'pnpmDirectory':str(pnpm[0].parent),
-          'origin':origin,'browserOrigin':browser,'mobilePort':8766,'publicHttps':https}
+          'origin':origin,'browserOrigin':browser,'mobilePort':8766}
+    if not proxy_origin:
+        from urllib.parse import urlsplit
+        cert_house,cert_wheels=wheel_records(data['certbotWheels'])
+        https={'identifier':urlsplit(origin).hostname,'agreeTerms':agree_terms,'wheelhouse':str(cert_house),'wheels':cert_wheels,'email':email}
+        if without_email:https.update({'email':None,'registerWithoutEmail':True})
+        base['publicHttps']=https
     if 'aiRuntime' in data:
         ai=data['aiRuntime']
         if not isinstance(ai,dict) or set(ai)!={'manifest','archive'}:fail('E_INDEX_SCHEMA')
@@ -131,11 +131,12 @@ def main():
     p.add_argument('--bundle',required=True);p.add_argument('--index-sha256',required=True)
     p.add_argument('--output-dir',required=True);p.add_argument('--origin',required=True)
     contact=p.add_mutually_exclusive_group(required=True)
+    contact.add_argument('--proxy-origin', help='reuse an existing HTTPS proxy; specify the distinct administrator origin')
     contact.add_argument('--acme-email');contact.add_argument('--acme-without-email',action='store_true')
     p.add_argument('--agree-acme-terms',action='store_true')
     args=p.parse_args()
     try:
-        value=prepare(Path(args.bundle),args.index_sha256,Path(args.output_dir),args.origin,args.acme_email,args.acme_without_email,args.agree_acme_terms)
+        value=prepare(Path(args.bundle),args.index_sha256,Path(args.output_dir),args.origin,args.acme_email,args.acme_without_email,args.agree_acme_terms,proxy_origin=args.proxy_origin)
         print(json.dumps(value,ensure_ascii=False));return 0
     except (ValueError,OSError,KeyError,TypeError) as error:
         code=str(error) if re.fullmatch(r'E_[A-Z0-9_]+',str(error)) else 'E_PREPARE_FAILED'

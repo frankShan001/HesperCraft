@@ -82,17 +82,21 @@ test('failed tool listing releases the flight for the next independent read',asy
 });
 
 test('separate server instances never share a tools flight or catalog',async t=>{
-  let listings=0,probes=0,release;
+  let listings=0,probes=0,release,notifyBothStarted;
+  const bothStarted=new Promise(resolve=>notifyBothStarted=resolve);
   const gate=new Promise(resolve=>release=resolve);
   const registry=id=>({listTools:()=>{listings++;return [{id,supportTier:'installed_recipe'}];}});
-  const probe=async()=>{probes++;await gate;return {status:'absent'};};
+  const probe=async()=>{if(++probes===2)notifyBothStarted();await gate;return {status:'absent'};};
   const first=await fixture(t,registry('first'),probe);
   const second=await fixture(t,registry('second'),probe);
   const accepted=[first.privateAccepted(),second.privateAccepted()];
   const responses=[first.privateGet(),second.privateGet()];
-  await Promise.all(accepted);
+  let timer;
+  try {
+    const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Independent probes did not start')),5000);});
+    await Promise.race([Promise.all([...accepted,bothStarted]),deadline]);
+  } finally {clearTimeout(timer);release();}
   assert.equal(listings,2);assert.equal(probes,2);
-  release();
   const [a,b]=await Promise.all(responses);
   assert.equal(a.status,200);assert.equal(b.status,200);
   assert.equal(a.body.tools[0].id,'first');assert.equal(b.body.tools[0].id,'second');

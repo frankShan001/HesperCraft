@@ -113,7 +113,7 @@ ADVICE={
     'E_RELAY_TIMEOUT':'Relay 服务未在限定时间内开始接受连接，请检查服务状态后使用原清单重试。',
     'E_RELAY_TLS':'Relay 证书、主机名或指纹验证失败；请保留现有身份并检查信任材料。',
     'E_SYSTEMD_REQUIRED':'请使用支持 systemd 的 Linux 云主机，确认系统管理器和 D-Bus 可用后重试。',
-    'E_HOST_DEPENDENCIES':'仅全新 Ubuntu 24.04 工作室可通过执行阶段从系统可信软件源准备基础依赖；已有工作室请先检查系统状态。',
+    'E_HOST_DEPENDENCIES':'首次安装工作室时请补齐当前宿主机缺少的系统依赖。',
     'E_HOST_PYTHON_VERSION':'请安装发行版 Python 3.10 或更新版本及对应 venv 组件，再重新预检。',
     'E_HOST_PYTHON_VENV':'请从发行版可信签名的软件源安装与系统 Python 匹配的 python3-venv，再重新预检。',
     'E_WHEEL_COMPATIBILITY':'请为当前 Linux 架构和 Python 版本准备与锁文件版本一致的受信离线 wheel，再重试。',
@@ -343,7 +343,8 @@ def prepare_host(module, *, execute=False, progress_callback=None, with_https=Fa
     state=module.prepare(**options)
     if state.get('ok') is True: return state
     if not execute: return state
-    if state.get('code')!='E_HOST_DEPENDENCIES': raise StageFailure(state.get('code','E_HOST_DEPENDENCIES'),'host',state.get('next'))
+    if state.get('code')!='E_HOST_DEPENDENCIES': raise StageFailure(state.get('code','E_HOST_DEPENDENCIES'),'host',
+        (state.get('next') or '') + ' ' + ', '.join(state.get('missing', [])))
     if progress_callback:progress_callback({'id':'host','status':'installing'})
     state=module.prepare(execute=True,fresh=True,**options)
     if state.get('ok') is not True:raise StageFailure(state.get('code','E_HOST_DEPENDENCIES'),'host',state.get('next'))
@@ -774,6 +775,14 @@ def main():
         emit(stages,'preflight','complete','OK','Input hashes matched the trusted manifest; public node HTTPS reachability remains unverified.')
         bootstrap = load_module('bootstrap-node'); warmup = load_module('hvigor-warmup'); host_module=load_module('host-prerequisites')
         if args.execute:
+            if not INTENT.exists():
+                if any(os.path.lexists(p) for p in host_module.MARKERS): fail('E_EXISTING_NODE')
+                conflicts = load_module('inspect-host').listens(ports_of_interest=(8765,config['mobilePort'],7101,9100))
+                if conflicts is None: raise StageFailure('E_PORT_INSPECTION','preflight','无法读取 TCP 监听表，请在实际宿主机检查端口。')
+                if conflicts: raise StageFailure('E_SERVICE_PORT_CONFLICT','preflight','请先确认端口归属：' + str(conflicts))
+                state = prepare_host(host_module,with_https='publicHttps' in config)
+                if not state['ok'] and state['code'] != 'E_HOST_DEPENDENCIES':
+                    raise StageFailure(state['code'],'host',state['next'] + ' ' + ', '.join(state['missing']))
             if 'publicHttps' in config and not INTENT.exists():
                 phase='publicHTTPS'
                 load_module('public-https').ensure_public_ports()
@@ -790,7 +799,7 @@ def main():
             host=host_checks()
             if not host['hostCommands']: fail('E_HOST_DEPENDENCIES')
             if not host['pythonVenv']: fail('E_HOST_PYTHON_VENV')
-            emit(stages,'host','complete','OK','Ubuntu signed system packages were checked; existing node identity was not replaced.')
+            emit(stages,'host','complete','OK','Verified host prerequisites for the workshop services.')
             phase='python'
             validate_python_wheels(wheels)
             phase='runtime'
@@ -856,7 +865,7 @@ def main():
             phase='host'
             host_plan=prepare_host(host_module,with_https='publicHttps' in config)
             emit(stages,'host','complete' if host_plan.get('ok') else 'pending',
-                 host_plan.get('code','E_HOST_DEPENDENCIES'),host_plan.get('next',''))
+                 host_plan.get('code','E_HOST_DEPENDENCIES'),(host_plan.get('next','') + ' ' + ', '.join(host_plan.get('missing',[]))).strip())
             for phase in ('runtime','control','python','warmup'):
                 emit(stages,phase,'planned','P_EXECUTE_REQUIRED','Review this plan and run the same command with --execute.')
         for phase,code,step in (

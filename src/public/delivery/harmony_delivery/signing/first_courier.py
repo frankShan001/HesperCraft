@@ -28,7 +28,7 @@ _SOURCE_FILES = (
     'AppScope/app.json5', 'entry/build-profile.json5', 'entry/hvigorfile.ts',
     'entry/oh-package.json5', 'entry/obfuscation-rules.txt',
     'hvigor/hvigor-config.json5', 'hvigorfile.ts', 'oh-package.json5',
-    'scripts/package-gate.cjs', 'scripts/package_gate.py',
+    'official-version.json', 'scripts/package-gate.cjs', 'scripts/package_gate.py',
 )
 _SOURCE_TREES = ('AppScope/resources','entry/src')
 _PRODUCTION = ('119.3.238.58', 'com.example.courier')
@@ -112,7 +112,20 @@ def _copy_source(source, project):
                 target.write_bytes(_source_file(item))
 
 
-def stage(source, workspace_root, descriptor, app_id=None):
+def workshop_bundle(app_id):
+    if not _APP.fullmatch(app_id):
+        _fail('E_FIRST_COURIER_INPUT')
+    return 'com.harmonyfactory.courier.n' + app_id[4:]
+
+
+def project_bundle(project):
+    bundle = read_json5(Path(project)/'AppScope/app.json5')['app']['bundleName']
+    if bundle not in (BUNDLE, workshop_bundle(Path(project).name)):
+        _fail('E_FIRST_COURIER_IDENTITY')
+    return bundle
+
+
+def stage(source, workspace_root, descriptor, app_id=None, workshop=False):
     """Copy only public Courier sources into a fresh runtime workspace."""
     descriptor = _descriptor(descriptor)
     workspace = _private_path(workspace_root)
@@ -121,14 +134,29 @@ def stage(source, workspace_root, descriptor, app_id=None):
     if not _APP.fullmatch(app_id): _fail('E_FIRST_COURIER_INPUT')
     apps = workspace/'apps'
     apps.mkdir(mode=0o700, exist_ok=True)
-    project = apps/app_id
-    try: project.mkdir(mode=0o700)
-    except FileExistsError: _fail('E_FIRST_COURIER_EXISTS')
+    destination = apps/app_id
+    relay = descriptor['relay']
+    trust = {'version':2,'host':relay['host'],'port':relay['port'],'serverName':relay['serverName'],
+             'ca':relay['caPem'],'serverCertSha256':relay['certSha256']}
+    if workshop and destination.exists():
+        # Recovery after staging finished but before the administrator recorded the path.
+        FirstCourierSigningService(destination,None,workspace_root=workspace,node='unused')._lab(unsigned=True)
+        saved = json.loads(_source_file(destination/'entry/src/main/resources/rawfile/relay-trust.json'))
+        if saved != trust or project_bundle(destination) != workshop_bundle(app_id):
+            _fail('E_FIRST_COURIER_EXISTS')
+        return {'status':'staged','appId':app_id,'bundleName':workshop_bundle(app_id),'project':str(destination)}
+    if workshop:
+        project = Path(tempfile.mkdtemp(prefix='.stage-',dir=apps))
+    else:
+        project = destination
+        try: project.mkdir(mode=0o700)
+        except FileExistsError: _fail('E_FIRST_COURIER_EXISTS')
     try:
         _copy_source(source, project)
         app = read_json5(project/'AppScope/app.json5')
         if app.get('app',{}).get('bundleName') != BUNDLE: _fail('E_FIRST_COURIER_SOURCE')
-        app['app']['bundleName'] = BUNDLE
+        bundle = workshop_bundle(app_id) if workshop else BUNDLE
+        app['app']['bundleName'] = bundle
         (project/'AppScope/app.json5').write_text(json.dumps(app,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
         example = _source_file(Path(source)/'build-profile.example.json5')
         profile = json.loads(example)
@@ -148,14 +176,11 @@ def stage(source, workspace_root, descriptor, app_id=None):
             strings=json.loads(string_file.read_text(encoding='utf-8'))
             matches=[item for item in strings.get('string',[]) if item.get('name')==key]
             if len(matches)!=1: _fail('E_FIRST_COURIER_SOURCE')
-            matches[0]['value']='快递员·首连验证'
+            matches[0]['value']='快递员' if workshop else '快递员·首连验证'
             string_file.write_text(json.dumps(strings,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-        relay = descriptor['relay']
-        trust = {'version':2,'host':relay['host'],'port':relay['port'],'serverName':relay['serverName'],
-                 'ca':relay['caPem'],'serverCertSha256':relay['certSha256']}
         (project/'entry/src/main/resources/rawfile/relay-trust.json').write_text(
             json.dumps(trust,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-        definition = {'version':1,'appId':app_id,'bundleName':BUNDLE,'name':'Courier First Connect',
+        definition = {'version':1,'appId':app_id,'bundleName':bundle,'name':'Courier First Connect',
                       'createdAt':'2026-11-06T00:00:00Z'}
         (project/'app-definition.json').write_text(json.dumps(definition,indent=2)+'\n',encoding='utf-8')
         for file in project.rglob('*'):
@@ -164,7 +189,9 @@ def stage(source, workspace_root, descriptor, app_id=None):
         for base, dirs, files in os.walk(project):
             for name in dirs: (Path(base)/name).chmod(0o700)
             for name in files: (Path(base)/name).chmod(0o600)
-        return {'status':'staged','appId':app_id,'bundleName':BUNDLE,'project':str(project)}
+        if workshop:
+            project.rename(destination)
+        return {'status':'staged','appId':app_id,'bundleName':bundle,'project':str(destination)}
     except Exception:
         shutil.rmtree(project)
         raise
@@ -185,8 +212,8 @@ class FirstCourierSigningService:
         definition=read_json5(project/'app-definition.json')
         app=read_json5(project/'AppScope/app.json5')
         config=read_json5(project/'build-profile.json5')
-        if (definition.get('appId')!=project.name or definition.get('bundleName')!=BUNDLE or
-            definition.get('name')!='Courier First Connect' or app.get('app',{}).get('bundleName')!=BUNDLE or
+        if (definition.get('appId')!=project.name or definition.get('bundleName')!=project_bundle(project) or
+            definition.get('name')!='Courier First Connect' or app.get('app',{}).get('bundleName')!=definition.get('bundleName') or
             config.get('app',{}).get('products',[{}])[0].get('name')!='default' or
             (unsigned and (config['app'].get('signingConfigs') or config['app']['products'][0].get('signingConfig')))):
             raise AGCError('E_SIGNING_PROJECT')
@@ -204,11 +231,12 @@ def prepare(project, workspace_root, private_root, config_path, deveco_home, dev
         _fail('E_FIRST_COURIER_PATH')
     FirstCourierSigningService(project,deveco_home,workspace_root=workspace,node='unused')._lab(unsigned=False)
     config=_read_config(str(config_path))
-    common=dict(project=str(project),app_id=project.name,bundle_name=BUNDLE,
+    bundle=project_bundle(project)
+    common=dict(project=str(project),app_id=project.name,bundle_name=bundle,
                 project_id=config['projectId'],device_udid=device_udid,deveco_home=deveco_home,
                 private_root=str(private),workspace_root=str(workspace),
-                client_id=config['clientId'],validator_factory=FirstCourierSigningService,required_bundle=BUNDLE,
-                required_acls=(BACKGROUND_ACL,),source={'kind':'courier'})
+                client_id=config['clientId'],validator_factory=FirstCourierSigningService,required_bundle=bundle,
+                required_acls=(BACKGROUND_ACL,) if bundle == BUNDLE else (),source={'kind':'courier'})
     if recover_only: return agc_recover(**common)
     return agc_prepare(**common,client_secret=config['clientSecret'],
         encryption_config_dir=str(private/'crypto'),client=client,
@@ -235,7 +263,7 @@ def _official_verify(hap, deveco_home, java_home, bundle, udid):
         raw=profile_json.read_bytes()
         if len(raw)>2*1024*1024: _fail('E_FIRST_COURIER_VERIFY')
         value=_profile(json.loads(raw.decode('utf-8')))
-        if BACKGROUND_ACL not in value.get('acls',{}).get('allowed-acls',[]):
+        if bundle == BUNDLE and BACKGROUND_ACL not in value.get('acls',{}).get('allowed-acls',[]):
             _fail('E_FIRST_COURIER_BACKGROUND_ACL')
         if (value.get('type')!='debug' or value.get('bundle-info',{}).get('bundle-name')!=bundle or
             udid.lower() not in [str(item).lower() for item in value.get('debug-info',{}).get('device-ids',[])]):
@@ -244,7 +272,7 @@ def _official_verify(hap, deveco_home, java_home, bundle, udid):
         run(unpack,['--mode','hap','--hap-path',hap,'--out-path',unpacked],temp)
         pack=json.loads((unpacked/'pack.info').read_text(encoding='utf-8'))
         module=json.loads((unpacked/'module.json').read_text(encoding='utf-8'))['module']
-        if (not any(p.get('name')==BACKGROUND_ACL for p in module.get('requestPermissions',[]) if isinstance(p,dict)) or
+        if bundle == BUNDLE and (not any(p.get('name')==BACKGROUND_ACL for p in module.get('requestPermissions',[]) if isinstance(p,dict)) or
             not any('taskKeeping' in ability.get('backgroundModes',[]) for ability in module.get('abilities',[]) if isinstance(ability,dict))):
             _fail('E_FIRST_COURIER_BACKGROUND_ACL')
         app=pack['summary']['app']
@@ -277,7 +305,7 @@ def warmup(project, workspace_root, deveco_home, node_executable, java_home, hom
         output.stat().st_nlink!=1 or output.stat().st_size<22):
         _fail('E_FIRST_COURIER_WARMUP')
     _verify_packaged_trust(project, output)
-    return {'status':'unsigned_ready','bundleName':BUNDLE,'bytes':output.stat().st_size,
+    return {'status':'unsigned_ready','bundleName':project_bundle(project),'bytes':output.stat().st_size,
             'sha256':_artifact_digest(output)}
 
 
@@ -324,9 +352,10 @@ def build(project, workspace_root, private_root, config_path, deveco_home, node_
     if (output.is_symlink() or not output.is_file() or output.stat().st_nlink!=1 or
         output.stat().st_size<22): _fail('E_FIRST_COURIER_ARTIFACT')
     _verify_packaged_trust(project, output)
-    version_name,version_code=_official_verify(output,deveco_home,java_home,BUNDLE,device_udid)
+    bundle=project_bundle(project)
+    version_name,version_code=_official_verify(output,deveco_home,java_home,bundle,device_udid)
     digest=_artifact_digest(output)
-    receipt={'path':str(output),'bundleName':BUNDLE,'versionCode':version_code,
+    receipt={'path':str(output),'bundleName':bundle,'versionCode':version_code,
              'versionName':version_name,'sha256':digest,
              'deviceUdIDHash':hashlib.sha256(device_udid.lower().encode()).hexdigest(),
              'verified':True}
@@ -349,8 +378,9 @@ def main():
         value=json.loads(raw)
         if not isinstance(value,dict): _fail('E_FIRST_COURIER_INPUT')
         op=value.get('op')
-        if op=='stage' and set(value)<= {'op','source','workspaceRoot','descriptor','appId'} and {'source','workspaceRoot','descriptor'}<=set(value):
-            result=stage(value['source'],value['workspaceRoot'],value['descriptor'],value.get('appId'))
+        if op=='stage' and set(value)<= {'op','source','workspaceRoot','descriptor','appId','workshop'} and {'source','workspaceRoot','descriptor'}<=set(value):
+            if type(value.get('workshop', False)) is not bool: _fail('E_FIRST_COURIER_INPUT')
+            result=stage(value['source'],value['workspaceRoot'],value['descriptor'],value.get('appId'),value.get('workshop',False))
         elif op in ('prepare','recover') and set(value)=={'op','project','workspaceRoot','privateRoot','configPath','devecoHome','deviceUdid'}:
             result=prepare(value['project'],value['workspaceRoot'],value['privateRoot'],value['configPath'],
                            value['devecoHome'],value['deviceUdid'],recover_only=op=='recover')

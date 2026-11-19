@@ -33,6 +33,12 @@ test('node release is bounded to runtime source and individually hashed',()=>{
     assert.equal(manifest.files.length+1,entries.size);
     for(const item of manifest.files){const body=entries.get(item.path);assert.ok(body,item.path);assert.equal(item.bytes,body.length);assert.equal(item.sha256,sha(body));}
     assert.equal(manifest.sourceSHA,sha(Buffer.from(manifest.files.map(x=>`${x.path}\0${x.sha256}\0${x.bytes}\n`).join(''))));
+    const prefix='harmony-node/src/public/';
+    for(const name of ['control-plane/scripts/phone-install.py','control-plane/first-connect/server.py',
+      'control-plane/first-connect/app.js','courier/official-version.json','courier/build-profile.example.json5'])
+      assert.ok(entries.has(prefix+name),name);
+    for(const file of ['build-profile.json5','entry/src/main/resources/rawfile/relay-trust.json'])
+      assert.ok(!entries.has(prefix+'courier/'+file),file);
     const names=[...entries.keys()].join('\n');
     assert.ok(![...entries.keys()].some(name => name.startsWith('harmony-node/src/private/center/')));
     assert.ok(names.includes('src/public/control-plane/runtime/Dockerfile'));

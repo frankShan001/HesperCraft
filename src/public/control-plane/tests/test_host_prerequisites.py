@@ -3,6 +3,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location('host_prerequisites', Path(__file__).resolve().parents[1] / 'scripts/host-prerequisites.py')
 subject = importlib.util.module_from_spec(spec)
@@ -40,10 +41,17 @@ class HostPrerequisiteTests(unittest.TestCase):
         self.assertEqual(self.prepare(execute=True)['code'],'E_HOST_FRESH_REQUIRED')
         self.marker.mkdir();self.assertEqual(self.prepare(execute=True,fresh=True)['code'],'E_EXISTING_NODE')
         self.assertEqual(self.calls,[])
-    def test_nonroot_and_other_os_block_apt(self):
+    def test_nonroot_blocks_install_and_other_linux_uses_capability_checks(self):
         self.assertEqual(subject.prepare(execute=True,fresh=True,os_release=self.release,platform='linux',geteuid=lambda:100,markers=(),run=self.run_fake)['code'],'E_HOST_ROOT')
-        self.release.write_text('ID=ubuntu\nVERSION_ID=22.04\n')
-        self.assertEqual(self.prepare(execute=True,fresh=True)['code'],'E_HOST_OS');self.assertEqual(self.calls,[])
+        self.release.write_text('ID=openEuler\nVERSION_ID=22.03\n')
+        with patch.object(subject.shutil, 'which', side_effect=lambda command: command), patch.object(subject.ctypes.util, 'find_library', return_value='libGL.so.1'):
+            self.assertTrue(self.prepare(execute=True, fresh=True, with_containers=True)['ok'])
+        with patch.object(subject.shutil, 'which', return_value=None):
+            state = self.prepare(with_containers=True)
+            self.assertEqual(state['code'], 'E_HOST_PROVISION')
+            self.assertIn('/usr/bin/podman', state['missing'])
+            self.assertNotIn('/usr/sbin/nginx', state['missing'])
+        self.assertTrue(all(argv[0] == '/usr/bin/python3' for argv, _ in self.calls))
     def test_lock_and_timeout_leave_failure_for_operator(self):
         def locked(argv,**kwargs):
             if argv[0].endswith('dpkg-query'): return subprocess.CompletedProcess(argv,1,'','')

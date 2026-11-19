@@ -5,6 +5,102 @@ const {chromium}=require('playwright-core');
 const {createServer}=require('../src/server.cjs');
 const {initializeOwnerPassword}=require('../src/auth.cjs');
 const {execute}=require('../scripts/console-read.cjs');
+async function verifyStatusPages(page,app,overrides,output) {
+ const guide=page.locator('#guide-root');
+ const step=name=>guide.getByRole('button',{name,exact:true}).click();
+ const retry=()=>step('重新检查');
+ const timeout=()=>{throw Object.assign(Error('simulated read timeout'),{code:'E_EXECUTOR_TIMEOUT'});};
+ const healthyAi=overrides.aiStatusExecutor;
+ let agc={state:'ready',configured:true,projectSelected:true};
+ overrides.agcExecutor=timeout;
+ await step('2. 应用签名');
+ const forward=guide.getByRole('button',{name:'下一步 · 连接 AI',exact:true});
+ assert.equal(await forward.isDisabled(),true);
+ await guide.locator('#guide-reason').getByText(/暂时无法读取应用签名状态/).waitFor();
+ overrides.agcExecutor=()=>agc;
+ for(const [state,projectSelected,hint] of [['check_failed',true,/上次项目访问检查失败/],['selection_required',false,/选定项目/],['ready',true,/已验证所选项目/]]){
+   agc={state,configured:true,projectSelected};await retry();
+   await guide.locator('#guide-reason').getByText(hint).waitFor();
+   assert.equal(await forward.isEnabled(),state==='ready');
+ }
+ overrides.aiStatusExecutor=timeout;
+ await step('3. 连接 AI');
+ await guide.locator('#guide-reason').getByText(/暂时无法核对当前 AI 配置/).waitFor();
+ assert.equal(await guide.getByRole('button',{name:'4. 接入手机',exact:true}).isDisabled(),true);
+ overrides.aiStatusExecutor=healthyAi;
+ await guide.getByRole('button',{name:'重新检查状态',exact:true}).click();
+ await guide.getByText('可以开始使用',{exact:true}).waitFor();
+ await retry();await guide.getByRole('button',{name:'下一步 · 接入手机',exact:true}).waitFor();
+
+ const id='fixture-managed-phone';
+ const phone={requestId:id,deviceLabel:'状态验收手机',state:'approved',relayPairing:true,grantId:'fixture-grant',grantExpiresAt:null};
+ app.store.data.grants.push({id:phone.grantId,deviceRequestId:id,revoked:false,expires:null});
+ app.store.data.deviceRequests.push(phone);
+ await step('4. 接入手机');
+ const installApi='**/console/api/v1/onboarding/phone-install*';
+ let prepared=false;
+ await page.route(installApi,route=>{
+   if(route.request().method()==='POST'){prepared=true;return route.fulfill({json:{state:'preparing'}});}
+   return route.fulfill({json:{state:prepared?'ready':'available'}});
+ });
+ const inviteApi='**/console/api/v1/onboarding/phone-install/invitation';
+ await page.route(inviteApi,route=>route.fulfill({json:{state:'issued',url:'https://example.invalid/first-connect/#token='+'x'.repeat(43),expiresAt:Math.floor(Date.now()/1000)+60}}));
+ await step('4. 接入手机');
+ await guide.getByRole('button',{name:'准备手机安装服务',exact:true}).click();
+ await guide.getByText(/正在准备手机安装服务并试编译/).waitFor();
+ await guide.getByRole('button',{name:'生成安装二维码',exact:true}).waitFor();
+ const originalViewport=page.viewportSize();
+ await page.setViewportSize({width:490,height:840});
+ await guide.locator('#phone-install-action').locator('..').screenshot({path:path.join(output,'generate-install-invitation.png')});
+ await page.setViewportSize(originalViewport);
+ await guide.getByRole('button',{name:'生成安装二维码',exact:true}).click();
+ await guide.locator('#phone-install-qr').waitFor({state:'visible'});
+ await step('1. 检查工作室');
+ assert.equal(await page.locator('#phone-install-qr').evaluate(canvas=>canvas.width),0);
+ await page.unroute(installApi);await page.unroute(inviteApi);
+ await step('4. 接入手机');
+ const devices=guide.locator('#settings-device-list');
+ await devices.getByText(/开发连接 · 待领取/).waitFor();
+ for(const [state,label] of [['uncertain','签发结果未确认'],['provisioning','正在签发'],['issued','凭据已签发']]) {
+   phone.relayState=state;
+   if(state==='issued')phone.relayEnvelope={version:1,algorithm:'RSA-OAEP-256+A256GCM',keyCiphertext:Buffer.alloc(384).toString('base64'),iv:Buffer.alloc(12).toString('base64'),ciphertext:Buffer.alloc(32).toString('base64'),tag:Buffer.alloc(16).toString('base64')};
+   await step('4. 接入手机');
+   await devices.getByText(new RegExp('开发连接 · '+label)).waitFor();
+   await devices.getByText('已批准',{exact:true}).waitFor();
+   if(state==='uncertain')await page.screenshot({path:path.join(output,'phone-issuance-uncertain.png'),fullPage:true});
+ }
+ const push=guide.locator('#settings-push');
+ const pushBadge=push.locator('.configuration-head .tag');
+ const authorization={id:require('node:crypto').randomUUID(),expiresAt:new Date(Date.now()+60000).toISOString()};
+ overrides.pushExecutor=()=>({configured:false,mode:'test',category:'MARKETING',authorization});
+ for(const [state,label] of [['waiting_scan','等待扫码'],['waiting_confirmation','等待手机确认'],['authorized','待完成配置'],['expired','二维码已过期'],['failed','授权失败']]){
+   authorization.state=state;
+   await step('5. 配置通知（可选）');
+   await pushBadge.getByText(label,{exact:true}).waitFor();
+ }
+ overrides.pushExecutor=timeout;
+ await push.getByRole('button',{name:'刷新状态'}).click();
+ await pushBadge.getByText('状态暂不可用',{exact:true}).waitFor();
+ overrides.pushExecutor=()=>({configured:true,mode:'test',category:'MARKETING'});
+ await push.getByRole('button',{name:'刷新状态'}).click();
+ await pushBadge.getByText('发送端已配置',{exact:true}).waitFor();
+
+ const legacyStatus=overrides.statusExecutor;
+ let legacySigning=false;
+ overrides.statusExecutor=async()=>({...await legacyStatus(),signing:{configured:legacySigning}});
+ const overview=page.locator('#overview-root .list-row').filter({has:page.getByText('应用签名',{exact:true})});
+ for(const [state,label] of [['ready','项目访问已验证'],['not_configured','未配置'],['check_failed','项目检查失败'],['timeout','状态暂不可用']]){
+   legacySigning=state!=='ready';
+   agc={state,configured:state!=='not_configured',projectSelected:state!=='not_configured'};
+   overrides.agcExecutor=state==='timeout'?timeout:()=>agc;
+   await page.locator('.nav-link[data-page=overview]').click();
+   await overview.getByText(label,{exact:true}).waitFor();
+   await page.locator('.nav-link[data-page=settings]').click();
+   await page.getByRole('tab',{name:'应用签名',exact:true}).click();
+   await page.locator('#settings-signing .configuration-head .tag').getByText(label,{exact:true}).waitFor();
+ }
+ console.log('Verified AI and signing status recovery, mobile approval and issuance, Push authorization stages, and identical AGC badges across both pages.');
+}
 async function main(){
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'hc-console-browser-')),jobs=path.join(dir,'business');fs.mkdirSync(path.join(jobs,'applications'),{recursive:true});
  const now=new Date().toISOString(),scope={ownerId:'test-owner',deviceId:'test-phone'},put=(p,data)=>fs.writeFileSync(p,JSON.stringify(data));
@@ -22,13 +118,17 @@ async function main(){
  const reservation=require('node:net').createServer();await new Promise(r=>reservation.listen(0,'127.0.0.1',r));const port=reservation.address().port;await new Promise(r=>reservation.close(r));const origin=`http://127.0.0.1:${port}`;
  const profile={id:'account-codebuddy',toolId:'codebuddy',model:'default',version:'2.179.3',credentialsRef:null,snapshotSha256:'a'.repeat(64)};
  const invocation={authorized:true,ready:true,lastOutcome:'succeeded'};
- const app=createServer({stateDir:dir,origin,browserOrigin:origin},{
+ let nodeStatusTimeout=false;
+ const overrides={
   gitIdentityExecutor:async()=>({ownerId:scope.ownerId}),
   consoleExecutor:input=>execute({repoRoot:dir,foremanTaskFile:path.join(jobs,'tasks.json')},input,{journal:()=>({status:0,stdout:JSON.stringify({_SYSTEMD_UNIT:'harmony-foreman.service',PRIORITY:'6',__REALTIME_TIMESTAMP:String(Date.now()*1000),MESSAGE:'构建完成 token=test-secret'})})}),
   tools:{listTools:()=>process.argv.includes('--cli-config-audit')?require('../src/tools/index.cjs').listTools():['codebuddy','qwen','codearts','deepseek_harness'].map(id=>({id,name:{codebuddy:'CodeBuddy',qwen:'Qwen Code',deepseek_harness:'DeepSeek Harness',codearts:'CodeArts'}[id],classification:id==='codebuddy'?'commercial':'open_source',packageName:'@fixture/'+id,distribution:'npm',supportTier:'installed_recipe',sources:['https://example.org/official'],authMethods:id==='codebuddy'?['official_account','provider_configuration']:['provider_configuration']}))},
   probeExecutor:async({toolId})=>(process.argv.includes('--cli-config-audit')||process.argv.includes('--tool-next-step-only'))?{status:'installed_not_authorized',version:toolId==='codebuddy'?profile.version:toolId==='codearts'?'26.11.1':'1.2.3'}:toolId==='codebuddy'?{status:'installed_not_authorized',version:profile.version}:toolId==='codearts'?{status:'installed_not_authorized',version:'26.11.1'}:{status:'absent'},
   aiStatusExecutor:async()=>({configured:true,...profile,profileId:profile.id,...invocation,lastCheckedAt:now}),
-  statusExecutor:async()=>({services:{foreman:{state:'active'},relay:{state:'active'}},build:{configured:true},signing:{configured:true},ai:{status:'ready'},device:{status:'unknown'}}),
+  statusExecutor:async()=>{
+    if(nodeStatusTimeout)throw Object.assign(Error(),{code:'E_EXECUTOR_TIMEOUT'});
+    return {services:{foreman:{state:'active'},relay:{state:'active'}},build:{configured:true},signing:{configured:true},ai:{status:'ready'},device:{status:'unknown'}};
+  },
   authorizationExecutor:async()=>{throw Error('Unexpected authorization');},
   agcExecutor:async()=>({configured:true,projectSelected:true,state:'ready',allowDeviceRegistration:false}),
   pushExecutor:async()=>({configured:true,mode:'test',category:'MARKETING'})
@@ -36,7 +136,9 @@ async function main(){
   ,codeartsExecutor:async(op,input)=>process.argv.includes('--codearts-custom-only')&&op==='test'&&input.serviceId?{ready:true,authorized:true,version:'26.11.1',model:input.model,serviceId:input.serviceId}:op==='check'?{models:process.argv.includes('--validation-feedback-only')?['huaweicloud-maas/speed','huaweicloud-maas/other-model']:['huaweicloud-maas/speed']}:(()=>{throw Object.assign(Error(),{code:'E_CODEARTS_QUOTA'});})()
   ,aiTestExecutor:async({profileId,model})=>{const p=app.store.data.profiles.find(p=>p.id===profileId);return {...p,profileId,model:model||p.model,version:p.version||'1.2.3',snapshotSha256:'a'.repeat(64),authorized:true,ready:true,checkedAt:new Date().toISOString()};}
   ,profilePrepareExecutor:async({profile})=>({active:false,ready:false,profileId:profile.id,...profile,version:'1.2.3',snapshotSha256:'a'.repeat(64)})
- });app.store.data.activeProfile=profile;app.store.data.profiles=[profile];app.store.save();await new Promise(r=>app.server.listen(port,'127.0.0.1',r));
+ };
+ const app=createServer({stateDir:dir,origin,browserOrigin:origin},overrides);
+ app.store.data.activeProfile=profile;app.store.data.profiles=[profile];app.store.save();await new Promise(r=>app.server.listen(port,'127.0.0.1',r));
  const browser=await chromium.launch({executablePath:process.env.CENTER_BROWSER||'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true});const errors=[],writes=[];const outputName=process.argv.find(a=>a.startsWith('--output-name='))?.slice(14)||'console-rebuild-20261111';if(!/^[a-z0-9-]+$/.test(outputName))throw Error('E_OUTPUT_NAME');const output=path.resolve(__dirname,'../../../../local/generated',outputName);await fsp.mkdir(output,{recursive:true});
  try{
   const page=await browser.newPage({viewport:{width:1440,height:960},acceptDownloads:true});page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(r.method()==='POST')writes.push(new URL(r.url()).pathname);});
@@ -49,7 +151,39 @@ async function main(){
   await page.locator('#new-password').fill('private-fixture-password');await page.locator('#confirm-password').fill('private-fixture-password');await page.locator('#password-form button[type=submit]').click();
   const guide=page.locator('#guide-root');
   await guide.getByText('准备个人工作室 · 已配置',{exact:true}).waitFor();
-  await page.screenshot({path:path.join(output,'first-guide.png'),fullPage:true});
+  if(process.argv.includes('--status-audit')){
+    await verifyStatusPages(page,app,overrides,output);
+    assert.deepEqual(errors,[]);
+    const phoneWrites=writes.filter(url=>url.includes('/onboarding/phone-install'));
+    assert.deepEqual(phoneWrites,['/console/api/v1/onboarding/phone-install','/console/api/v1/onboarding/phone-install/invitation']);
+    assert(writes.filter(url=>!phoneWrites.includes(url)).every(url=>url.endsWith('/session')||url.endsWith('/password')));
+    await fsp.writeFile(path.join(output,'status-audit.json'),JSON.stringify({environment:'isolated Control server and Edge browser',passed:true,
+      scenarios:['AI status read failure and recovery','first-app signing status failure, recovery, project selection and failed check',
+        'AGC badges match on overview and signing with conflicting legacy flags','phone approval and development credential issuance',
+        'Push scan, confirmation, authorization, expiry, failure and refresh recovery'],unexpectedBusinessWrites:0,pageErrors:errors},null,2));
+    return;
+  }
+  const signStatus=overrides.agcExecutor,guidePush=overrides.pushExecutor,guideAi=overrides.aiStatusExecutor;
+  overrides.agcExecutor=()=>({configured:false,state:'not_configured',projectSelected:false});
+  overrides.pushExecutor=()=>({configured:false});overrides.aiStatusExecutor=()=>({configured:false});
+  await guide.locator('#guide-actions').getByRole('button',{name:'重新检查',exact:true}).click();
+  await guide.locator('#guide-status-signing').getByText('未完成',{exact:true}).waitFor();
+  await guide.screenshot({path:path.join(output,'first-guide.png')});
+  await guide.getByText('已找到构建入口',{exact:true}).waitFor();
+  const statusExecutor=overrides.statusExecutor;
+  delete overrides.statusExecutor;
+  await guide.getByRole('button',{name:'重新检查'}).click();
+  await guide.getByText('未配置',{exact:true}).waitFor();
+  await guide.getByRole('link',{name:'查看首次部署指南'}).waitFor();
+  await guide.screenshot({path:path.join(output,'guide-executor-missing.png')});
+  overrides.statusExecutor=statusExecutor;
+  nodeStatusTimeout=true;
+  await guide.getByRole('button',{name:'重新检查'}).click();
+  await guide.getByText('查询超时',{exact:true}).waitFor();
+  assert.equal(await guide.getByText('待检测',{exact:true}).count(),3);
+  nodeStatusTimeout=false;
+  await guide.getByRole('button',{name:'重新检查'}).click();
+  await guide.getByText('准备个人工作室 · 已配置',{exact:true}).waitFor();
   await guide.getByRole('button',{name:'下一步 · 应用签名'}).click();
   await guide.locator('#settings-signing').waitFor({state:'visible'});
   await page.reload();
@@ -58,19 +192,121 @@ async function main(){
   await page.locator('#owner-token').fill('private-fixture-password');
   await page.locator('#login-form button[type=submit]').click();
   await guide.locator('#settings-signing').waitFor({state:'visible'});
+  await guide.getByRole('button',{name:'重新检查',exact:true}).click();
+  await guide.locator('#guide-reason').getByText(/保存凭据后检查项目访问/).waitFor();
+  assert(await guide.getByRole('button',{name:'下一步 · 连接 AI'}).isDisabled());
+  assert(await guide.getByRole('button',{name:'3. 连接 AI',exact:true}).isDisabled());
+  await guide.locator('#settings-agc-status').getByText(/尚未配置 AGC API Client/).waitFor();
+  const sidebar=guide.locator('.guide-sidebar'),currentPanel=guide.locator('#guide-heading');
+  const left=await sidebar.boundingBox(),right=await currentPanel.boundingBox();
+  assert(left.x+left.width<=right.x);
+  await guide.screenshot({path:path.join(output,'guide-signing-pending.png')});
+  for(const width of [320,390]){
+    await page.setViewportSize({width,height:844});
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    const list=await sidebar.boundingBox(),form=await currentPanel.boundingBox();
+    assert(list.y+list.height<=form.y);
+  }
+  await page.setViewportSize({width:1440,height:960});
+  overrides.agcExecutor=signStatus;overrides.aiStatusExecutor=guideAi;
+  await guide.getByRole('button',{name:'重新检查',exact:true}).click();
+  const freshInstall=process.argv.includes('--ai-guide-install-only');
+  const aiExample=freshInstall||process.argv.includes('--ai-guide-only');
+  let imported=false,attempts=0;
+  if(aiExample){
+    app.store.data.activeProfile=null;app.store.data.profiles=[];app.store.save();
+    overrides.tools.listTools=()=>require('../src/tools/index.cjs').listTools({platform:'linux',arch:'x64',memoryBytes:8*1024**3});
+    overrides.probeExecutor=async({toolId})=>toolId==='codearts'&&imported?{status:'installed_not_authorized',version:'26.11.1'}:{status:'absent'};
+    overrides.planExecutor=async({toolId})=>({toolId,version:'26.11.1',packageName:null,executable:'codearts',integrity:'sha256-'+Buffer.alloc(32).toString('base64'),platform:'linux',arch:'x64',offline:true,sources:[]});
+    overrides.installExecutor=async({plan})=>{assert.equal(plan.toolId,'codearts');imported=true;return {status:'installed_not_authorized',version:'26.11.1'};};
+    overrides.hostReuseExecutor=async({toolId})=>{assert.equal(toolId,'codearts');if(++attempts===1)throw Object.assign(Error(),{code:'E_HOST_TOOL_MISSING'});imported=true;return {toolId,version:'26.11.1',status:'installed_not_authorized'};};
+  }
   await guide.getByRole('button',{name:'下一步 · 连接 AI'}).click();
-  await guide.locator('#tools-catalog .tool-item').first().waitFor();
+  await guide.locator('#tools-detail h3').first().waitFor();
+  if(aiExample){
+    await page.setViewportSize({width:1050,height:900});
+    const detail=guide.locator('#tools-detail');
+    assert.equal(await detail.getAttribute('data-tool-id'),'codearts');
+    assert.equal(await guide.locator('#tools-choices').evaluate(e=>e.open),false);
+    page.on('dialog',d=>d.accept());
+    if(freshInstall){
+      assert(await detail.getByRole('button',{name:'安装这个版本'}).isDisabled());
+      await detail.getByRole('button',{name:'查看可安装的码道版本'}).click();
+      await detail.getByText('即将安装的版本',{exact:true}).waitFor();
+      await detail.locator('#tools-install-section').screenshot({path:path.join(output,'ai-install.png')});
+      await detail.getByRole('button',{name:'安装这个版本'}).click();
+    }else{
+      await detail.getByText('使用服务器已有工具',{exact:true}).click();
+      const reuse=detail.getByRole('button',{name:'检查并接入'});
+      await reuse.click();await detail.getByText(/系统命令目录中没有找到/).waitFor();
+      await reuse.click();
+    }
+    await detail.getByRole('button',{name:'配置码道凭据'}).waitFor();
+    await detail.getByRole('button',{name:'配置码道凭据'}).click();
+    await detail.locator('#tools-account-section').screenshot({path:path.join(output,'ai-tools.png')});
+    const picker=detail.locator('input[type=file]'),upload=text=>picker.setInputFiles({name:'credentials.csv',mimeType:'text/csv',buffer:Buffer.from(text)});
+    await upload('unrelated,data');await detail.getByText(/请选择华为云下载的访问密钥/).waitFor();
+    await upload('User Name,Access Key Id,Secret Access Key\r\n"Example, User",fixture-ak,fixture-sk');
+    await detail.getByText(/两栏已填好/).waitFor();
+    assert.equal(await detail.locator('[name=sk]').inputValue(),'fixture-sk');
+    await detail.getByRole('button',{name:'保存码道配置'}).click();
+    const models=detail.locator('#tools-profiles-section'),enable=models.getByRole('button',{name:'设为新会话默认'});
+    await models.getByRole('button',{name:'验证模型',exact:true}).waitFor();
+    assert(await enable.isDisabled());
+    let tested=false;
+    overrides.aiTestExecutor=async({profileId})=>{
+      const selected=app.store.data.profiles.find(p=>p.id===profileId);
+      assert.equal(selected.toolId,'codearts');tested=true;
+      return {...selected,profileId,authorized:true,ready:true,version:'26.11.1',snapshotSha256:'a'.repeat(64),checkedAt:now};
+    };
+    overrides.profileExecutor=async({profile:p})=>{assert(tested);return {...p,active:true,version:'26.11.1',ready:true,snapshotSha256:'a'.repeat(64)};};
+    overrides.aiStatusExecutor=async()=>({...app.store.data.activeProfile,profileId:'provider-codearts',configured:true,authorized:true,ready:tested,lastOutcome:'succeeded',lastCheckedAt:now});
+    await models.getByRole('button',{name:'验证模型',exact:true}).click();await models.getByText(/调用测试通过/).waitFor();
+    await models.screenshot({path:path.join(output,'ai-model.png')});
+    await enable.click();await detail.getByText('可以开始使用',{exact:true}).waitFor();
+    await guide.locator('#guide-next:enabled').waitFor();assert(await guide.getByRole('button',{name:'下一步 · 接入手机'}).isEnabled());
+    overrides.aiStatusExecutor=async()=>{throw Object.assign(Error(),{code:'E_EXECUTOR_TIMEOUT'});};
+    await page.evaluate(()=>HC.controller('tools').load());
+    await detail.getByRole('button',{name:'重新检查状态'}).waitFor();
+    await detail.locator('.tool-section').first().screenshot({path:path.join(output,'ai-status-retry.png')});
+    await page.setViewportSize({width:390,height:844});
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await guide.locator('#tools-choices>summary').click();
+    await guide.locator('#tools-catalog .tool-item').filter({hasText:'华为云码道'}).waitFor();
+    assert.equal(attempts,freshInstall?0:2);assert.deepEqual(errors,[]);console.log('Verified CodeArts wizard through '+(freshInstall?'managed install':'host reuse')+', CSV import, model test, activation, next step and status retry.');return;
+  }
+
   await guide.getByRole('button',{name:'下一步 · 接入手机'}).click();
   await guide.locator('#settings-device-list').waitFor({state:'attached'});
-  await guide.getByRole('button',{name:'下一步 · 测试通知（可选）'}).click();
+  const nextPhone=guide.getByRole('button',{name:'下一步 · 配置通知（可选）'});
+  assert(await nextPhone.isDisabled());
+  const guideGrant={id:'guide-fixture',deviceRequestId:'guide-phone',expires:null,revoked:false};
+  const guidePhone={requestId:'guide-phone',grantId:guideGrant.id,state:'approved',relayPairing:true,relayState:'issued',
+    relayEnvelope:{version:1,algorithm:'RSA-OAEP-256+A256GCM',keyCiphertext:Buffer.alloc(384).toString('base64'),
+      iv:Buffer.alloc(12).toString('base64'),ciphertext:Buffer.alloc(32).toString('base64'),tag:Buffer.alloc(16).toString('base64')}};
+  app.store.data.grants.push(guideGrant);app.store.data.deviceRequests.push(guidePhone);
+  await guide.locator('#guide-actions').getByRole('button',{name:'重新检查',exact:true}).click();
+  await nextPhone.click();
   await guide.locator('#settings-push').waitFor({state:'visible'});
-  await guide.getByRole('button',{name:'下一步 · 制作首个应用'}).click();
-  await guide.getByText('准备个人工作室 · 已配置',{exact:true}).waitFor();
+  await guide.getByRole('button',{name:'跳过通知，继续'}).click();
+  await page.reload();
+  await guide.getByRole('heading',{name:'制作首个应用',exact:true}).waitFor();
+  assert.equal(await guide.locator('#guide-status-push').innerText(),'已跳过');
+  assert(await guide.getByRole('button',{name:'进入总览'}).isDisabled());
+  // A created app needs a successful device delivery with matching identity and version.
+  put(path.join(jobs,'tasks.json'),{version:1,tasks:[...businessTasks,{...businessTasks[0],kind:'create',appId:'timer',
+    taskId:'guide-create',result:{bundleName:'com.fixture.timer',versionName:'1.0.0',versionCode:1000000}}]});
+  await guide.getByRole('button',{name:'重新检查',exact:true}).click();
   await page.setViewportSize({width:390,height:844});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.setViewportSize({width:1440,height:960});
   await guide.getByRole('button',{name:'进入总览'}).click();
   await page.waitForURL('**/#overview');
   assert.equal(app.store.data.guideStep,null);
+  overrides.pushExecutor=guidePush;
+  fs.writeFileSync(path.join(jobs,'tasks.json'),before);
+  app.store.data.grants=app.store.data.grants.filter(g=>g.id!==guideGrant.id);
+  app.store.data.deviceRequests=app.store.data.deviceRequests.filter(r=>r.requestId!==guidePhone.requestId);
+  app.store.save();
   await page.locator('#overview-root').getByRole('heading',{name:'近期操作'}).waitFor();assert(!/初始化向导|准备节点，连接 AI/.test(await page.locator('#overview-root').innerText()));await page.screenshot({path:path.join(output,'overview.png'),fullPage:true});
   if(process.argv.includes('--guide-only')) {
     assert.deepEqual(errors,[]);assert(writes.every(p=>p.endsWith('/session')||p.endsWith('/password')));
@@ -125,13 +361,13 @@ async function main(){
     const result={passed:true,nativeFragmentsMerged:true,longReplyFullText:true,stableOlderPaginationWithoutDuplicates:true,deletedHistoryExplicitScopedAndReadOnly:true,sourceSnapshotsUnchanged:true,placeholderNoticesHidden:true,noticeHasContextAndDismiss:true,readyToolsFirstAndDistinctColor:true,firstClassModelsPage:true,settingsAndConnectionsSeparated:true,modelDraftAndDisclosureSurviveVisibility:true,explicitLeaveClearsKey:true,mobileNoOverflow:true,pageErrors:errors};await fsp.writeFile(path.join(output,'acceptance.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));return;
   }
   if(process.argv.includes('--codearts-custom-only')){
-    page.on('dialog',d=>d.accept());const id='00000000-0000-4000-8000-000000000001';app.store.data.toolConfigurations={codearts:{credentialsRef:'fixture-aksk',validation:{state:'verified',models:['huaweicloud-maas/speed'],checkedAt:now},test:{state:'failed',model:'huaweicloud-maas/speed',code:'E_CODEARTS_QUOTA',checkedAt:now}}};app.store.data.modelServices=[{id,name:'opengw',protocol:'openai_compatible',models:['glm-5.3','glm-5.3-flash'],revision:1,credentialsRef:'already-saved'}];app.store.save();await nav('tools');await page.locator('#tools-catalog .tool-item').filter({hasText:'华为云码道'}).click();const select=page.locator('#tools-codearts-model');assert.deepEqual(await select.locator('optgroup').evaluateAll(xs=>xs.map(x=>x.label)),['码道官方账号','opengw（第三方模型服务）']);assert.equal(await page.locator('#tools-codearts-test-result').isVisible(),true);await select.selectOption('service:'+id+':glm-5.3-flash');assert.equal(await page.locator('#tools-codearts-test-result').isVisible(),false);const sent=page.waitForRequest(r=>r.url().endsWith('/tools/codearts/test')&&r.method()==='POST');await page.getByRole('button',{name:'测试模型调用',exact:true}).click();const body=(await sent).postDataJSON();assert.deepEqual(body,{model:'glm-5.3-flash',serviceId:id,confirmUsage:true});await page.locator('#tools-codearts-test-result').getByText(/opengw.*模型调用已通过/).waitFor();assert.equal(await select.inputValue(),'service:'+id+':glm-5.3-flash');assert.equal(app.store.data.activeProfile.id,profile.id);assert.equal(app.store.data.toolConfigurations.codearts.test.serviceId,id);assert.equal(await page.getByRole('button',{name:'设为当前',exact:true}).count(),0);assert.deepEqual(errors,[]);await page.screenshot({path:path.join(output,'custom-model-selected.png')});const result={passed:true,officialAndCustomGroups:true,reusesSavedService:true,sourceScopedErrors:true,selectedModelRetained:true,doesNotActivate:true,realProviderCalls:false};await fsp.writeFile(path.join(output,'acceptance.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));return;
+    page.on('dialog',d=>d.accept());const id='00000000-0000-4000-8000-000000000001';app.store.data.toolConfigurations={codearts:{credentialsRef:'fixture-aksk',validation:{state:'verified',models:['huaweicloud-maas/speed'],checkedAt:now},test:{state:'failed',model:'huaweicloud-maas/speed',code:'E_CODEARTS_QUOTA',checkedAt:now}}};app.store.data.modelServices=[{id,name:'opengw',protocol:'openai_compatible',models:['glm-5.3','glm-5.3-flash'],revision:1,credentialsRef:'already-saved'}];app.store.save();await nav('tools');await page.locator('#tools-catalog .tool-item').filter({hasText:'华为云码道'}).click();const select=page.locator('#tools-codearts-model');assert.deepEqual(await select.locator('optgroup').evaluateAll(xs=>xs.map(x=>x.label)),['码道官方账号','opengw（第三方模型服务）']);assert.equal(await page.locator('#tools-codearts-test-result').isVisible(),true);await select.selectOption('service:'+id+':glm-5.3-flash');assert.equal(await page.locator('#tools-codearts-test-result').isVisible(),false);const sent=page.waitForRequest(r=>r.url().endsWith('/tools/codearts/test')&&r.method()==='POST');await page.getByRole('button',{name:'测试模型调用',exact:true}).click();const body=(await sent).postDataJSON();assert.deepEqual(body,{model:'glm-5.3-flash',serviceId:id,confirmUsage:true});await page.locator('#tools-codearts-test-result').getByText(/opengw.*模型调用已通过/).waitFor();assert.equal(await select.inputValue(),'service:'+id+':glm-5.3-flash');assert.equal(app.store.data.activeProfile.id,profile.id);assert.equal(app.store.data.toolConfigurations.codearts.test.serviceId,id);assert.equal(await page.getByRole('button',{name:'设为新会话默认',exact:true}).count(),0);assert.deepEqual(errors,[]);await page.screenshot({path:path.join(output,'custom-model-selected.png')});const result={passed:true,officialAndCustomGroups:true,reusesSavedService:true,sourceScopedErrors:true,selectedModelRetained:true,doesNotActivate:true,realProviderCalls:false};await fsp.writeFile(path.join(output,'acceptance.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));return;
   }
   if(process.argv.includes('--tool-next-step-only')){
     app.store.data.toolConfigurations={codearts:{credentialsRef:'fixture-codearts',validation:{state:'verified',models:['huaweicloud-maas/speed'],checkedAt:now},test:{state:'verified',version:'26.11.1',model:'huaweicloud-maas/speed',checkedAt:now}}};
     const candidate={id:'candidate-qwen',toolId:'qwen',model:'model-a',credentialsRef:'fixture-model'};app.store.data.profiles.push(candidate);app.store.data.profileChecks={[candidate.id]:{ready:true,version:'1.2.3',modelOptions:[candidate.model],model:candidate.model,credentialsRef:candidate.credentialsRef,checkedAt:now}};app.store.save();
     const codeartsProfile={id:'provider-codearts',toolId:'codearts',model:'huaweicloud-maas/speed',credentialsRef:'fixture-codearts'};app.store.data.profiles.push(codeartsProfile);app.store.data.profileChecks[codeartsProfile.id]={ready:true,authorized:true,version:'26.11.1',model:codeartsProfile.model,modelOptions:[codeartsProfile.model],credentialsRef:codeartsProfile.credentialsRef,checkedAt:now};app.store.save();
-    await nav('tools');await page.locator('#tools-catalog .tool-item').filter({hasText:'华为云码道'}).click();assert.match(await page.locator('#tools-next-step').innerText(),/选择模型并启用/);assert.equal(await page.getByRole('button',{name:'设为当前',exact:true}).count(),1);assert(!/尚未接入本项目/.test(await page.locator('#tools-detail').innerText()));await page.locator('#tools-next-step').getByRole('button',{name:'选择要使用的模型',exact:true}).click();assert(await page.locator('#tools-profiles-section').isVisible());assert.equal(app.store.data.activeProfile.id,profile.id);await page.screenshot({path:path.join(output,'codearts-next-step.png')});
+    await nav('tools');await page.locator('#tools-catalog .tool-item').filter({hasText:'华为云码道'}).click();assert.match(await page.locator('#tools-next-step').innerText(),/选择模型并启用/);assert.equal(await page.getByRole('button',{name:'设为新会话默认',exact:true}).count(),1);assert(!/尚未接入本项目/.test(await page.locator('#tools-detail').innerText()));await page.locator('#tools-next-step').getByRole('button',{name:'选择要使用的模型',exact:true}).click();assert(await page.locator('#tools-profiles-section').isVisible());assert.equal(app.store.data.activeProfile.id,profile.id);await page.screenshot({path:path.join(output,'codearts-next-step.png')});
     await page.locator('#tools-catalog .tool-item').filter({hasText:'CodeBuddy'}).click();await page.locator('#tools-next-step').getByText('可以开始使用',{exact:true}).waitFor();
     await page.locator('#tools-catalog .tool-item').filter({hasText:'DeepSeek Harness'}).click();await page.locator('#tools-next-step').getByRole('button',{name:'添加模型服务',exact:true}).click();await page.locator('#model-services-dialog').waitFor({state:'visible'});await page.locator('#model-services-dialog').getByRole('button',{name:'关闭',exact:true}).click();
     await page.locator('#tools-catalog .tool-item').filter({hasText:'Qwen Code'}).click();await page.locator('#tools-next-step').getByText('选择模型并启用',{exact:true}).waitFor();await page.locator('#tools-next-step').getByRole('button',{name:'选择要使用的模型',exact:true}).click();assert.equal(await page.locator('#tools-profiles-section').isVisible(),true);app.store.data.profileChecks[candidate.id].ready=false;app.store.save();await page.evaluate(()=>HC.controller('tools').load());await page.locator('#tools-next-step').getByText('先测试模型连接',{exact:true}).waitFor();assert.deepEqual(errors,[]);assert(writes.every(p=>p.endsWith('/session')||p.endsWith('/password')));const result={passed:true,codeartsCanEnable:true,viewingDoesNotActivate:true,connectionTestOptional:true,configurationAndTestActions:true,verifiedModelEnableAction:true,realProviderCalls:false};await fsp.writeFile(path.join(output,'acceptance.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));return;
@@ -191,7 +427,7 @@ async function main(){
     await nav('settings');await selectSettings('signing');await page.locator('#settings-agc-credentials summary').click();const secret=page.locator('#settings-agc-form [name=clientSecret]');await secret.fill('fixture-agc-hidden');await bounce();assert.equal(await secret.inputValue(),'fixture-agc-hidden');
     await selectSettings('git');const git=page.locator('#git-provider-list .git-provider-card').first();await git.locator('[data-credential]').fill('fixture-git-hidden');await bounce();assert.equal(await git.locator('[data-credential]').inputValue(),'fixture-git-hidden');
     await selectSettings('mcp');await page.locator('#settings-mcp-form [name=name]').fill('窗口切换验证');await page.route('**/console/api/v1/mcp/clients',async route=>{if(route.request().method()==='POST')await page.waitForTimeout(100);await route.continue();});await page.locator('#settings-mcp-form button[type=submit]').click();await visibility('hidden');await page.locator('#settings-mcp-config').waitFor({state:'visible'});const config=await page.locator('#settings-mcp-config').inputValue();assert(config.includes('mcpServers'));await visibility('visible');await page.waitForTimeout(100);assert.equal(await page.locator('#settings-mcp-config').inputValue(),config);await page.unroute('**/console/api/v1/mcp/clients');
-    await selectSettings('first');await page.getByRole('button',{name:'打开初始化向导',exact:true}).click();await page.getByRole('button',{name:'3. 连接 AI',exact:true}).click();await page.locator('#tools-catalog .tool-item').filter({hasText:'华为云码道'}).click();await ak.fill('fixture-guide-ak');await sk.fill('fixture-guide-sk');await bounce();assert.equal(await ak.inputValue(),'fixture-guide-ak');assert.equal(await sk.inputValue(),'fixture-guide-sk');assert(await page.locator('#guide-root #tools-root').isVisible());await page.getByRole('button',{name:'2. 应用签名',exact:true}).click();await secret.fill('fixture-guide-agc');await bounce();assert.equal(await secret.inputValue(),'fixture-guide-agc');
+    await selectSettings('first');await page.getByRole('button',{name:'打开初始化向导',exact:true}).click();await page.getByRole('button',{name:'3. 连接 AI',exact:true}).click();await page.locator('#tools-choices>summary').click();await page.locator('#tools-catalog .tool-item').filter({hasText:'华为云码道'}).click();await ak.fill('fixture-guide-ak');await sk.fill('fixture-guide-sk');await bounce();assert.equal(await ak.inputValue(),'fixture-guide-ak');assert.equal(await sk.inputValue(),'fixture-guide-sk');assert(await page.locator('#guide-root #tools-root').isVisible());await page.getByRole('button',{name:'2. 应用签名',exact:true}).click();await secret.fill('fixture-guide-agc');await bounce();assert.equal(await secret.inputValue(),'fixture-guide-agc');
     assert(!(await page.evaluate(()=>JSON.stringify({...localStorage,...sessionStorage}))).includes('fixture-guide-'));await nav('overview');assert.equal(await secret.inputValue(),'');assert.equal(await page.locator('#settings-mcp-config').inputValue(),'');assert.deepEqual(errors,[]);assert(writes.every(p=>p.endsWith('/session')||p.endsWith('/password')||p.endsWith('/mcp/clients')));const result={passed:true,visibilityEventsVerified:true,akAndSkRetainedAcrossThreeCycles:true,modelServiceEditorRetained:true,agcAndGitRetained:true,mcpResponseWhileHiddenRetained:true,guideAiAndSigningRetained:true,explicitNavigationStillClears:true,noCredentialStorage:true,realProviderCalls:false};await fsp.writeFile(path.join(output,'visibility.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));return;
   }
   if(process.argv.includes('--credential-inputs-only')){

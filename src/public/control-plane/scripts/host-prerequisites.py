@@ -3,6 +3,8 @@
 import argparse
 import json
 import os
+import shutil
+import ctypes.util
 from pathlib import Path
 import subprocess
 import sys
@@ -16,7 +18,8 @@ MARKERS = tuple(Path(p) for p in ('/opt/harmony-factory/node', '/opt/harmony-fac
     '/etc/systemd/system/hm-tunnel.service', '/usr/lib/systemd/system/hm-tunnel.service',
     '/lib/systemd/system/hm-tunnel.service'))
 ADVICE = {
-    'E_HOST_OS': '仅支持 Ubuntu 24.04 Linux，请核对系统版本。',
+    'E_HOST_OS': '需要 Linux 服务宿主机。',
+    'E_HOST_PROVISION': '请用本机软件源补齐 missing 中的能力，再运行预检。已有代理时可选择复用模式。',
     'E_HOST_ROOT': '执行安装需要 root；请通过已验证的初始化入口重试。',
     'E_HOST_FRESH_REQUIRED': '仅全新工作室可准备系统依赖；请通过初始化入口提供全新安装确认。',
     'E_EXISTING_NODE': '检测到已有工作室文件或服务，请保留现场并检查，不自动修改系统依赖。',
@@ -53,10 +56,24 @@ def ubuntu_2404(os_release=Path('/etc/os-release'), platform=None):
 def prepare(*, execute=False, fresh=False, with_containers=False, with_https=False, os_release=Path('/etc/os-release'),
             platform=None, geteuid=None, markers=MARKERS, run=subprocess.run, policy_path=Path('/usr/sbin/policy-rc.d')):
     packages = BASE + (CONTAINERS if with_containers else ()) + (HTTPS if with_https else ())
-    if not ubuntu_2404(os_release, platform): return result('E_HOST_OS', packages)
+    if (platform or sys.platform) != 'linux': return result('E_HOST_OS', packages)
     if execute and (geteuid or os.geteuid)() != 0: return result('E_HOST_ROOT', packages)
     if execute and not fresh: return result('E_HOST_FRESH_REQUIRED', packages)
     if execute and any(p.exists() or p.is_symlink() for p in markers): return result('E_EXISTING_NODE', packages)
+    if not ubuntu_2404(os_release, platform):
+        # Outside the reference distribution probe runtime capabilities, not Debian package names.
+        commands = ['/usr/bin/sudo','/usr/bin/openssl','/usr/sbin/useradd','/usr/sbin/runuser',
+                    '/usr/sbin/visudo','setfacl','getfacl','git']
+        if with_containers: commands += ['/usr/bin/podman','crun','newuidmap','newgidmap','slirp4netns']
+        if with_https: commands += ['/usr/sbin/nginx']
+        missing = [c for c in commands if not shutil.which(c)]
+        if not ctypes.util.find_library('GL'): missing.append('libGL.so.1')
+        try:
+            python_ready = run(['/usr/bin/python3','-c','import venv,ensurepip'], capture_output=True, timeout=10).returncode == 0
+        except (OSError, subprocess.SubprocessError):
+            python_ready = False
+        if not python_ready: missing.append('/usr/bin/python3: venv + ensurepip')
+        return result('E_HOST_PROVISION' if missing else 'HOST_READY', [], missing)
     env = {'PATH': '/usr/sbin:/usr/bin:/sbin:/bin', 'LANG': 'C.UTF-8',
            'DEBIAN_FRONTEND': 'noninteractive', 'NEEDRESTART_MODE': 'l'}
     def missing_packages():

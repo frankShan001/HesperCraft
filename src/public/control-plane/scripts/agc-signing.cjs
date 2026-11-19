@@ -106,6 +106,11 @@ function status(c,deps={}) {
     ...(matching&&typeof last.checkedAt==='string'?{checkedAt:last.checkedAt}:{}),
     ...(matching&&last.state==='check_failed'&&/^E_[A-Z0-9_]{1,60}$/.test(last.code||'')?{code:last.code}:{})};
 }
+function phoneInstallAccount(c) {
+  const config=read(AGC_FILE,c), last=readStatus(AGC_STATUS_FILE);
+  if(!config.projectId||last?.state!=='ready'||last.revision!==revision(config))throw fail('E_AGC_NOT_VERIFIED');
+  return config;
+}
 function runCheck(c,config) {
   return new Promise((resolve,reject)=>{
     if(!Number.isSafeInteger(c.foremanUid)||!Number.isSafeInteger(c.foremanGid)||typeof c.repoRoot!=='string'||!path.isAbsolute(c.repoRoot))return reject(fail('E_AGC_EXECUTOR_UNAVAILABLE'));
@@ -141,4 +146,4 @@ async function check(c,deps={}) {
     throw fail(code);
   }
 }
-module.exports={AGC_FILE,AGC_STATUS_FILE,validate,save,status,check,runCheck};
+module.exports={AGC_FILE,AGC_STATUS_FILE,validate,phoneInstallAccount,save,status,check,runCheck};

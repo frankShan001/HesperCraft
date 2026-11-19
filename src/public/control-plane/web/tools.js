@@ -19,13 +19,14 @@
   function beginCodeArts(){codeartsPending=true;ignoredCodeartsTest=checkStamp(selectedTool()?.configurationTest);clearFeedback('codearts','tools-codearts-validation-feedback');clearFeedback('codearts','tools-config-feedback');for(const node of $('tools-detail').querySelectorAll('[data-codearts-result]'))node.hidden=true;for(const node of $('tools-detail').querySelectorAll('[data-codearts-control]'))node.disabled=true;}
   let selected='',plan=null,auth=null,installKey='',jobTimer=null,authTimer=null,jobPolling=false,authPolling=false,busy=false;
   let guide=null,guideTool='',filterText='',filterClass='',filterInstall='',drafts=new Map();const detailViews=new Map();
+  const inWizard=()=>!!$('tools-root').closest('#guide-root');
   const selectedTool=()=>tools.find(t=>t.id===selected);
   const installed=t=>t?.nodeInstalled===true;
   const toolName=t=>t.id==='codearts'?'华为云码道 / CodeArts':t.name||t.id;
   const priority={codearts:0,deepseek_harness:1,codebuddy:2};
   const activeFor=t=>setup?.activeToolId===t?.id;
-  const authorized=t=>installed(t)&&t.nodeVersionVerified===true&&(activeFor(t)&&setup?.authorization==='authorized'||t.authorizationStatus==='authorized');
-  const ready=t=>authorized(t)&&(activeFor(t)&&setup?.state==='ready'||t.readiness==='ready');
+  const authorized=t=>installed(t)&&t.nodeVersionVerified===true&&(activeFor(t)?setup.authorization:t.authorizationStatus)==='authorized';
+  const ready=t=>authorized(t)&&(activeFor(t)?setup.state:t.readiness)==='ready';
   const methods=t=>Array.isArray(t?.authMethods)?t.authMethods:[];
 
   function build(){
@@ -33,19 +34,30 @@
     const root=$('tools-root');const layout=el('div','tool-layout');root.append(layout);
     const left=el('section','panel tool-sidebar');layout.append(left);
     const heading=el('div','section-head'),servicesButton=action('模型与 API Key',openServices,'button primary');servicesButton.id='tools-services-button';servicesButton.disabled=!capabilities;heading.append(el('h2','','AI 工具'),servicesButton);left.append(heading);const shortcut=el('p','help','添加 AI 服务的 API Key 和模型，保存一次供多个工具使用。');left.append(shortcut);
-    const search=document.createElement('input');search.type='search';search.placeholder='搜索名称、发行方式…';search.setAttribute('aria-label','搜索工具');search.addEventListener('input',()=>{filterText=search.value.trim().toLowerCase();renderList();});left.append(search);
-    const filters=el('div','tool-filters');left.append(filters);
+    const selector=el('details','tool-choices');selector.id='tools-choices';selector.open=true;
+    selector.append(el('summary','','选择其他 AI 工具'));left.append(selector);
+    const search=document.createElement('input');search.type='search';search.placeholder='搜索名称、发行方式…';search.setAttribute('aria-label','搜索工具');search.addEventListener('input',()=>{filterText=search.value.trim().toLowerCase();renderList();});selector.append(search);
+    const filters=el('div','tool-filters');selector.append(filters);
     const classification=document.createElement('select');classification.setAttribute('aria-label','工具分类');
     for(const [value,label] of [['','全部类型'],['open_source','开源'],['commercial','商业'],['source_available','可查看源码']]){const option=document.createElement('option');option.value=value;option.textContent=label;classification.append(option);}classification.addEventListener('change',()=>{filterClass=classification.value;renderList();});filters.append(classification);
     const install=document.createElement('select');install.setAttribute('aria-label','安装状态');
     for(const [value,label] of [['','全部状态'],['installed','已安装'],['not_installed','未安装'],['check_failed','检查失败']]){const option=document.createElement('option');option.value=value;option.textContent=label;install.append(option);}install.addEventListener('change',()=>{filterInstall=install.value;renderList();});filters.append(install);
-    const list=el('div','tool-list');list.id='tools-catalog';left.append(list);
+    const list=el('div','tool-list');list.id='tools-catalog';selector.append(list);
     const right=el('section','panel tool-detail');right.id='tools-detail';right.tabIndex=0;right.setAttribute('aria-label','工具详情，可滚动');layout.append(right);
     const status=el('p','feedback');status.id='tools-page-feedback';status.setAttribute('role','status');root.append(status);
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&alive){scheduleJob();scheduleAuth();}else{clearTimeout(jobTimer);clearTimeout(authTimer);}});
   }
   async function load(){
-    build();alive=true;epoch++;const serial=epoch;
+    build();
+    const guided=inWizard(),selector=$('tools-choices');
+    if(selector.dataset.guided!==String(guided)){
+      selector.open=!guided;selector.dataset.guided=String(guided);
+      const services=$('tools-services-button');
+      if(guided)selector.querySelector('summary').after(services);
+      else $('tools-root').querySelector('.tool-sidebar .section-head').append(services);
+      if(guided){selected='';filterText='';filterClass='';filterInstall='';selector.querySelector('input').value='';for(const field of selector.querySelectorAll('select'))field.value='';}
+    }
+    alive=true;epoch++;const serial=epoch;
     try{const [toolData,setupData,caps,jobData,profileData]=await Promise.all([HC.api('/tools'),HC.api('/setup'),HC.api('/capabilities'),HC.api('/jobs'),HC.api('/profiles')]);
       if(!alive||serial!==epoch)return;
       $('tools-services-button').disabled=false;tools=Array.isArray(toolData.tools)?toolData.tools.slice().sort((a,b)=>(priority[a.id]??3)-(priority[b.id]??3)):[];setup=setupData;capabilities=caps;
@@ -73,7 +85,8 @@
   function jumpToTool(id){const target=$(id);if(!target)return;const details=target.closest('details');if(details)details.open=true;target.scrollIntoView({block:'start'});const focus=target.matches('input,select,button')?target:target.querySelector('select,input,button');if(focus)focus.focus({preventScroll:true});}
   function nextStep(t){
     if(t.nodeInstalled==null||installed(t)&&t.nodeVersionVerified===false)return {title:'先检查工具安装',hint:'下一步：重新检查安装',text:'安装状态尚未确认。先重新检查，再继续配置账号和模型。',label:'重新检查安装',run:refreshState};
-    if(!installed(t)){if(t.supportTier==='not_compatible')return {title:'当前环境无法安装此工具',hint:'当前环境不兼容',text:'请从列表选择兼容当前环境的工具。'};return {title:'先安装工具',hint:t.supportTier==='manual_guided'?'下一步：获取协同安装说明':'下一步：安装工具',text:t.supportTier==='manual_guided'?'先获取安装说明，交给你本机的 AI 协助安装；完成后回到这里检查。':'安装完成后，再连接账号或模型服务并测试。',label:t.supportTier==='manual_guided'?'查看安装说明':'前往安装',run:()=>jumpToTool('tools-install-section')};}
+    if(!installed(t)){if(t.supportTier==='not_compatible')return {title:'当前环境无法安装此工具',hint:'当前环境不兼容',text:'请从列表选择兼容当前环境的工具。'};return {title:'先安装工具',hint:t.supportTier==='manual_guided'?'下一步：获取协同安装说明':'下一步：安装工具',text:t.supportTier==='manual_guided'?'先获取安装说明，交给服务器上的 AI CLI 协助安装；完成后回到这里检查。':'安装完成后，再连接账号或模型服务并测试。',label:t.supportTier==='manual_guided'?'查看安装说明':'前往安装',run:()=>jumpToTool('tools-install-section')};}
+    if(activeFor(t) && setup?.modelState==='status_unavailable')return {title:'当前 AI 状态待核对',hint:'下一步：重新检查状态',text:setup.next,label:'重新检查状态',run:refreshState};
     if(limited(t)){
       const available=tools.find(x=>activeFor(x)&&ready(x)&&x.executionAdapter===true)||tools.find(x=>ready(x)&&x.executionAdapter===true),alternative=available||tools.find(x=>installed(x)&&x.executionAdapter===true)||tools.find(x=>x.executionAdapter===true);
       return {title:'模型测试与工厂助手是两项能力',hint:'工厂助手：尚未接入',text:(t.capabilities?.modelTest?'当前支持模型连接测试，尚未接入本项目的工厂助手。测试通过后仍不能用于手机连续会话和应用创作。':'当前只提供安装管理，尚未接入本项目的模型测试和工厂助手。')+(available?`请先使用当前可用的 ${toolName(available)}。`:alternative?`请先配置 ${toolName(alternative)}，按提示测试模型后使用。`:'请先选择已支持工作室任务的其他工具。'),label:available?'查看当前可用工具':alternative?'配置 '+toolName(alternative):null,run:alternative?()=>choose(alternative.id):null,secondary:t.id==='codearts'?{label:t.configurationSaved?'查看连接测试（可选）':'查看账号配置（可选）',run:()=>jumpToTool(t.configurationSaved?'tools-codearts-validation':'tools-codearts-form')}:canTestProfiles(t)?(profiles.some(p=>p.toolId===t.id)?{label:'查看模型测试',run:()=>jumpToTool('tools-profiles-section')}:{label:'添加模型服务',run:openServices}):null};
@@ -82,6 +95,8 @@
     if(activeFor(t)&&setup?.authorization==='unauthorized')return {title:'先恢复账号连接',hint:'下一步：重新连接账号或更换模型服务',text:'当前授权已失效。请在下方重新连接账号，或选择其他可用模型。',label:'前往账号配置',run:()=>jumpToTool('tools-account-section')};
     if(activeFor(t))return {title:'先验证当前模型',hint:'下一步：验证当前模型',text:'请先测试当前模型连接，验证通过后即可打开手机工厂助手使用。',label:'前往模型测试',run:()=>jumpToTool('tools-profiles-section')};
     if(testedProfiles(t).length)return {title:'选择模型并启用',hint:'下一步：选择新会话默认模型',text:'已有模型通过测试。到下方选择模型，点击“设为新会话默认”，即可作为新会话的默认配置；已有会话保持原 CLI。',label:'选择要使用的模型',run:()=>jumpToTool('tools-profiles-section')};
+    if(t.id==='codearts'&&!t.configurationSaved)return {title:'连接华为云码道账号',hint:'下一步：配置码道凭据',text:'填写已开通码道服务的华为云账号 AK 和 SK。保存后，工作室会读取这个账号可以使用的模型。',label:'配置码道凭据',run:()=>jumpToTool('tools-codearts-form')};
+    if(t.id==='codearts'&&t.configurationSaved&&!modelTestPassed(t)&&!(inWizard()&&profiles.some(p=>p.id==='provider-codearts')))return {title:'测试码道模型',hint:'下一步：测试模型调用',text:'选择码道账号下的模型，确认用量后测试一次调用。',label:'前往模型测试',run:()=>jumpToTool('tools-codearts-validation')};
     if(profiles.some(p=>p.toolId===t.id))return {title:'先测试模型连接',hint:'下一步：测试模型连接',text:'账号或模型配置已保存。请在下方选择模型并验证；通过后可设为新会话默认。测试会产生实际模型用量。',label:'前往模型测试',run:()=>jumpToTool('tools-profiles-section')};
     return {title:'先连接账号或模型服务',hint:'下一步：连接账号或添加模型服务',text:t.id==='codebuddy'?'可以在下方连接官方账号，也可以添加自己的模型服务。完成后测试模型连接。':'先添加模型服务，保存后会自动接入此工具；然后测试并启用模型。',label:'添加模型服务',run:openServices,secondary:t.id==='codebuddy'?{label:'查看官方账号连接',run:()=>jumpToTool('tools-account-section')}:null};
   }
@@ -106,11 +121,12 @@
     renderNextStep(summary,t);
     const facts=el('details','tool-facts'),factsTitle=el('summary','','工具来源与安装信息');facts.append(factsTitle);detailRows(facts,[['支持方式',tiers[t.supportTier]||'查看安装说明'],['发行方式',t.distribution||'按官方说明'],['分类',classes[t.classification]||t.classification||'未分类'],...(t.nodeVersion?[['安装版本',t.nodeVersion]]:[])]);facts.dataset.viewKey='tool-facts';summary.append(facts);
     if(t.nodeInstalled==null){const bar=el('div','toolbar');summary.append(el('p','feedback error',`安装检查失败（${t.installationCode||'E_PROBE_UNAVAILABLE'}），请重试或查看工作室日志。`));bar.append(action('重新检查',refreshState));summary.append(bar);}
-    const sources=el('div','toolbar');for(const source of t.sources||[]){try{const url=new URL(source);if(url.protocol!=='https:')continue;const a=document.createElement('a');a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=`官方参考 ${sources.children.length+1} · ${url.hostname}`; sources.append(a);}catch{}}summary.append(sources);
+    const sources=el('div','toolbar');for(const source of t.sources||[]){try{const url=new URL(source);if(url.protocol!=='https:')continue;const a=document.createElement('a');a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=`官方参考 ${sources.children.length+1} · ${url.hostname}`; sources.append(a);}catch{}}facts.append(sources);
     if(t.nodeInstalled===false)renderInstall(t);if(installed(t)){renderAccount(t);if(canTestProfiles(t))renderProfiles(t);}renderInstallHistory(t);HC.restoreView(root,detailViews.get(selected),{focus:sameTool});if(sameTool)window.scrollTo(0,scroll);
   }
   function renderInstall(t){
-    const wrap=section('安装工具','CLI 安装、账号授权和模型可用是不同状态。安装后仍需配置并单独验证。');wrap.id='tools-install-section';
+    const firstInstall=inWizard()&&t.id==='codearts';
+    const wrap=section('安装工具',firstInstall?'先查看这台工作室能安装的码道版本，再确认安装。安装完成后就可以连接华为云账号。':'安装完成后，请连接账号并验证模型。');wrap.id='tools-install-section';
     if(installed(t)){wrap.append(el('p','tag','工作室已安装；无需重复安装。'));return;}
     if(t.supportTier==='not_compatible'){wrap.append(el('p','feedback error','当前工作室不兼容；不能发起安装。'));return;}
     if(t.supportTier==='manual_guided'){
@@ -119,10 +135,23 @@
       const out=document.createElement('textarea');out.id='tools-guide';out.readOnly=true;out.rows=7;out.hidden=guideTool!==t.id||!guide;out.value=guideTool===t.id?guide||'':'';wrap.append(out);feedback(wrap,'tools-install-feedback');return;
     }
     if(t.supportTier!=='installed_recipe'){wrap.append(el('p','feedback error','当前工具没有可用的集成安装配方。'));return;}
+    if(t.installationPolicy?.hostReuse){
+      const details=el('details','tool-section');
+      details.dataset.viewKey='reuse-host-tool';
+      details.append(el('summary','','使用服务器已有工具'),el('p','help','工作室会检查 /usr/local/bin 和 /usr/bin 中的系统级安装，并在隔离环境中验证版本。'));
+      const reuse=action('检查并接入',()=>reuseHostTool(t,reuse));reuse.disabled=!capabilities?.hostReuse;
+      details.append(reuse);
+      if(!capabilities?.hostReuse)details.append(el('p','help','此工作室尚未配置接入服务，可使用下方的安装计划。'));
+      wrap.append(details);
+    }
     if(capabilities?.toolInstallation!==true){wrap.append(el('p','help','工作室安装执行器不可用；可查看计划，但当前不能提交安装。'));}
-    const bar=el('div','toolbar');bar.append(action('生成固定版本安装计划',()=>createPlan(t)));
-    const install=action('确认安装此版本',()=>installPlan(t),'button primary');install.disabled=!plan||plan.toolId!==t.id||capabilities?.toolInstallation!==true;bar.append(install);wrap.append(bar);
-    if(plan?.toolId===t.id)detailRows(wrap,[['版本',plan.version],['平台',`${plan.platform} ${plan.arch}`],['软件包',plan.packageName],['计划有效至',HC.time(plan.expiresAt)],['完整性摘要',plan.integrity]]);
+    const bar=el('div','toolbar');bar.append(action(firstInstall?'查看可安装的码道版本':'生成固定版本安装计划',()=>createPlan(t)));
+    const install=action(firstInstall?'安装这个版本':'确认安装此版本',()=>installPlan(t),'button primary');install.disabled=!plan||plan.toolId!==t.id||capabilities?.toolInstallation!==true;bar.append(install);wrap.append(bar);
+    if(plan?.toolId===t.id){
+      detailRows(wrap,[['即将安装的版本',plan.version]]);
+      const details=el('details','tool-facts');details.append(el('summary','','安装包信息'));
+      detailRows(details,[['平台',plan.platform+' '+plan.arch],['软件包',plan.packageName||toolName(t)],['计划有效至',HC.time(plan.expiresAt)],['完整性摘要',plan.integrity]]);wrap.append(details);
+    }
     const recent=jobs.find(j=>j.toolId===t.id);if(recent)wrap.append(el('p','help',`最近作业：${recent.id} · ${jobStates[recent.state]||recent.state}${recent.error?.code?' · '+recent.error.code:''}`));
     feedback(wrap,'tools-install-feedback');
   }
@@ -132,10 +161,25 @@
     for(const item of records)box.append(el('p','help',`${jobStates[item.state]||item.state} · ${HC.time(item.updatedAt||item.createdAt)} · ${item.id}`));
     $('tools-detail').append(box);
   }
+  async function reuseHostTool(t,button){
+    if(busy)return;
+    busy=true;button.disabled=true;
+    const target=$('tools-install-feedback');note(target,'正在检查系统中的工具并验证安装…');
+    try{
+      await HC.api('/tools/reuse',{method:'POST',body:JSON.stringify({toolId:t.id})});
+      if(alive&&selected===t.id){await load();note($('tools-page-feedback'),'已接入服务器上的工具，可继续配置账号。');}
+    }catch(error){
+      const reason={E_HOST_TOOL_MISSING:'系统命令目录中没有找到这款工具。请在下方查看可安装的版本。',E_HOST_TOOL_LAYOUT:'此安装位置或程序布局不支持直接接入。请在下方查看可安装的版本。',E_HOST_TOOL_VERIFY:'程序未通过接入检查。请刷新安装状态，或使用固定版本安装计划。',E_NODE_BUSY:'工作室有操作正在进行，请稍后重试。'};
+      const failure=code(error);note(target,reason[failure]||(['E_OFFLINE_HASH','E_OFFLINE_ARCHIVE'].includes(failure)?'服务器上的程序与工作室支持的版本不符。请在下方查看可安装的版本。':'接入结果待核对，请刷新安装状态。'),true);
+    }finally{busy=false;button.disabled=false;}
+  }
   async function createPlan(t){
     const target=$('tools-install-feedback');note(target,'正在请求固定版本计划…');
     try{const result=await HC.api('/tools/plan',{method:'POST',body:JSON.stringify({toolId:t.id})});if(selected!==t.id)return;plan=result;installKey=crypto.randomUUID();renderDetail();note($('tools-install-feedback'),'计划已生成；请核对版本后明确确认安装。');}
-    catch(error){note(target,`计划不可用（${code(error)}）。`,true);}
+    catch(error){
+      const reason=code(error)==='E_OFFLINE_UNAVAILABLE'&&t.id==='codearts'?'这台工作室没有可用的码道安装包。已在服务器装过码道时，可以展开「使用服务器已有工具」；也可以展开「选择其他 AI 工具」。':null;
+      note(target,reason||('暂时无法读取可安装版本（'+code(error)+'）。请重新检查工作室状态。'),true);
+    }
   }
   async function installPlan(t){
     if(busy||plan?.toolId!==t.id||capabilities?.toolInstallation!==true)return;
@@ -161,8 +205,23 @@
     if(!canTestProfiles(t)&&t.id!=='codearts'){
       section('接入说明','此工具可按官方文档安装和配置，工作室执行适配尚未接入。当前不提供账号录入或模型激活操作。');return;
     }
-    const wrap=section('账号与模型服务','账号凭据和模型选择分开配置；选择工具不会自动登录或切换当前模型。');wrap.id='tools-account-section';
+    const wrap=section(t.id==='codearts'?'华为云码道账号':'账号与模型服务',t.id==='codearts'?'使用已开通码道服务的华为云账号。':'选择账号或模型服务后，测试一次模型连接。');wrap.id='tools-account-section';
     if(t.id==='codearts'){renderCodeArts(wrap);return;}
+    if(installed(t)&&['codebuddy','gemini','qwen','codex'].includes(t.id)){
+      wrap.append(action('验证服务器已有登录',async()=>{
+        if(busy)return;
+        busy=true;
+        let profile;
+        try {
+          ({profile}=await HC.api('/tools/'+t.id+'/existing-account',{method:'POST',body:'{}'}));
+          profiles=(await HC.api('/profiles')).profiles;
+          if(!alive||selected!==t.id)return;
+          renderDetail();
+        } catch(error){note($('tools-profile-feedback'),`已有账号配置尚未就绪（${code(error)}）。`,true);return;}
+        finally{busy=false;}
+        await testProfile(profile,profile.model);
+      }));
+    }
     if(t.id==='codebuddy'&&methods(t).includes('official_account'))renderCodeBuddy(wrap,t);
     if(t.id!=='codebuddy'||!authorized(t))wrap.append(el('p','help','API Key 在“模型与 API Key”统一配置，保存后自动接入兼容工具；此处不需要重复填写凭据或模型 ID。'));
     if(t.id!=='codebuddy'&&methods(t).includes('official_account')){
@@ -178,7 +237,10 @@
     box.append(el('p','help',current==='check_needed'?'已有官方账号配置，当前授权状态未读回。请刷新状态，无需重新启动登录。':current==='unauthorized'?'账号授权已失效，请重新登录。':authStates[current]||'尚未连接官方账号'));
     const bar=el('div','toolbar');box.append(bar);
     if(capabilities?.officialAccountAuthorization===true&& !['starting','waiting','authorized','check_needed'].includes(current))bar.append(action(current==='unauthorized'?'重新登录官方账号':'连接官方账号',startAuthorization,'button primary'));
-    if(current==='check_needed')bar.append(action('刷新授权状态',refreshState));
+    if(current==='check_needed'){
+      bar.append(action('刷新授权状态',refreshState));
+      if(capabilities?.officialAccountAuthorization===true)bar.append(action('重新连接官方账号',startAuthorization));
+    }
     if(auth?.id&&['starting','waiting'].includes(current)){bar.append(action('刷新授权状态',pollAuth),action('取消本次授权',cancelAuthorization));}
     if(auth&&current!=='authorized'){
       const facts=[];if(auth.expiresAt)facts.push(['有效至',HC.time(auth.expiresAt)]);if(auth.userCode)facts.push(['用户代码',auth.userCode]);if(auth.next)facts.push(['下一步',auth.next]);if(auth.error)facts.push(['错误',typeof auth.error==='string'?auth.error:auth.error.code]);if(facts.length)detailRows(box,facts);
@@ -295,62 +357,87 @@
     if(!inline&&!dialog.open)dialog.showModal();try{await refresh();}catch(e){note(status,serviceMessage(e),true);}
   }
   function renderCodeArts(wrap){
-    wrap.append(el('p','help','码道 CLI 使用华为云账号的 AK/SK；与 AGC 应用签名账号、第三方模型 API Key 是不同配置。'));
+
     const help=el('div','codearts-help');help.append(el('h4','','如何获取并填写'));
     const steps=el('ol','help');for(const text of ['登录开通码道服务的华为云账号，确认该账号有对应服务权限。','进入华为云控制台 → 右上角账号 → 我的凭证 → 访问密钥。已有 AK/SK 可复用；新建后立即下载 credentials.csv，SK 仅能下载获取一次。','将文件中的 Access Key Id 填入 AK、Secret Access Key 填入 SK；账号凭据配置只需要这两项。','保存后自动验证并读取模型目录，选择模型后测试一次调用。不会切换当前使用的 AI。'])steps.append(el('li','',text));help.append(steps);
-    const links=el('div','source-links');for(const [label,url] of [['官方授权说明','https://support.huaweicloud.com/usermanual-cli/codeartsagent_cli_0026.html'],['创建和下载 AK/SK','https://support.huaweicloud.com/usermanual-ca/ca_05_0003.html'],['模型查询与 CLI 命令','https://support.huaweicloud.com/usermanual-cli/codeartsagent_cli_0034.html']]){const a=el('a','',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';links.append(a);}help.append(links,el('p','help','凭据自动用于连接测试；无需手工配置环境变量。'));if(selectedTool()?.configurationSaved){const guidance=el('details','advanced-provider');guidance.dataset.viewKey='codearts-account-help';guidance.append(el('summary','','账号配置帮助'),help);wrap.append(guidance);}else wrap.append(help);
+    const links=el('div','source-links');for(const [label,url] of [['官方授权说明','https://support.huaweicloud.com/usermanual-cli/codeartsagent_cli_0026.html'],['创建和下载 AK/SK','https://support.huaweicloud.com/usermanual-ca/ca_05_0003.html'],['模型查询与 CLI 命令','https://support.huaweicloud.com/usermanual-cli/codeartsagent_cli_0034.html']]){const a=el('a','',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';links.append(a);}help.append(links,el('p','help','凭据自动用于连接测试；无需手工配置环境变量。'));{const guidance=el('details','advanced-provider');guidance.dataset.viewKey='codearts-account-help';guidance.append(el('summary','','如何获取华为云 AK/SK'),help);wrap.append(guidance);}
     if(selectedTool()?.configurationSaved){
       const current=selectedTool(),check=current.configurationValidation,test=currentCodeArtsTest(current);
-      const directory=el('p',check?.state==='failed'?'feedback error':'help',check?.state==='verified'?`码道官方模型目录已读取：${check.models.length} 个模型。第三方模型按服务名称分组显示。`:check?.state==='failed'?validationError(check.code):'凭据已保存，尚未验证。');directory.dataset.codeartsResult='directory';directory.hidden=codeartsPending;const heading=el('h4','','验证与测试');heading.id='tools-codearts-validation';wrap.append(heading,directory);
+      const directory=el('p',check?.state==='failed'?'feedback error':'help',check?.state==='verified'?`码道官方模型目录已读取：${check.models.length} 个模型。第三方模型按服务名称分组显示。`:check?.state==='failed'?validationError(check.code):'凭据已保存，尚未验证。');directory.dataset.codeartsResult='directory';directory.hidden=codeartsPending;const heading=el('h4','',inWizard()?'账号可用的模型':'验证与测试');heading.id='tools-codearts-validation';wrap.append(heading,directory);
       const bar=el('div','toolbar'),checkButton=action(check?.state==='verified'?'刷新官方模型目录':'读取官方模型目录',()=>checkCodeArts(false));checkButton.dataset.codeartsControl='';checkButton.disabled=codeartsPending;bar.append(checkButton);
       const sourceName=test?.serviceId?modelServices.find(s=>s.id===test.serviceId)?.name||'第三方服务':'码道官方账号';
       const result=el('p',test?.state==='verified'?'feedback':'feedback error',test?.state==='verified'?`${sourceName} · 模型调用已通过（${test.model}，${HC.time(test.checkedAt)}）。`:test?`${sourceName}：${validationError(test.code)}`:'');result.id='tools-codearts-test-result';result.dataset.codeartsResult='test';
       const choiceKey=(serviceId,model)=>serviceId?'service:'+serviceId+':'+encodeURIComponent(model):model;
       const updateResult=()=>{result.hidden=codeartsPending||!test?.model||choiceKey(test.serviceId,test.model)!==codeartsSelectedModel||checkStamp(test)===ignoredCodeartsTest||(!test.serviceId&&test.state==='failed'&&Date.parse(test.checkedAt)<Date.parse(check?.checkedAt));};
       const customServices=modelServices.filter(s=>['openai_compatible','anthropic'].includes(s.protocol));
-      if(check?.state==='verified'||customServices.length){
+      if((check?.state==='verified'||customServices.length)&&!(inWizard()&&profiles.some(p=>p.id==='provider-codearts'))){
         const select=document.createElement('select');select.id='tools-codearts-model';select.dataset.codeartsControl='';select.disabled=codeartsPending;select.setAttribute('aria-label','码道测试模型');
         if(check?.state==='verified'){const group=document.createElement('optgroup');group.label='码道官方账号';for(const model of check.models){const option=el('option','',model);option.value=model;option.dataset.model=model;group.append(option);}select.append(group);}
         for(const service of customServices){const group=document.createElement('optgroup');group.label=service.name+'（第三方模型服务）';for(const model of service.models){const option=el('option','',service.name+' · '+model);option.value=choiceKey(service.id,model);option.dataset.serviceId=service.id;option.dataset.model=model;group.append(option);}select.append(group);}
         const choices=[...select.options].map(o=>o.value),previous=choiceKey(test?.serviceId,test?.model);codeartsSelectedModel=choices.includes(codeartsSelectedModel)?codeartsSelectedModel:choices.includes(previous)?previous:choices[0];select.value=codeartsSelectedModel;
         select.addEventListener('change',()=>{codeartsSelectedModel=select.value;clearFeedback('codearts','tools-codearts-validation-feedback');updateResult();});const testButton=action('测试模型调用',()=>checkCodeArts(true));testButton.dataset.codeartsControl='';testButton.disabled=codeartsPending;bar.append(select,testButton);
       }
-      updateResult();wrap.append(bar,el('p','help','官方模型使用华为云 AK/SK；第三方模型复用“模型与 API Key”中保存的 API Key，不会消耗码道内置模型额度。企业账号的自定义模型权限以官方设置为准。'),result);const docs=el('a','','码道自定义模型官方说明');docs.href='https://support.huaweicloud.com/usermanual-cli/codeartsagent_cli_00022.html';docs.target='_blank';docs.rel='noopener noreferrer';wrap.append(docs);wrap.append(action(customServices.length?'管理第三方模型服务':'添加第三方模型服务',openServices));feedback(wrap,'tools-codearts-validation-feedback');
+      updateResult();wrap.append(bar,result);
+      const other=el('details','advanced-provider');other.dataset.viewKey='codearts-custom-services';other.append(el('summary','','使用第三方模型服务'),el('p','help','使用已保存的 API Key 调用第三方模型。企业账号的权限以码道设置为准。'));
+      const docs=el('a','','码道自定义模型官方说明');docs.href='https://support.huaweicloud.com/usermanual-cli/codeartsagent_cli_00022.html';docs.target='_blank';docs.rel='noopener noreferrer';other.append(docs,action(customServices.length?'管理第三方模型服务':'添加第三方模型服务',openServices));wrap.append(other);feedback(wrap,'tools-codearts-validation-feedback');
     }
-    const form=el('form','form-grid');form.id='tools-codearts-form';form.autocomplete='off';form.dataset.toolId='codearts';form.append(input('Access Key ID (AK)','password','ak'),input('Secret Access Key (SK)','password','sk'));
-    const submit=el('button','button secondary','保存码道配置');submit.type='submit';form.append(submit);form.addEventListener('submit',saveCodeArts);const editor=el('details','advanced-provider');editor.dataset.viewKey='codearts-credentials';editor.append(el('summary','',selectedTool()?.configurationSaved?'更换码道凭据':'配置码道凭据'),form);editor.open=!selectedTool()?.configurationSaved;editor.addEventListener('toggle',()=>{if(!editor.open)for(const secret of form.querySelectorAll('[data-credential]')){secret.value='';secret.readOnly=false;}});wrap.append(editor);restoreDraft(form,{id:'codearts'});feedback(wrap,'tools-config-feedback');
+    const form=el('form','form-grid');form.id='tools-codearts-form';form.autocomplete='off';form.dataset.toolId='codearts';const ak=input('访问密钥 ID（AK）','password','ak'),sk=input('私有访问密钥（SK）','password','sk');
+    form.append(ak,sk);
+    const picker=document.createElement('input');picker.type='file';picker.accept='.csv,text/csv';picker.hidden=true;form.append(picker);
+    const pick=action('从华为云密钥文件填写',()=>picker.click());form.prepend(pick);
+    picker.addEventListener('change',async()=>{
+      const file=picker.files[0];picker.value='';if(!file)return;
+      try{
+        if(file.size>65536)throw Error();
+        const lines=(await file.text()).replace(/^\uFEFF/,'').trim().split(/\r?\n/);
+        if(lines.length!==2)throw Error();
+        // Credentials contain no CSV separators. Accept a quoted username and plain or quoted key fields.
+        const cells=line=>line.match(/(?:^|,)(?:"(?:[^"]|"")*"|[^",]*)(?=,|$)/g)?.map(c=>c.replace(/^,/,'').replace(/^"(.*)"$/,'$1').trim());
+        const header=cells(lines[0]),values=cells(lines[1]);
+        const key=name=>values[header.findIndex(col=>col.replace(/\s+/g,'').toLowerCase()===name)];
+        const id=key('accesskeyid'),secret=key('secretaccesskey');
+        if(!id||!secret||header.length!==values.length||/[,"\s]/.test(id+secret))throw Error();
+        if(!form.isConnected||!alive||!form.closest('details').open)return;
+        form.elements.ak.value=id;form.elements.sk.value=secret;
+        note($('tools-config-feedback'),'两栏已填好，点「保存码道配置」连接账号。');
+      }catch{if(form.isConnected)note($('tools-config-feedback'),'请选择华为云下载的访问密钥 CSV 文件，或手动填写下面两栏。',true);}
+    });
+    const submit=el('button','button secondary','保存码道配置');submit.type='submit';form.append(submit);form.addEventListener('submit',saveCodeArts);const editor=el('details','advanced-provider');editor.dataset.viewKey=selectedTool()?.configurationSaved?'codearts-saved-credentials':'codearts-credentials';editor.append(el('summary','',selectedTool()?.configurationSaved?'更换码道凭据':'配置码道凭据'),form);editor.open=!selectedTool()?.configurationSaved;editor.addEventListener('toggle',()=>{if(!editor.open)for(const secret of form.querySelectorAll('[data-credential]')){secret.value='';secret.readOnly=false;}});wrap.append(editor);restoreDraft(form,{id:'codearts'});feedback(wrap,'tools-config-feedback');
   }
   function validationError(code){return ({E_CODEARTS_RUNTIME:'码道原生运行时在当前隔离环境中异常退出，模型调用未通过；凭据和当前 AI 保持不变。',E_CODEARTS_QUOTA:'所选模型的账号权益或额度已用尽，请选择其他可用模型，或按官方说明补充权益。',E_CODEARTS_AUTH_INVALID:'AK/SK 鉴权未通过，请检查凭据。',E_CODEARTS_ACCESS_DENIED:'账号权限不足，请检查码道服务权限。',E_CODEARTS_SUBSCRIPTION:'账号未开通对应码道套餐或席位，请按官方说明开通。',E_CODEARTS_NETWORK:'模型服务网络不可达，请检查网络后重试。',E_CODEARTS_TIMEOUT:'验证超时，可重试；不会重新授权。',E_CODEARTS_MODELS:'未能读取可用模型，请检查账号服务状态。'})[code]||`验证未通过（${code||'E_CHECK'}），可检查凭据、服务权限或重试。`;}
   async function checkCodeArts(test){
     if(busy)return;if(test&&!await HC.confirm('将用所选模型发送一次简短测试，可能产生用量或费用。是否继续？'))return;if(busy)return;
     const choice=$('tools-codearts-model')?.selectedOptions[0],model=choice?.dataset.model||choice?.value,serviceId=choice?.dataset.serviceId;busy=true;beginCodeArts();note($('tools-codearts-validation-feedback'),test?'正在实际调用模型…':'正在读取官方模型目录…');
-    try{await HC.api('/tools/codearts/'+(test?'test':'check'),{method:'POST',body:JSON.stringify(test?{model,...(serviceId?{serviceId}:{}),confirmUsage:true}:{})});const data=await HC.api('/tools');tools=data.tools;codeartsPending=false;clearFeedback('codearts','tools-codearts-validation-feedback');if(alive&&selected==='codearts'){renderList();renderDetail();}}
+    try{await HC.api('/tools/codearts/'+(test?'test':'check'),{method:'POST',body:JSON.stringify(test?{model,...(serviceId?{serviceId}:{}),confirmUsage:true}:{})});const [data,profileData]=await Promise.all([HC.api('/tools'),HC.api('/profiles')]);tools=data.tools;profiles=profileData.profiles;profileChecks=profileData.checks||{};codeartsPending=false;clearFeedback('codearts','tools-codearts-validation-feedback');if(alive&&selected==='codearts'){renderList();renderDetail();}}
     catch(e){if(alive&&selected==='codearts')note($('tools-codearts-validation-feedback'),validationError(code(e)),true);}
     finally{busy=false;codeartsPending=false;if(selected==='codearts')for(const node of $('tools-detail').querySelectorAll('[data-codearts-control]'))node.disabled=false;}
   }
   async function saveCodeArts(event){
     event.preventDefault();if(busy)return;const form=event.currentTarget,target=$('tools-config-feedback');if(form.elements.ak.readOnly||form.elements.sk.readOnly){note(target,'请主动填写 AK 和 SK 后保存。',true);return;}busy=true;beginCodeArts();const serial=epoch,ak=form.elements.ak.value,sk=form.elements.sk.value;form.elements.ak.value='';form.elements.sk.value='';saveDraft();note(target,'正在保存凭据并验证、读取模型目录…');
-    try{const result=await HC.api('/tools/codearts/configuration',{method:'POST',body:JSON.stringify({ak,sk})});const success=result.next||'已保存，自动执行适配尚未验证。';note(target,success);let nextProfiles;
-      try{nextProfiles=await HC.api('/tools');}catch(error){note(target,`${success} 状态刷新失败（${code(error)}），请刷新核对，不要重复提交。`,true);return;}
-      if(!alive||serial!==epoch)return;drafts.delete('codearts');tools=nextProfiles.tools||tools;codeartsPending=false;renderList();renderDetail();note($('tools-config-feedback'),success);}
+    try{const result=await HC.api('/tools/codearts/configuration',{method:'POST',body:JSON.stringify({ak,sk})});const success=result.next||'已保存，自动执行适配尚未验证。';note(target,success);let toolData,profileData;
+      try{[toolData,profileData]=await Promise.all([HC.api('/tools'),HC.api('/profiles')]);}catch(error){note(target,`${success} 状态刷新失败（${code(error)}），请刷新核对，不要重复提交。`,true);return;}
+      if(!alive||serial!==epoch)return;drafts.delete('codearts');tools=toolData.tools||tools;profiles=profileData.profiles;profileChecks=profileData.checks||{};codeartsPending=false;renderList();renderDetail();note($('tools-config-feedback'),success);}
     catch(error){form.elements.ak.value='';form.elements.sk.value='';note(target,`保存未确认（${code(error)}）。凭据输入已清除。`,true);}
     finally{busy=false;codeartsPending=false;if(selected==='codearts')for(const node of $('tools-detail').querySelectorAll('[data-codearts-control]'))node.disabled=false;}
   }
   function renderProfiles(t){
-    const wrap=section('可用模型','模型服务会自动出现在兼容工具中。选择要使用的模型即可；验证模型会产生实际调用。');wrap.id='tools-profiles-section';
+    const wrap=section('可用模型',inWizard()?'先选模型，点「验证模型」发送一条测试消息。通过后点「设为新会话默认」，手机上的新对话就会使用这个模型。':'选择要使用的模型。验证模型会产生实际调用。');wrap.id='tools-profiles-section';
     const list=el('div','stack');wrap.append(list);const relevant=profiles.filter(p=>p.toolId===t.id);
     if(!relevant.length){list.append(el('p','empty-state','尚未添加模型配置。'));return;}
     for(const p of relevant){const row=el('article','list-row configuration-row');row.dataset.profileId=p.id;const details=el('div','stack');const service=modelServices.find(s=>s.id===serviceBindings[p.id]);details.append(el('strong','',service?.name||(p.id==='account-'+t.id?'官方账号':p.id==='provider-'+t.id?(t.id==='codearts'?'码道官方账号':'已有独立配置'):p.id)),el('span','help',p.model));
       const active=setup?.activeProfileId===p.id,verified=active&&setup?.state==='ready';row.dataset.setupState=verified?'ready':active?'configured':'missing';details.append(el('span','tag '+(verified?'good':active?'warning':''),active?statusLabel(t):'非默认'));if(verified&&setup.checkedAt)details.append(el('small','muted','最近成功调用：'+HC.time(setup.checkedAt)));row.append(details);
-      const controls=el('div','toolbar');const choices=p.models||[p.model];let modelSelect;if(choices.length>1){modelSelect=document.createElement('select');modelSelect.setAttribute('aria-label',(service?.name||'模型配置')+'的模型');for(const model of choices){const option=el('option','',model);option.value=model;modelSelect.append(option);}modelSelect.value=choices.includes(profileModels.get(p.id))?profileModels.get(p.id):active?setup.activeModel:p.model;modelSelect.addEventListener('change',()=>{profileModels.set(p.id,modelSelect.value);clearFeedback(t.id,'tools-profile-feedback');});controls.append(modelSelect);}if(t.executionAdapter===true){const choose=action('设为新会话默认',()=>activateProfile(p,modelSelect?.value));choose.hidden=active&&ready(t)&&(!modelSelect||modelSelect.value===setup.activeModel);modelSelect?.addEventListener('change',()=>{choose.hidden=active&&ready(t)&&modelSelect.value===setup.activeModel;});controls.append(choose);}
-      if(canTestProfiles(t))controls.append(action(verified?'重新验证模型':'验证模型',()=>testProfile(p,modelSelect?.value),verified?'button secondary':'button primary'));row.append(controls);const check=validProfileCheck(p,t);if(check){const result=el('small',check.ready?'help':'feedback error',check.ready?`调用测试通过 · ${check.model} · ${HC.time(check.checkedAt)}`:`调用未通过 · ${check.code||'E_NOT_READY'}`);result.dataset.profileResult=p.id;const visibility=()=>{result.hidden=pendingProfiles.has(p.id)||ignoredProfileChecks.get(p.id)===checkStamp(check)||check.model!==(modelSelect?.value||p.model);};modelSelect?.addEventListener('change',visibility);visibility();details.append(result);}for(const node of controls.querySelectorAll('button,select'))node.disabled=pendingProfiles.has(p.id);list.append(row);}
-    wrap.append(el('p','help','这里设置新会话的默认 CLI 与模型；已有会话保持原 CLI。更换已有会话的模型请在该会话内操作，换用其他 CLI 则新建对话。'));feedback(wrap,'tools-profile-feedback');
+      const controls=el('div','toolbar');const choices=p.models||[p.model];let modelSelect;if(choices.length>1){modelSelect=document.createElement('select');modelSelect.setAttribute('aria-label',(service?.name||'模型配置')+'的模型');for(const model of choices){const option=el('option','',model);option.value=model;modelSelect.append(option);}modelSelect.value=choices.includes(profileModels.get(p.id))?profileModels.get(p.id):active?setup.activeModel:p.model;modelSelect.addEventListener('change',()=>{profileModels.set(p.id,modelSelect.value);clearFeedback(t.id,'tools-profile-feedback');});controls.append(modelSelect);}if(t.executionAdapter===true){const choose=action('设为新会话默认',()=>activateProfile(p,modelSelect?.value));choose.hidden=active&&ready(t)&&(!modelSelect||modelSelect.value===setup.activeModel);modelSelect?.addEventListener('change',()=>{choose.hidden=active&&ready(t)&&modelSelect.value===setup.activeModel;});if(inWizard()){
+        const updateDefault=()=>{const check=validProfileCheck(p,t);choose.disabled=!check?.ready||check.model!==(modelSelect?.value||p.model);choose.dataset.needsTest=String(choose.disabled);};
+        updateDefault();modelSelect?.addEventListener('change',updateDefault);
+      }controls.append(choose);}
+      if(canTestProfiles(t)){const test=action(verified?'重新验证模型':'验证模型',()=>testProfile(p,modelSelect?.value),verified?'button secondary':'button primary');if(inWizard())controls.insertBefore(test,controls.querySelector('button'));else controls.append(test);}row.append(controls);const check=validProfileCheck(p,t);if(check){const result=el('small',check.ready?'help':'feedback error',check.ready?`调用测试通过 · ${check.model} · ${HC.time(check.checkedAt)}`:`调用未通过 · ${check.code||'E_NOT_READY'}`);result.dataset.profileResult=p.id;const visibility=()=>{result.hidden=pendingProfiles.has(p.id)||ignoredProfileChecks.get(p.id)===checkStamp(check)||check.model!==(modelSelect?.value||p.model);};modelSelect?.addEventListener('change',visibility);visibility();details.append(result);}if(pendingProfiles.has(p.id))for(const node of controls.querySelectorAll('button,select'))node.disabled=true;list.append(row);}
+    if(!inWizard())wrap.append(el('p','help','这里设置新会话的默认 CLI 与模型；已有会话保持原 CLI。更换已有会话的模型请在该会话内操作，换用其他 CLI 则新建对话。'));feedback(wrap,'tools-profile-feedback');
   }
   async function activateProfile(p,model){
     if(busy)return;busy=true;const target=$('tools-profile-feedback');note(target,'正在启用所选模型…');
     try{const result=await HC.api('/profiles/'+encodeURIComponent(p.id)+'/activate',{method:'POST',body:JSON.stringify(model?{model}:{})});const success=result.ready?`已设为新会话默认。已有对话继续使用各自绑定的 CLI 和模型。`:`已设为新会话默认（${result.toolVersion||'版本未提供'}），请验证所选模型。`;note(target,success);let nextSetup;
       try{nextSetup=await HC.api('/setup');}catch(error){note(target,`${success} 状态刷新失败（${code(error)}），请刷新核对，不要重复提交。`,true);return;}
-      if(!alive)return;setup=nextSetup;renderList();renderDetail();note($('tools-profile-feedback'),success);}
+      if(!alive)return;setup=nextSetup;renderList();renderDetail();note($('tools-profile-feedback'),success);if(inWizard())await HC.controller('guide').refresh();}
     catch(error){note(target,`激活失败（${code(error)}）。`,true);}finally{busy=false;}
   }
   async function testProfile(p,model){
@@ -359,7 +446,7 @@
     try{const result=await HC.api('/profiles/'+encodeURIComponent(p.id)+'/test',{method:'POST',body:JSON.stringify({confirmUsage:true,...(model?{model}:{})})});const success=result.ready?`模型验证通过（${HC.time(result.checkedAt)}）。`:`验证未通过（${result.code||'E_NOT_READY'}）。`;note(target,success,!result.ready);let nextSetup;
       try{nextSetup=await HC.api('/setup');}catch(error){note(target,`${success} 状态刷新失败（${code(error)}），请刷新核对，不要重复验证。`,true);return;}
       profileChecks=(await HC.api('/profiles')).checks||{};setup=nextSetup;pendingProfiles.delete(p.id);if(!alive||selected!==p.toolId)return;renderList();renderDetail();note($('tools-profile-feedback'),success,!result.ready);}
-    catch(error){note(target,`验证未完成（${code(error)}）。不会自动重试。`,true);}finally{busy=false;pendingProfiles.delete(p.id);for(const row of $('tools-detail').querySelectorAll('[data-profile-id]'))if(row.dataset.profileId===p.id)for(const node of row.querySelectorAll('button,select'))node.disabled=false;}
+    catch(error){note(target,`验证未完成（${code(error)}）。不会自动重试。`,true);}finally{busy=false;pendingProfiles.delete(p.id);for(const row of $('tools-detail').querySelectorAll('[data-profile-id]'))if(row.dataset.profileId===p.id)for(const node of row.querySelectorAll('button,select'))node.disabled=node.dataset.needsTest==='true';}
   }
   async function refreshState(){saveDraft();try{await load();}catch{}}
   function scheduleJob(){clearTimeout(jobTimer);if(!alive||document.visibilityState!=='visible')return;const running=jobs.find(j=>j.toolId===selected&&['queued','running'].includes(j.state));if(running)jobTimer=setTimeout(()=>pollJob(running.id),2000);}

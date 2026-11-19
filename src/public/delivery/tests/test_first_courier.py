@@ -68,6 +68,21 @@ class FirstCourierTests(unittest.TestCase):
             self.assertEqual(agc.call_args.kwargs['required_acls'],('ohos.permission.KEEP_BACKGROUND_RUNNING_SYSTEM',))
             self.assertNotEqual(agc.call_args.kwargs['bundle_name'],'com.example.courier')
 
+    def test_workshop_build_uses_own_identity_and_normal_debug_profile(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            result=stage(SOURCE,root,DESCRIPTOR,'app-0123456789abcdef',workshop=True)
+            project=Path(result['project'])
+            self.assertEqual(result,stage(SOURCE,root,DESCRIPTOR,'app-0123456789abcdef',workshop=True))
+            self.assertEqual(result['bundleName'],'com.harmonyfactory.courier.n0123456789abcdef')
+            self.assertEqual(json.loads((project/'AppScope/resources/base/element/string.json').read_text(encoding='utf-8'))['string'][0]['value'],'快递员')
+            with patch('harmony_delivery.signing.agc_cli._read_config',return_value={
+                    'clientId':'example','clientSecret':'fixture','projectId':'selected','allowDeviceRegistration':False}), patch(
+                    'harmony_delivery.signing.agc.prepare',return_value={'status':'prepared'}) as agc:
+                prepare(project,root,root/'signing',root/'agc.json',root/'sdk','0123456789ABCDEF')
+                self.assertEqual(agc.call_args.kwargs['required_bundle'], result['bundleName'])
+                self.assertEqual(agc.call_args.kwargs['required_acls'], ())
+
     def test_artifact_receipt_requires_verification(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder)

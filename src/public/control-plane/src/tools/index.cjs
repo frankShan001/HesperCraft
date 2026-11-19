@@ -348,7 +348,12 @@ async function probeTool({toolId, installRoot} = {}, context = {}) {
     try { await context.verifyNativeProbe(toolId,version); return {toolId,status:'installed_not_authorized',version}; }
     catch (error) { return {toolId,status:'check_failed',code:/^[A-Z][A-Z0-9_]{1,60}$/.test(error.code||'')?error.code:'PROBE_FAILED'}; }
   }
-  if (toolId === 'claude' && typeof context.verifyNativeProbe === 'function') {
+  const imported = await fs.lstat(path.join(toolDir,target,'.host-cli')).catch(error => {
+    if (error.code !== 'ENOENT') throw error;
+  });
+  if (imported && (!imported.isFile() || imported.uid !== 0 || imported.mode & 0o022 || typeof context.verifyNativeProbe !== 'function'))
+    return {toolId,status:'check_failed',code:'E_LOCAL_VALIDATION_REQUIRED'};
+  if (imported || toolId === 'claude' && typeof context.verifyNativeProbe === 'function') {
     try { await context.verifyNativeProbe(toolId,version); return {toolId,status:'installed_not_authorized',version}; }
     catch (error) { return {toolId,status:'check_failed',code:/^[A-Z][A-Z0-9_]{1,60}$/.test(error.code||'')?error.code:'PROBE_FAILED'}; }
   }

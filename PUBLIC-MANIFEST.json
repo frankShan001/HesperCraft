@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "files": 850,
-  "sourceSHA": "b3f172eaa790821d46b8b144f4c2fc0e710342c409e0acaaa0b850cf462afb46",
-  "bytes": 24820546,
+  "files": 863,
+  "sourceSHA": "b2b2d925ed3212ea7395c679dffa88a6a0d6492a8f832074f4ac0a50af9e9751",
+  "bytes": 24389725,
   "entries": [
     {
       "path": ".gitcode/ISSUE_TEMPLATE/app-create.yml",
@@ -36,8 +36,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 7403,
-      "sha256": "6ed8050f75ddab7092f8a0410101321793a82cc4354f96306d731579d3f125f9"
+      "bytes": 7477,
+      "sha256": "b7da3ff590a82dba5f64e0c942373720ff4a09f2d5f5ba66c9a31ad099c931c0"
     },
     {
       "path": "apps/README.md",
@@ -71,13 +71,18 @@
     },
     {
       "path": "docs/README.md",
-      "bytes": 3692,
-      "sha256": "492f967b2645a762d580100ed8def20481a8fcf59569c4562be2cee2ce4c923b"
+      "bytes": 4590,
+      "sha256": "463335ebc031aad30c00ea1177477836297ca960faa452cf543cbccbb1780746"
     },
     {
       "path": "docs/app-submission.md",
-      "bytes": 5966,
-      "sha256": "0a373418ef608f80b33f5141fd2dab58f2035f89ace87c5641d06d862b538b8c"
+      "bytes": 5846,
+      "sha256": "109e1e27143f3148998ef77767ee6f6d70178b6f9697dabfc4e089984e2a9bf6"
+    },
+    {
+      "path": "docs/assets/node-console/ai-status-retry.png",
+      "bytes": 12403,
+      "sha256": "5e4ee7702bf75b590de693235030ed6c19719bb282c30081a5cf6f3e1f9b627f"
     },
     {
       "path": "docs/assets/node-console/mcp-create-client.png",
@@ -85,19 +90,34 @@
       "sha256": "0dd279fef390fd80858c7aef02e3989e196b14a07e6d87863b8305200b6162c5"
     },
     {
+      "path": "docs/assets/node-console/node-checks-pending.png",
+      "bytes": 50324,
+      "sha256": "1b8dbceb6116ba5c7da05b5ba77df07eee3393cba9fb9a55fdc02e8b2a68b762"
+    },
+    {
       "path": "docs/assets/node-console/onboarding-steps.png",
-      "bytes": 21958,
-      "sha256": "e54c04a9f12fb214cc08bc0acba402306a115b6758401907c3a30b5ee743660e"
+      "bytes": 37911,
+      "sha256": "15f94a8ae85f3243b2357353656b22218e6790e705f0a01a188634a7c9331d0d"
+    },
+    {
+      "path": "docs/assets/node-console/overview-status.png",
+      "bytes": 23072,
+      "sha256": "e3e2d5a575c741de81a594b2aa28e77e0115acce3b2c9dbbfabe27893428ce74"
+    },
+    {
+      "path": "docs/assets/node-console/push-authorization.png",
+      "bytes": 34101,
+      "sha256": "171471f1f9908fe6e3a54ffdb73153108205798e4c2a53c1ee895a473cfede9d"
     },
     {
       "path": "docs/assets/readme/ai-chat.jpg",
-      "bytes": 198811,
-      "sha256": "e6f02c6aba880d1cac7860a3643529090545219449f0427fe0683f03dc46c936"
+      "bytes": 118719,
+      "sha256": "f1516fdaf2b73e853a513ebf728805659d614e192efc726e4c189ed9b85b10ac"
     },
     {
       "path": "docs/assets/readme/ai-create.jpg",
-      "bytes": 186215,
-      "sha256": "6fc09dbf54a6210dfc13c1e2eb9e82c430b40befeef8e758441fe699421fbf12"
+      "bytes": 95639,
+      "sha256": "81b8e4c81771c588864660f07baa01f5db78d803ea021986a02683a743c58769"
     },
     {
       "path": "docs/assets/readme/browse.svg",
@@ -107,7 +127,7 @@
     {
       "path": "docs/assets/readme/deploy.svg",
       "bytes": 618,
-      "sha256": "e6951bf66452684c921dd7e8237caf7d0c044c5b521ea4a27919909947cd15e2"
+      "sha256": "f4eea67575089cea7bcdb2dd313e45986f6c1c7c32c1917d2600c0455aa9bdd9"
     },
     {
       "path": "docs/assets/readme/discover-home.jpg",
@@ -191,23 +211,43 @@
     },
     {
       "path": "docs/assets/workshop-setup/agc-signing.png",
-      "bytes": 143431,
-      "sha256": "28c593cf1936866169bd0fa9d94d6d20a62f2912fd2bbbd5c209d26b711163f8"
+      "bytes": 56785,
+      "sha256": "21af9ea5ac1f05e7d279c7f14657436a1637a88bf6b269436c3a8b551e7bb670"
+    },
+    {
+      "path": "docs/assets/workshop-setup/ai-install.png",
+      "bytes": 14899,
+      "sha256": "f22435515032b26034de2cb6134179d0a38414dc74344e3b53e1697199d0b8d0"
+    },
+    {
+      "path": "docs/assets/workshop-setup/ai-model.png",
+      "bytes": 18806,
+      "sha256": "126df34502db0709edc665b97342ff1512651521d9c0c5afe14ff0b054f87c46"
     },
     {
       "path": "docs/assets/workshop-setup/ai-tools.png",
-      "bytes": 60534,
-      "sha256": "59ab2be8a89b043bd9b338d0d38e2b6f864e2785e63f0e3e132bac83214c6a4c"
+      "bytes": 14649,
+      "sha256": "880ad09382896680c82427a6f65a0347af7b09fdc63c95bb64056c503db06215"
     },
     {
-      "path": "docs/assets/workshop-setup/first-connect.png",
-      "bytes": 520625,
-      "sha256": "bd65e164b5eb1be4708a1858cc81ee43435bf3cf71fcdb33f10e4bd7106d9f6a"
+      "path": "docs/assets/workshop-setup/first-connect-debug.png",
+      "bytes": 7822,
+      "sha256": "f51b1f1c78a11d2ad215ea2d8369739ea2246d188f88c58b8f4c917419b9f45d"
+    },
+    {
+      "path": "docs/assets/workshop-setup/first-connect-install.png",
+      "bytes": 17669,
+      "sha256": "becfc9b99023bf91bc20164ebe383886250f4f63e3b3ce5621a9f95a045169c5"
     },
     {
       "path": "docs/assets/workshop-setup/first-password.png",
       "bytes": 31625,
       "sha256": "367e28489501e93ebfedd824f44427fd5c733be44ad75940c9ab1ff72784fb68"
+    },
+    {
+      "path": "docs/assets/workshop-setup/generate-install-invitation.png",
+      "bytes": 15019,
+      "sha256": "8e25b08df53da54c82d7fc8c9410419ccf25400c41c3466acce357b9b268e357"
     },
     {
       "path": "docs/assets/workshop-setup/interactive-wizard.png",
@@ -216,13 +256,13 @@
     },
     {
       "path": "docs/assets/workshop-setup/phone-approval.png",
-      "bytes": 15880,
-      "sha256": "cb7998badf1b30005d231e42976a54e5c3d464832ce616252a398e23543a923d"
+      "bytes": 51275,
+      "sha256": "0bf89e87236bf1dabbd249d3fb1b8d387f27ae241a0581a457eeca5cff97bb51"
     },
     {
       "path": "docs/assets/workshop-setup/phone-connect.png",
-      "bytes": 19968,
-      "sha256": "11126e23b744f43308fc3729737046c5b7baa2309d7be82ccd22a83fd89c6643"
+      "bytes": 28402,
+      "sha256": "1bc8f778f2f9bf4f071ebd2ccd645234a0e8104dc7527bf2e3a35fbf1d039dd5"
     },
     {
       "path": "docs/assets/workshop-setup/prepare-server.png",
@@ -231,48 +271,48 @@
     },
     {
       "path": "docs/assistant-guide.md",
-      "bytes": 7166,
-      "sha256": "cb6afb8654f8629bb7b28bcd34395550c4e8c8e2f6a3c6815b6bbb24d39b1d6c"
+      "bytes": 6876,
+      "sha256": "eb9e6950b46726bc6ea9276eaa969e189d3fc3dbbbfea1dffa43ed224dcd817b"
     },
     {
       "path": "docs/development.md",
-      "bytes": 9126,
-      "sha256": "53632f7a9743392ae78e06af14245f35778dee57f816e83b385008076e1a37a4"
+      "bytes": 8738,
+      "sha256": "3a1a2a51bd2a8525716f4f3dd7f6f02c8c37ef9bff3dc60329dc74634d67e172"
     },
     {
       "path": "docs/external-projects.md",
-      "bytes": 7849,
-      "sha256": "e94cfa490d2dec58fd12d8ae2a03b997e8da32c66e773ebd6af3a65d7ec0b8be"
+      "bytes": 7348,
+      "sha256": "bd3404bbadc76921196a4dbf896f093dc8685258badf757f35816e4473037f1a"
     },
     {
       "path": "docs/linux-operations.md",
-      "bytes": 15811,
-      "sha256": "0993e52dd316417a548493e3e05e23017cbf6d67aaa76035a5ca911aecc7fe4d"
+      "bytes": 15243,
+      "sha256": "f25e526228cbe00c4a649b45e04564f97a89809a1e06fdbe10830f89e5b9ffe5"
     },
     {
       "path": "docs/local-ai-setup.md",
-      "bytes": 9841,
-      "sha256": "effc64df2c216af6c36525b414349612c6ba4d1da6628450c4712fdc57750765"
+      "bytes": 8539,
+      "sha256": "0d2467bafdd7a537567b72c29a089d091ad92408c14134cd583cc50f21059a19"
     },
     {
       "path": "docs/overview.md",
-      "bytes": 5893,
-      "sha256": "5b0b4e0e9f36a25f1faaa749423b020dad3e9e50fb042bb5e442222e88f91e2a"
+      "bytes": 5214,
+      "sha256": "921f6aab4a865551f5b3a8eae64dcf1bac9151f65352b4c12175a629f2b0a422"
     },
     {
       "path": "docs/user-guide.md",
-      "bytes": 6286,
-      "sha256": "c7cd9511f1460e80621017098d3ea721d75f1eb8bde42a12861accbdddeb011d"
+      "bytes": 7603,
+      "sha256": "8cb61a766c4fab1a158d546781594333b1aec75a73fb60aa04f46ef0576a38ca"
     },
     {
       "path": "docs/workshop-console.md",
-      "bytes": 17048,
-      "sha256": "30ae4ac7bf028066315f2890a13dcb61e462f79387ce3883aefa15a810f1e579"
+      "bytes": 15831,
+      "sha256": "9534818e3cd2d6f8d4bfb7bbfe7a50b974ae2f0b37462a82ba57faa67b3b1104"
     },
     {
       "path": "docs/workshop-setup.md",
-      "bytes": 13891,
-      "sha256": "c4d34134b9525df71f95ad14d482de6baa3864ea94833e7fe044c127b8ddc857"
+      "bytes": 22548,
+      "sha256": "4a153dacae02a871a8926ae73f3ec7ee2ad5fb4b0353c0547a4e6082ed641c51"
     },
     {
       "path": "src/public/AGENTS.md",
@@ -476,8 +516,8 @@
     },
     {
       "path": "src/public/control-plane/README.md",
-      "bytes": 28193,
-      "sha256": "81e42ac5960f097c4ddfd89bf329a65396abeee9acdc33acad3b00cb87699ae0"
+      "bytes": 27856,
+      "sha256": "d48e8e358e82dce146bc0b7a88dd3fe9a80d3cf67cafd9a6ac7f13bdcaec2d0a"
     },
     {
       "path": "src/public/control-plane/deploy/harmony-control.service",
@@ -496,8 +536,8 @@
     },
     {
       "path": "src/public/control-plane/docs/ai-assisted-cli-installation.md",
-      "bytes": 5109,
-      "sha256": "153caacb0f301a4514e6c87a1c1ec7f0af2c12db4c7c89c7efe5fd4e588df775"
+      "bytes": 5196,
+      "sha256": "9d42614f0caa11502d0ce162bc6b7c895fa101ead1e3af7e428c11948ae1e0ed"
     },
     {
       "path": "src/public/control-plane/examples/bundle-index.example.json",
@@ -516,8 +556,8 @@
     },
     {
       "path": "src/public/control-plane/first-connect/README.md",
-      "bytes": 3507,
-      "sha256": "83a7625bb52684b3c389839cc6d04f338279883e2e705556465c997301683965"
+      "bytes": 4114,
+      "sha256": "2b8627ba3855ea940234b30ee7bcd053246492cc7038d83599494ccd2513b673"
     },
     {
       "path": "src/public/control-plane/first-connect/app.js",
@@ -551,8 +591,8 @@
     },
     {
       "path": "src/public/control-plane/first-connect/server.py",
-      "bytes": 35801,
-      "sha256": "bf5263632962f9aec2473fde54a683c010818781426f287ca9c57c71edd342a5"
+      "bytes": 37728,
+      "sha256": "6fca4f0164925706e0668d686520bd85141557d007bd1beedc33310bdf71081d"
     },
     {
       "path": "src/public/control-plane/first-connect/styles.css",
@@ -561,8 +601,8 @@
     },
     {
       "path": "src/public/control-plane/first-connect/tests/test_first_connect.py",
-      "bytes": 15182,
-      "sha256": "c811e1548eb944ab1e9a7f0f5bc1361426b94cc8cf19112811afcb9090e60685"
+      "bytes": 19543,
+      "sha256": "80ad3ad94904e3f9231ec2dc09331e9b6a52beb257cd02c62f4729395bc94140"
     },
     {
       "path": "src/public/control-plane/package-lock.json",
@@ -586,8 +626,8 @@
     },
     {
       "path": "src/public/control-plane/scripts/agc-signing.cjs",
-      "bytes": 11476,
-      "sha256": "ec4cca06808ca52dbdbdc590227886ff19ce740e106ddf09ae006527caabddc2"
+      "bytes": 11735,
+      "sha256": "8e737daccfa24de151050176a2cae8b4d0c19f3cc26c6e8c89fc3f0844488afd"
     },
     {
       "path": "src/public/control-plane/scripts/agent-session.cjs",
@@ -616,8 +656,8 @@
     },
     {
       "path": "src/public/control-plane/scripts/cli-authorization.cjs",
-      "bytes": 7994,
-      "sha256": "7372ed59e0fa2a25373cc832f58e3c839e6423302f5b37a57ebad9375b3b34f4"
+      "bytes": 8214,
+      "sha256": "a628e9b47ed0ee11774255f115097954d2ba649c2e1830520cbe3fed98426db1"
     },
     {
       "path": "src/public/control-plane/scripts/codearts-native-extract.py",
@@ -626,8 +666,8 @@
     },
     {
       "path": "src/public/control-plane/scripts/codearts-native.cjs",
-      "bytes": 6942,
-      "sha256": "6d75cc96c2a457dbda7913b75f70d470e7c754b954bd511dbe8b9b3047f5129f"
+      "bytes": 6963,
+      "sha256": "3c7b8eef1dc28a459f7cd5df5e7c48c9d411e52a744777d3ea2a058e36bfa5ab"
     },
     {
       "path": "src/public/control-plane/scripts/codearts-runtime.cjs",
@@ -646,13 +686,13 @@
     },
     {
       "path": "src/public/control-plane/scripts/console-read.cjs",
-      "bytes": 21010,
-      "sha256": "8ab0801d9e9b5e012756d0aa45092c7261f35dded53073ab7d99f1c4b668004f"
+      "bytes": 21255,
+      "sha256": "44e8589c3c6c3849e93f67bd2a98e399b70dbf9bc51ddf20f047288ce66eb3d4"
     },
     {
       "path": "src/public/control-plane/scripts/deploy-first-connect.py",
-      "bytes": 13814,
-      "sha256": "260923a08cdcd818e5805bedfbbf50dbc6aeeb37ea6a9db0815c397a35506a7d"
+      "bytes": 16027,
+      "sha256": "d62a28a9957b186f0aa51d29ed94a7286c83e1679ec763f2b96a0a61913c64cc"
     },
     {
       "path": "src/public/control-plane/scripts/device-access.cjs",
@@ -686,13 +726,18 @@
     },
     {
       "path": "src/public/control-plane/scripts/host-prerequisites.py",
-      "bytes": 7007,
-      "sha256": "25f422bec5cecbec955de61e53f7033309cd929f1e0979a12f8f3930f3c3e6ed"
+      "bytes": 8172,
+      "sha256": "8b84e78ef95ab82e2f97499bde0e3ce7105ef97e96f23f4672ae696bccac2046"
     },
     {
       "path": "src/public/control-plane/scripts/hvigor-warmup.py",
       "bytes": 11151,
       "sha256": "27f2c5385596f212e1a377875943d3641146e59f0e6e57ca2d7d7332a2941dd8"
+    },
+    {
+      "path": "src/public/control-plane/scripts/inspect-host.py",
+      "bytes": 6230,
+      "sha256": "acf20ebc1177c03f88c0a724ac40e71fbbc47fe611813556011f5e530b32b952"
     },
     {
       "path": "src/public/control-plane/scripts/install-runtime.py",
@@ -701,13 +746,13 @@
     },
     {
       "path": "src/public/control-plane/scripts/install.sh",
-      "bytes": 733,
-      "sha256": "f45c2ec569242ed8ce5cedef8f3f516f8c45937f0cea022b0f053589a8b96a73"
+      "bytes": 3126,
+      "sha256": "c980ef09f3bb34ca20c1f92d6eeec10a1f3b84c85e671728e0d91df2accc7a2d"
     },
     {
       "path": "src/public/control-plane/scripts/node-helper.cjs",
-      "bytes": 52197,
-      "sha256": "dbacbdcfd07522ab1a16723fc8096e1384f0c03b8a34c10d77033a38c7590a42"
+      "bytes": 53457,
+      "sha256": "c042cd655b7ffe7a64f79bf5d721072a31d5cfbefe143c1dbd1470133bec7493"
     },
     {
       "path": "src/public/control-plane/scripts/offline-cli-extract.py",
@@ -726,13 +771,18 @@
     },
     {
       "path": "src/public/control-plane/scripts/package-node.cjs",
-      "bytes": 12898,
-      "sha256": "ba51e55b0767228c64b01283dd05bbdf3918c9bcd88913f0c10010634d0535aa"
+      "bytes": 14095,
+      "sha256": "cacea8111a533ff28a2a241d9a39968474cc9aecf28c72e64ccb5f1989d71c8d"
+    },
+    {
+      "path": "src/public/control-plane/scripts/phone-install.py",
+      "bytes": 7194,
+      "sha256": "cc5a015e12252602dee32124b7b458118907ca552a95c73e9deea4be1e7bbaa1"
     },
     {
       "path": "src/public/control-plane/scripts/prepare-setup.py",
-      "bytes": 8436,
-      "sha256": "96a2ed2187238ca4b93b75dc93febac87e19f87fb57fb0ed8645c0cc39f73eff"
+      "bytes": 8677,
+      "sha256": "86844163e3c452c513cd5e2340c81c503f0d6d053c8c0de3b1d37c218461a404"
     },
     {
       "path": "src/public/control-plane/scripts/public-https.py",
@@ -755,14 +805,19 @@
       "sha256": "c9fbd7526a175368713eb2bcad29a711411581236fb8f419f87728c052db1e01"
     },
     {
+      "path": "src/public/control-plane/scripts/reuse-host-cli.cjs",
+      "bytes": 13113,
+      "sha256": "da2708bbe5d7be73b922dd945f3fa3295d81024cefdf8b67a608a3a61849934f"
+    },
+    {
       "path": "src/public/control-plane/scripts/setup-from-git.py",
-      "bytes": 18454,
-      "sha256": "1519a687c2486b1addccfa29d9babac424d02be8efdb9c4f0ab296045d55a145"
+      "bytes": 24966,
+      "sha256": "a72f20804f1d0470bda1e8fbdd56d96423096dd63c6a02b30d85c675795ae569"
     },
     {
       "path": "src/public/control-plane/scripts/setup-node.py",
-      "bytes": 56478,
-      "sha256": "eb7bc650425b9de4a86c888a9eca159f02f47944bb9a2da385ed859f227314c4"
+      "bytes": 57329,
+      "sha256": "8e005b1201b90ba0c994b6b28c2eda5cd0ae79dbd30afa29c0353bc7d80a19e6"
     },
     {
       "path": "src/public/control-plane/scripts/signing-authorization.cjs",
@@ -788,6 +843,11 @@
       "path": "src/public/control-plane/scripts/upgrade-node.py",
       "bytes": 16953,
       "sha256": "267970a659e0df95179d53dbe6db3945079a6cbc5a3d1c125a93dcc29939438e"
+    },
+    {
+      "path": "src/public/control-plane/scripts/workshop-launcher.pyw",
+      "bytes": 6277,
+      "sha256": "3e465d8b771fec5966fdb8274ff9a7d711db1d00071885399536d9d37329df98"
     },
     {
       "path": "src/public/control-plane/src/acp-client.cjs",
@@ -826,8 +886,8 @@
     },
     {
       "path": "src/public/control-plane/src/cli.js",
-      "bytes": 7498,
-      "sha256": "035628f4584e05e6f071a96b50dda57c6e61aa9da1eb78cadb882f8655219e15"
+      "bytes": 7625,
+      "sha256": "178a3ab0f5217d8c587976fd0b662ae7ad4ffc39e9bde4d4d292263f81b92122"
     },
     {
       "path": "src/public/control-plane/src/codearts-client.cjs",
@@ -856,8 +916,8 @@
     },
     {
       "path": "src/public/control-plane/src/device-requests.cjs",
-      "bytes": 7213,
-      "sha256": "1030295889a005ae4f746d322498517b4feb3d86a146098345a33888ebd40580"
+      "bytes": 7520,
+      "sha256": "faf5166f67c101b13474debe6ee66adb0527e549444b20d426f11aaad98d0772"
     },
     {
       "path": "src/public/control-plane/src/executor.cjs",
@@ -881,8 +941,8 @@
     },
     {
       "path": "src/public/control-plane/src/installation-guide.cjs",
-      "bytes": 2225,
-      "sha256": "6fbfabda51af6bf3338f58e4e7a4decbc50b15670b970d5663fbefa6d1af89d4"
+      "bytes": 3035,
+      "sha256": "15f79a24de4714713d53df273985b6a63e03ff7e98efd9f69336dd43fc2befb7"
     },
     {
       "path": "src/public/control-plane/src/jobs.cjs",
@@ -916,13 +976,13 @@
     },
     {
       "path": "src/public/control-plane/src/onboarding.cjs",
-      "bytes": 7700,
-      "sha256": "afda1504114c9ba31e83dae5772655c2ee8a71a1817bbc947fb3e08e75d961c7"
+      "bytes": 16472,
+      "sha256": "c3d5f7ff9c632d70f49597e3b330e0279de03fba902019632b9be0d2a8d4a204"
     },
     {
       "path": "src/public/control-plane/src/server.cjs",
-      "bytes": 64575,
-      "sha256": "2576fa1818bce1e33c1b625df5e3db38d4e7b55388cceb4115a20f3ce6210890"
+      "bytes": 68161,
+      "sha256": "6a489735cc76daa22d2daccb44dc5fc50571d77b2228676280ee6650b4396bd3"
     },
     {
       "path": "src/public/control-plane/src/signing-authorizations.cjs",
@@ -956,8 +1016,8 @@
     },
     {
       "path": "src/public/control-plane/src/tools/index.cjs",
-      "bytes": 39733,
-      "sha256": "e559a07390bfdf9aeca81940f5bca6ac04985b44323a5e133afda9dd73ce4b55"
+      "bytes": 40108,
+      "sha256": "819ae23aece68191861a8cf8d134af84bb61fa4dda726cdb0e8ac011e661a43e"
     },
     {
       "path": "src/public/control-plane/src/workload-budget.cjs",
@@ -1016,8 +1076,8 @@
     },
     {
       "path": "src/public/control-plane/tests/console-browser-acceptance.cjs",
-      "bytes": 82257,
-      "sha256": "78e3c4e5d520126d2e877362087c506892dd21c7d32d0686a986ae4497bdc29b"
+      "bytes": 99958,
+      "sha256": "31cef6d63a43a1ac002c7195584469fee7267a9c5b562356ebe25905fd7175b1"
     },
     {
       "path": "src/public/control-plane/tests/console-read.test.cjs",
@@ -1071,8 +1131,8 @@
     },
     {
       "path": "src/public/control-plane/tests/installation-guide.test.cjs",
-      "bytes": 3137,
-      "sha256": "e4856c5f68ad53581c0534a831853afeef938ec6436ac73e71a8748546b7e6b6"
+      "bytes": 6892,
+      "sha256": "6b713d54492b11c0d96ec280ee05e8db7df9a466faad54dfbc9fc42a8cdd9e0f"
     },
     {
       "path": "src/public/control-plane/tests/live_node_acceptance.py",
@@ -1106,13 +1166,13 @@
     },
     {
       "path": "src/public/control-plane/tests/onboarding.test.cjs",
-      "bytes": 10817,
-      "sha256": "b584294e555585d241f291ded4b7dbd8f37541c3efdee3795b83f831464eab0f"
+      "bytes": 16887,
+      "sha256": "4e0371ad3f0b545e89ea9d11083e4c9938b45a84ec22ab0b463c52018d285293"
     },
     {
       "path": "src/public/control-plane/tests/package-node.test.cjs",
-      "bytes": 6390,
-      "sha256": "47cedccd2bb8c856c319d6bbd991eb099f338f8093bcb522dc4548edb253f0b8"
+      "bytes": 6862,
+      "sha256": "bf135b78e1338fd6e12db38bdc65cd6524597517119c91ac7752987ddd341c8e"
     },
     {
       "path": "src/public/control-plane/tests/push.test.cjs",
@@ -1123,6 +1183,11 @@
       "path": "src/public/control-plane/tests/relay-enrollment.test.cjs",
       "bytes": 6555,
       "sha256": "4c9f1fce287ec4e53eba80294e8e097436f0576bb4ab14d35a1b54abbec5a5f8"
+    },
+    {
+      "path": "src/public/control-plane/tests/reuse-host-cli.test.cjs",
+      "bytes": 6058,
+      "sha256": "57ae2fcd7664ac07abce2e127097b2b49b6ff2c84bf507519b6b19c8417d7298"
     },
     {
       "path": "src/public/control-plane/tests/signing-authorizations.test.cjs",
@@ -1191,8 +1256,8 @@
     },
     {
       "path": "src/public/control-plane/tests/test_host_prerequisites.py",
-      "bytes": 5693,
-      "sha256": "cdbbfffaa48fe5fd3e26cef38668a2e3437a6e96afded88b56da08f860df7013"
+      "bytes": 6319,
+      "sha256": "f097bb8dfc1d823e6dc8773ac2fbe079934a622808abce8221a8f27f40a582ab"
     },
     {
       "path": "src/public/control-plane/tests/test_hvigor_warmup.py",
@@ -1216,8 +1281,8 @@
     },
     {
       "path": "src/public/control-plane/tests/test_prepare_setup.py",
-      "bytes": 5848,
-      "sha256": "ac591707e5218fb06d30eb12c3f50deedf7f6e85ff2ac6cade5b2e56dc33e6ab"
+      "bytes": 6438,
+      "sha256": "1403392e126f113ff7f29e61bc60b109bb902f6c69cacecc3ac846027afe1c74"
     },
     {
       "path": "src/public/control-plane/tests/test_public_https.py",
@@ -1226,8 +1291,8 @@
     },
     {
       "path": "src/public/control-plane/tests/test_setup_from_git.py",
-      "bytes": 4351,
-      "sha256": "8390f41df60d2a50c7ec7d6e373e3215d478d03016b5b829e506803e1542e851"
+      "bytes": 7242,
+      "sha256": "aa41cb212a583cf41bcaaa3561d3ef11dbd1ff90b0cbe79234a3ff61f4f71d8a"
     },
     {
       "path": "src/public/control-plane/tests/test_setup_node.py",
@@ -1241,8 +1306,8 @@
     },
     {
       "path": "src/public/control-plane/tests/tools-fanout.test.cjs",
-      "bytes": 5687,
-      "sha256": "1f78793dc5d2b024deaa23fababefe1042e3ce2d8b06003388974c5304403434"
+      "bytes": 6023,
+      "sha256": "c318e63e0abbf7b3075b6b175adefb88534cd04a30def0b1bf68cca68f51ee6c"
     },
     {
       "path": "src/public/control-plane/tests/tools-linux.test.cjs",
@@ -1266,13 +1331,13 @@
     },
     {
       "path": "src/public/control-plane/web/app.js",
-      "bytes": 16072,
-      "sha256": "91622e358635cdb8e803f87d57b736cde872af090c6d05dc5f8ee00d1d91d0bc"
+      "bytes": 16733,
+      "sha256": "effaaf5401489fed265e280de3d46b40d680f73d2770f71491c6ab3e00451e55"
     },
     {
       "path": "src/public/control-plane/web/guide.js",
-      "bytes": 4288,
-      "sha256": "5042a54ad11896eaab7d81a3185a7f378fec784fc753e1b2388d1761d716dc63"
+      "bytes": 8221,
+      "sha256": "a281ccd00b8ca100022f36c752348841c0521c5b9b60fee8fb363f9741828a0f"
     },
     {
       "path": "src/public/control-plane/web/index.html",
@@ -1286,23 +1351,23 @@
     },
     {
       "path": "src/public/control-plane/web/settings.js",
-      "bytes": 71927,
-      "sha256": "1cbd93e2a6e13d0843d2dc8015d5bdf778a23fe720f0468d35fa39a266cc138b"
+      "bytes": 78108,
+      "sha256": "07cf8506c26a034c587a85eb029f7cc030b2e920d197f5409cea178427b15c2e"
     },
     {
       "path": "src/public/control-plane/web/styles.css",
-      "bytes": 38670,
-      "sha256": "0388edd6ec2082f0d42e3408c283dbaca045861b48042e64a52eff230c3ab742"
+      "bytes": 40444,
+      "sha256": "668ea79f92b293244a1797443b02dfde34c9667b9c4039741a94739196a5b509"
     },
     {
       "path": "src/public/control-plane/web/tools.js",
-      "bytes": 68692,
-      "sha256": "c87a00ed341131a583127c5250c5615478fc1faced28d9d4c9f85a9fa426b6e6"
+      "bytes": 76397,
+      "sha256": "65cdfbae0cc9e0667600f01f6177626277f90892351bc1c4353521817cfa7378"
     },
     {
       "path": "src/public/control-plane/web/workspace.js",
-      "bytes": 42343,
-      "sha256": "fbd9bde75ddfe75ffaff806dc5caccbab1539affc3b3266b03e7ecca0e94a014"
+      "bytes": 42448,
+      "sha256": "279cca00a061f7361586ee15318164f39bad5961be51406ce4de961878100d26"
     },
     {
       "path": "src/public/courier/AppScope/app.json5",
@@ -2596,8 +2661,8 @@
     },
     {
       "path": "src/public/delivery/README.md",
-      "bytes": 13792,
-      "sha256": "de20639804c5c01c6be1f42c7247ebf26407d68f2c3be7e8ac6437bd230e0080"
+      "bytes": 13813,
+      "sha256": "1fe91502d92cc1c2b2699569ea7392e5c14e992fa166edc692227c35483b60ea"
     },
     {
       "path": "src/public/delivery/deploy/personal-backup.service",
@@ -2766,8 +2831,8 @@
     },
     {
       "path": "src/public/delivery/harmony_delivery/signing/first_courier.py",
-      "bytes": 20928,
-      "sha256": "7b422f16090847d0c287499107845c1f3004d9218e3a541b4303b9a3746b4759"
+      "bytes": 22575,
+      "sha256": "9b0d982ed3da6b55885e1671b0b4a7c455a51210f5bec8d67b7316132d28af23"
     },
     {
       "path": "src/public/delivery/harmony_delivery/signing/login_bridge.py",
@@ -2956,8 +3021,8 @@
     },
     {
       "path": "src/public/delivery/tests/test_first_courier.py",
-      "bytes": 8143,
-      "sha256": "0820fd46a9348e8c2cadc59e2c141262a3e03b77b498863a445f2e21a0ad01a9"
+      "bytes": 9389,
+      "sha256": "4ef75b23fdb73977703467a5507548dbb3c34a8ac2004412903b766ca1028416"
     },
     {
       "path": "src/public/delivery/tests/test_login_bridge.py",
@@ -3071,8 +3136,8 @@
     },
     {
       "path": "src/public/devtools/release/public-files.json",
-      "bytes": 51790,
-      "sha256": "dd26a0dbb38d25ee53c97ca2ac4d1f7c64579f7a94ce11ec8b1dc4ee5ea45894"
+      "bytes": 52542,
+      "sha256": "49e7d08bb862fdeab946c4ec40c2f18d665c33fbc427078593d68c18a0113908"
     },
     {
       "path": "src/public/devtools/requirements-assets.txt",
@@ -3121,8 +3186,8 @@
     },
     {
       "path": "src/public/devtools/scripts/guides/build.cjs",
-      "bytes": 8249,
-      "sha256": "38a8e1a6eb36da89473829fc68a2726dfedb7184c75bceb9fe5b1e7460d23578"
+      "bytes": 8937,
+      "sha256": "54d4d8e7d7309aab349b91d8dba4ea118cdb690b4d0aba8e0173ba169a903796"
     },
     {
       "path": "src/public/devtools/scripts/guides/check.cjs",

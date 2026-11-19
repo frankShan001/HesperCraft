@@ -13,10 +13,10 @@ const {factoryToolIds}=require('../src/tool-capabilities.cjs');
 const {discover:discoverCodeBuddyModels}=require('../src/codebuddy-models.cjs');
 const CONFIG = '/etc/harmony-node/executor.json';
 const fail = code => Object.assign(new Error(code), {code});
-const CONTROL_OPERATIONS = new Set(['tool.install','tool.plan','tool.probe','node.status','profile.activate','profile.prepare',
+const CONTROL_OPERATIONS = new Set(['tool.reuse','tool.install','tool.plan','tool.probe','node.status','profile.activate','profile.prepare',
   'ai.status','ai.checks','ai.test','agent.availability','codearts.check','codearts.test','auth.start','auth.status','auth.cancel',
   'signing.start','signing.status','signing.cancel','signing.callback','signing.account',
-  'console.read','agc.status','agc.save','agc.check','relay.enroll','push.status','push.start','push.poll','push.configure','git.identity','devices.resolve']);
+  'phone.status','phone.start','phone.issue','console.read','agc.status','agc.save','agc.check','relay.enroll','push.status','push.start','push.poll','push.configure','git.identity','devices.resolve']);
 const FOREMAN_OPERATIONS = new Set(['ai.status','ai.capabilities','agent.availability','ai.run','git.credential','agent.open','studio.build','studio.checkpoint','devices.resolve','devices.observe','devices.list','devices.signing']);
 
 function gitIdentity(c) {
@@ -234,10 +234,11 @@ function recordAiStatus(c,p,{authorized,ready,errorCode}){
 }
 function unit(name) {
   if(!/^[a-zA-Z0-9_.@-]+\.service$/.test(name))return {active:false,state:'unknown'};
-  const r=spawnSync('/usr/bin/systemctl',['is-active',name],{encoding:'utf8',timeout:3000,
+  const r=spawnSync('/usr/bin/systemctl',['show','-p','ActiveState','-p','LoadState',name],{encoding:'utf8',timeout:3000,
     env:{PATH:'/usr/sbin:/usr/bin:/sbin:/bin',LANG:'C.UTF-8'},stdio:['ignore','pipe','ignore']});
-  const state=['active','inactive','failed','activating'].includes(r.stdout?.trim())?r.stdout.trim():'unknown';
-  return {active:state==='active',state};
+  const state=/^ActiveState=(active|inactive|failed|activating)$/m.exec(r.stdout||'')?.[1] || 'unknown';
+  const loadState=/^LoadState=(loaded|not-found|masked|error|bad-setting)$/m.exec(r.stdout||'')?.[1];
+  return {active:state==='active',state,...(loadState?{loadState}:{})};
 }
 function nodeStatus(c) {
   const sdk=c.sdkHome||'/opt/command-line-tools';
@@ -245,7 +246,7 @@ function nodeStatus(c) {
     services:{foreman:unit(c.foremanService||'harmony-foreman.service'),
       relay:unit(c.relayService||'hm-tunnel.service'),control:unit(c.controlService||'harmony-control.service')},
     ai:aiStatus(c),build:{configured:fs.existsSync(path.join(sdk,'hvigor/bin/hvigorw.js'))},
-    signing:{configured:!!c.signingConfigured},device:{status:'unknown'},taskCounts:taskCounts(c)};
+    signing:{configured:typeof c.signingConfigured==='boolean'?c.signingConfigured:null},device:{status:'unknown'},taskCounts:taskCounts(c)};
 }
 function exact(value, keys) {
   if(!value||typeof value!=='object'||Array.isArray(value)||
@@ -494,6 +495,20 @@ async function runAction(input,c,deps={}) {
   if(['devices.resolve','devices.observe','devices.list','devices.signing'].includes(input.op))return require('./device-access.cjs').access(c,input);
   if(input.op==='git.identity'){exact(input,['op']);return gitIdentity(c);}
   if(input.op==='git.credential')return gitCredential(c,input);
+  if(['phone.status','phone.start','phone.issue'].includes(input.op)){
+    exact(input,['op','descriptor']);
+    const action=input.op.slice(6), agc=require('./agc-signing.cjs');
+    const signing=agc.status(c);
+    if(signing.state!=='ready'||!signing.projectSelected)return {state:'signing'};
+    const payload={descriptor:input.descriptor};
+    if(action==='issue')payload.account=agc.phoneInstallAccount(c);
+    const script=path.join(__dirname,'phone-install.py');
+    regular(script,{rootOnly:true});
+    const result=spawnSync('/usr/bin/python3',['-I',script,action],{input:JSON.stringify(payload),
+      encoding:'utf8',timeout:25000,maxBuffer:16384,env:{PATH:'/usr/sbin:/usr/bin:/sbin:/bin',LANG:'C.UTF-8'}});
+    if(result.status!==0)throw fail('E_PHONE_SETUP');
+    return JSON.parse(result.stdout);
+  }
   if(input.op==='console.read'){const {op,...args}=input;return require('./console-read.cjs').execute(c,args,{...deps.consoleRead,availability:items=>sessionAvailability(c,items)});}
   if(input.op==='agent.availability'){exact(input,['op','items']);const pairing=readJson(c.foremanPairingFile||path.join(c.foremanHome,'relay-pairing.json'));if(!Array.isArray(input.items)||input.items.some(s=>s.ownerId!==pairing.ownerId||s.deviceId!==pairing.deviceId))throw fail('E_AUTH_IDENTITY');return sessionAvailability(c,input.items);}
   exact(input,['op','toolId','version','integrity','profile','profileId','model','serviceId','text','selection','images','id','code','tempToken','siteId','quit','config','requestId','nodeId','publicKeyPem','fingerprint']);
@@ -528,6 +543,11 @@ async function runAction(input,c,deps={}) {
       return authorization.start(c,{toolId:input.toolId,version:probe.version,id:input.id});
     }
     return input.op==='auth.status'?authorization.status(c,{id:input.id}):authorization.cancel(c,{id:input.id});
+  }
+  if(input.op==='tool.reuse'){
+    exact(input,['op','toolId']);
+    assertIdle(c);
+    return require('./reuse-host-cli.cjs').reuseSystemTool(c,input.toolId);
   }
   if(input.op==='tool.plan'){
 
@@ -633,4 +653,4 @@ async function main(){
 }
 if(require.main===module)main().catch(e=>{const raw=String(e.code||'HELPER_FAILED');const code=raw.startsWith('E_')?raw:'E_TOOL_'+raw;
   process.stdout.write(JSON.stringify({ok:false,error:{code:/^E_[A-Z0-9_]{1,60}$/.test(code)?code:'E_HELPER_FAILED'}})+'\n');process.stdin.destroy();process.exitCode=1;});
-module.exports={loadConfig,runAction,taskCounts,aiStatus,recordAiStatus,credentials,authDiagnostic,authorizeCaller,enableInstalledTool,verifyToolSandbox,runtimeAllowed,runtimeHome,runtimeCommand,dshPatch,gitIdentity};
+module.exports={loadConfig,runAction,taskCounts,aiStatus,recordAiStatus,credentials,authDiagnostic,authorizeCaller,enableInstalledTool,verifyToolSandbox,runtimeAllowed,runtimeHome,runtimeCommand,dshPatch,gitIdentity,locked};

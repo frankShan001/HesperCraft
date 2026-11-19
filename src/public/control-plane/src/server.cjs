@@ -107,21 +107,22 @@ function createServer(config, overrides={}) {
     }await modelServices.reconcile();} finally {profileBusy=false;}
   }
   async function readSetup() {
-        const active=store.data.activeProfile; let state='awaiting_cli_selection',next='请选择 AI 工具，再按向导完成安装和账号或模型服务配置。',authorization='unknown',checkedAt=null,lastOutcome=null;
-        if(active) {state='awaiting_authentication';next='请完成所选工具的账号授权或必要的模型服务配置。';
-          if(typeof overrides.aiStatusExecutor==='function')try {const v=await overrides.aiStatusExecutor({toolId:active.toolId});
-            if(!profileBusy && store.data.activeProfile===active && v?.configured===true && v.toolId===active.toolId && v.version===active.version && v.profileId===active.id && v.model===active.model && (v.credentialsRef||null)===(active.credentialsRef||null) && typeof active.snapshotSha256==='string' && v.snapshotSha256===active.snapshotSha256) {
-              authorization=v.authorized===true?'authorized':v.authorized===false?'unauthorized':'unknown';
-              if(authorization==='unknown'&&!active.credentialsRef&&active.id==='account-'+active.toolId&&store.data.authorizations?.some(a=>a.state==='authorized'&&a.profileId===active.id&&a.toolId===active.toolId))authorization='authorized';
-              if(['succeeded','failed'].includes(v.lastOutcome))lastOutcome=v.lastOutcome;
-              if(authorization==='authorized'){state='awaiting_validation';next=lastOutcome==='failed'?'账号授权保留；最近调用未完成，请检查调用错误，无需重复登录。':'账号已授权，尚无成功调用记录；可主动验证模型。';if(v.ready===true && typeof v.lastCheckedAt==='string' && Number.isFinite(Date.parse(v.lastCheckedAt))){state='ready';checkedAt=v.lastCheckedAt;next='最近一次模型调用成功；签名、设备与完整交付仍需单独检查。';}}
-            }
-          }catch {next='无法核验工具授权状态，请检查工作室执行器后重试。';}
-        }
+    const active=store.data.activeProfile;
+    const ai=await onboarding.readAiStatus(store,overrides.aiStatusExecutor,active,()=>profileBusy);
+    let {state,next}=ai;
+    const {authorization,checkedAt=null,lastOutcome=null}=ai;
     const modelState=state;if(active&&!toolCapabilities(active.toolId).factory){state='model_test_only';next='此工具可以测试模型，但尚未接入工厂助手。配置已保留，请选择支持会话的工具。';}
     return {initialized:true,state,modelState,factorySupported:!!active&&toolCapabilities(active.toolId).factory,authorization,lastOutcome,activeProfileId:active?.id||null,activeToolId:active?.toolId||null,activeModel:active?.model||null,toolVersion:active?.version||null,checkedAt,toolInstallation:'user-selection-required',executionMode:active?'cloud':'not-configured',next};
   }
   let toolsReadFlight=null;
+  function localCodeArtsConfig() {
+    const saved=store.data.toolConfigurations?.codearts;
+    if(saved)return saved;
+    const stat=fs.lstatSync(path.join(config.stateDir,'secrets','provider-codearts'),{throwIfNoEntry:false});
+    if(stat?.isFile()&&stat.nlink===1&&!(stat.mode&0o077)&&stat.uid===process.getuid?.())
+      return {credentialsRef:'provider-codearts'};
+    return null;
+  }
   async function readTools() {
     const catalog=await registry.listTools(), entries=new Array(catalog.length), setup=await readSetup();
     let cursor=0;
@@ -143,7 +144,7 @@ function createServer(config, overrides={}) {
         const officialAuthorization=setup.activeProfileId==='account-'+tool.id?authorizationStatus:store.data.authorizations?.some(a=>a.toolId===tool.id&&a.profileId==='account-'+tool.id&&a.state==='authorized')?'authorized':'unknown';
         let configurationTest=tool.id==='codearts'?store.data.toolConfigurations?.codearts?.test||null:null;
         if(configurationTest){const service=configurationTest.serviceId?store.data.modelServices.find(s=>s.id===configurationTest.serviceId):null;if(configurationTest.serviceId&&(!service||service.revision!==configurationTest.serviceRevision||!service.models.includes(configurationTest.model))||configurationTest.state==='verified'&&configurationTest.version!==probe.version)configurationTest=null;}
-        entries[index]={...tool,configurationValidation:tool.id==='codearts'?store.data.toolConfigurations?.codearts?.validation||null:null,configurationTest,configurationCheckSupported:tool.id==='codearts'&&typeof overrides.codeartsExecutor==='function',configurationSaved:!!store.data.toolConfigurations?.[tool.id]||store.data.profiles.some(p=>p.toolId===tool.id),installationStatus,installationCode,installationScope:'managed_directory',officialAuthorization,mobileSetup:tool.id==='codebuddy'&&typeof overrides.authorizationExecutor==='function',authorizationStatus,recipeVerified:tool.supportTier==='installed_recipe' && typeof tool.verifiedAt==='string',capabilities:toolCapabilities(tool.id),modelInvocationAdapter:toolCapabilities(tool.id).profile,executionAdapter:toolCapabilities(tool.id).factory,nodeInstalled:installationKnown?installed:null,nodeVersionVerified:probe.status==='installed_not_authorized',nodeVersion:typeof probe.version==='string' && /^\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?$/.test(probe.version)?probe.version:null,readiness};
+        entries[index]={...tool,configurationValidation:tool.id==='codearts'?store.data.toolConfigurations?.codearts?.validation||null:null,configurationTest,configurationCheckSupported:tool.id==='codearts'&&typeof overrides.codeartsExecutor==='function',configurationSaved:!!(tool.id==='codearts'?localCodeArtsConfig():store.data.toolConfigurations?.[tool.id])||store.data.profiles.some(p=>p.toolId===tool.id),installationStatus,installationCode,installationScope:'managed_directory',officialAuthorization,mobileSetup:tool.id==='codebuddy'&&typeof overrides.authorizationExecutor==='function',authorizationStatus,recipeVerified:tool.supportTier==='installed_recipe' && typeof tool.verifiedAt==='string',capabilities:toolCapabilities(tool.id),modelInvocationAdapter:toolCapabilities(tool.id).profile,executionAdapter:toolCapabilities(tool.id).factory,nodeInstalled:installationKnown?installed:null,nodeVersionVerified:probe.status==='installed_not_authorized',nodeVersion:typeof probe.version==='string' && /^\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?$/.test(probe.version)?probe.version:null,readiness};
       }
     }
     await Promise.all(Array.from({length:Math.min(2,catalog.length)},()=>worker()));
@@ -226,13 +227,23 @@ function createServer(config, overrides={}) {
       const scope=write?'manage':'read', principal=auth.authorize(req,write,scope,ingress==='private');
       if(!principal)return fail(res,401,'E_AUTH','请重新登录或检查管理授权。');
       if(principal==='grant'&&typeof overrides.deviceAccessExecutor==='function'){const grant=auth.deviceGrant(req);if(grant?.deviceRequestId){const record=store.data.deviceRequests.find(r=>r.requestId===grant.deviceRequestId);if(!record)return fail(res,401,'E_AUTH');try{await overrides.deviceAccessExecutor({clientDeviceId:record.clientDeviceId||'legacy'});}catch{return fail(res,401,'E_AUTH_REVOKED');}}}
-      if(route==='/onboarding/guide' && req.method==='PUT') {
-        if(principal!=='owner')return fail(res,403,'E_SCOPE');
-        const {step}=await body(req);
-        if(![null,'node','signing','ai','phone','push','first-app'].includes(step))return fail(res,400,'E_GUIDE_STEP');
-        const previous=store.data.guideStep;
+      if(route==='/onboarding/guide' && ['GET','PUT'].includes(req.method)) {
+        if(principal!=='owner'||ingress!=='private')return fail(res,403,'E_SCOPE');
+        const input=req.method==='PUT'?await body(req):null;
+        if(req.method==='PUT'&&(!input||!Object.hasOwn(input,'step')||
+          ![null,...onboarding.guideOrder].includes(input.step)||Object.keys(input).some(k=>!['step','skipPush'].includes(k))||
+          (Object.hasOwn(input,'skipPush')&&(input.skipPush!==true||input.step!=='first-app'))))return fail(res,400,'E_GUIDE_STEP');
+        const progress=await onboarding.guideProgress({config,store,overrides,isProfileBusy:()=>profileBusy});
+        if(req.method==='GET')return send(res,200,progress);
+        const {step,skipPush}=input;
+        const push=progress.steps.find(s=>s.id==='push');
+        const skip=skipPush&&progress.guideStep==='push'&&push.allowed;
+        const allowed=step===null?progress.complete:progress.steps.find(s=>s.id===step).allowed;
+        if(!allowed&&!skip)return fail(res,409,'E_GUIDE_STEP_LOCKED','请先完成前面的必填步骤。');
+        const previous=store.data.guideStep,oldSkip=store.data.guidePushSkipped;
         store.data.guideStep=step;
-        try {store.save();} catch(error){store.data.guideStep=previous;throw error;}
+        if(skip&&push.state!=='done')store.data.guidePushSkipped=true;
+        try {store.save();} catch(error){store.data.guideStep=previous;store.data.guidePushSkipped=oldSkip;throw error;}
         return send(res,200,guideState());
       }
       if(route==='/mcp/clients'||/^\/mcp\/clients\/[a-f0-9-]{36}$/.test(route)){
@@ -280,7 +291,29 @@ function createServer(config, overrides={}) {
         for(const [key,value] of url.searchParams){if(Object.hasOwn(input,key)||(!numbers.has(key)&&!strings.has(key)))return fail(res,400,'E_CONSOLE_INPUT');if(numbers.has(key)){if(!/^\d{1,7}$/.test(value))return fail(res,400,'E_CONSOLE_INPUT');input[key]=Number(value);}else input[key]=value;}
         try{return send(res,200,await overrides.consoleExecutor(input));}catch(e){e.status=({E_CONSOLE_NOT_FOUND:404,E_CONSOLE_SCOPE:409,E_CONSOLE_DATA:503,E_CONSOLE_LOGS:503,E_CONSOLE_PAGE_SIZE:413})[e.code]||e.status;throw e;}
       }
-      if(route==='/onboarding' && req.method==='GET') return send(res,200,await onboarding.summary({config,store,overrides}));
+      if(route==='/onboarding' && req.method==='GET') return send(res,200,await onboarding.summary({config,store,overrides,isProfileBusy:()=>profileBusy}));
+      if(route==='/onboarding/phone-install' || route==='/onboarding/phone-install/invitation') {
+        if(principal!=='owner'||ingress!=='private')return fail(res,403,'E_SCOPE');
+        const invite=route.endsWith('/invitation');
+        if(req.method!=='POST'&&(invite||req.method!=='GET'))return fail(res,405,'E_METHOD');
+        if(req.method==='POST'){
+          const input=await body(req);
+          if(!input||Array.isArray(input)||typeof input!=='object'||Object.keys(input).length)return fail(res,400,'E_PHONE_INPUT');
+        }
+        if(!overrides.phoneInstallExecutor)return send(res,200,{state:'unavailable'});
+        const {descriptor}=onboarding.connection(config,store.data.nodeId);
+        const result=await overrides.phoneInstallExecutor(invite?'issue':req.method==='GET'?'status':'start',{descriptor});
+        const states=['available','preparing','signing','network','tools','conflict','service','failed','ready','scanned','installed'];
+        if(states.includes(result?.state))return send(res,200,{state:result.state,...(result.state==='failed'&&
+          ['E_PHONE_VPN_PACKAGES','E_PHONE_VPN_SETUP','E_PHONE_PREPARE'].includes(result.code)?{code:result.code}:{})});
+        if(invite&&result?.state==='issued'&&Number.isSafeInteger(result.expiresAt)&&result.expiresAt>Date.now()/1000){
+          const url=new URL(result.url);
+          if(url.origin===new URL(descriptor.apiBase).origin&&url.pathname==='/first-connect/'&&
+              !url.username&&!url.password&&!url.search&&/^#token=[A-Za-z0-9_-]{43}$/.test(url.hash))
+            return send(res,200,{state:'issued',url:url.href,expiresAt:result.expiresAt});
+        }
+        return fail(res,503,'E_PHONE_SETUP');
+      }
       if(route==='/onboarding/connection' && req.method==='GET') {
         if(principal!=='owner')return fail(res,403,'E_SCOPE');
         const {bytes,...value}=onboarding.connection(config,store.data.nodeId);return send(res,200,value);
@@ -302,13 +335,8 @@ function createServer(config, overrides={}) {
       }
       if(route==='/signing/agc' && req.method==='GET') {
         const webUrl=browserOrigin+'/console/#overview';
-        if(typeof overrides.agcExecutor!=='function')return send(res,200,{configured:false,state:'executor_unavailable',projectSelected:false,webUrl});
-        const result=await overrides.agcExecutor('status',{});
-        const state=result?.configured===true&&['ready','selection_required','checking','check_failed','configured_unchecked'].includes(result.state)?result.state:result?.configured===true?'configured_unchecked':'not_configured';
-        return send(res,200,{configured:result?.configured===true,state,projectSelected:result?.projectSelected===true,webUrl,
-          ...(principal==='owner'?{allowDeviceRegistration:result?.allowDeviceRegistration===true}:{}),
-          ...(typeof result?.checkedAt==='string'&&Number.isFinite(Date.parse(result.checkedAt))?{checkedAt:result.checkedAt}:{}),
-          ...(state==='check_failed'&&typeof result?.code==='string'&&/^E_[A-Z0-9_]{1,60}$/.test(result.code)?{code:result.code}:{})});
+        const {allowDeviceRegistration,...status}=await onboarding.readSigningStatus(overrides.agcExecutor);
+        return send(res,200,{...status,webUrl,...(principal==='owner'&&allowDeviceRegistration!==undefined?{allowDeviceRegistration}:{})});
       }
       if(route==='/signing/agc' && req.method==='PUT') {
         if(principal!=='owner')return fail(res,403,'E_WEB_CONFIGURATION_ONLY');
@@ -362,10 +390,11 @@ function createServer(config, overrides={}) {
         if(typeof overrides.codeartsExecutor!=='function')return fail(res,503,'E_EXECUTOR_UNAVAILABLE');
         const v=await body(req),operation=route.endsWith('/test')?'test':'check';if(Object.keys(v).some(k=>!(operation==='test'?['model','serviceId','confirmUsage']:[]).includes(k)))return fail(res,400,'E_CONFIGURATION');if(codeartsBusy||profileBusy||jobs.active||authorizations.busy())return fail(res,409,'E_NODE_BUSY');
         if(operation==='test'&&(v.confirmUsage!==true||typeof v.model!=='string'))return fail(res,400,'E_CONFIRM_USAGE');
-        const config=store.data.toolConfigurations?.codearts;if(!config)return fail(res,409,'E_CODEARTS_CREDENTIALS');
+        const config=localCodeArtsConfig();if(!config)return fail(res,409,'E_CODEARTS_CREDENTIALS');
         if(v.serviceId!==undefined&&(typeof v.serviceId!=='string'||!/^[0-9a-f-]{36}$/.test(v.serviceId)))return fail(res,400,'E_CONFIGURATION');
         const service=v.serviceId?store.data.modelServices.find(s=>s.id===v.serviceId):null;if(v.serviceId&&(!service||!['openai_compatible','anthropic'].includes(service.protocol)||!service.models.includes(v.model)))return fail(res,400,'E_CODEARTS_MODEL');
         if(operation==='test'&&!v.serviceId&&!config.validation?.models?.includes(v.model))return fail(res,409,'E_CODEARTS_MODEL','请先验证凭据并读取可用模型。');
+        store.data.toolConfigurations??={};store.data.toolConfigurations.codearts=config;
         codeartsBusy=true;try{const result=await overrides.codeartsExecutor(operation,operation==='test'?{model:v.model,...(v.serviceId?{serviceId:v.serviceId}:{})}:{});
           if(operation==='check'){if(!Array.isArray(result.models)||!result.models.length||result.models.length>64||result.models.some(m=>typeof m!=='string'||!/^huaweicloud-maas\/[A-Za-z0-9][A-Za-z0-9._:/-]{0,119}$/.test(m)))throw Object.assign(Error(),{code:'E_EXECUTOR_OUTPUT'});config.validation={state:'verified',models:result.models,accountVerified:false,checkedAt:new Date().toISOString()};}
           else {if(result.ready!==true||result.authorized!==true||!/^\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?$/.test(result.version||'')||result.model!==v.model||(result.serviceId||null)!==(v.serviceId||null))throw Object.assign(Error(),{code:'E_EXECUTOR_OUTPUT'});config.test={state:'verified',model:v.model,version:result.version,...(v.serviceId?{serviceId:v.serviceId,serviceRevision:service.revision}:{}),authorized:true,ready:true,checkedAt:new Date().toISOString()};}
@@ -389,6 +418,23 @@ function createServer(config, overrides={}) {
           if(req.method==='PUT'&&parts.length===3)return send(res,200,await modelServices.save(parts[2],await body(req)));
           if(req.method==='DELETE'&&parts.length===3)return send(res,200,modelServices.remove(parts[2]));
           return fail(res,405,'E_METHOD');
+        }finally{profileBusy=false;}
+      }
+      if(/^\/tools\/(codebuddy|qwen|gemini|codex)\/existing-account$/.test(route) && req.method==='POST'){
+        if(principal!=='owner'||ingress!=='private')return fail(res,403,'E_WEB_CONFIGURATION_ONLY');
+        if(profileBusy||jobs.active||authorizations.busy())return fail(res,409,'E_NODE_BUSY');
+        if(typeof overrides.profilePrepareExecutor!=='function')return fail(res,503,'E_EXECUTOR_UNAVAILABLE');
+        const toolId=route.split('/')[2], id='account-'+toolId;
+        const existing=store.data.profiles.find(p=>p.id===id);
+        if(existing&&(existing.toolId!==toolId||existing.credentialsRef||existing.endpoint))return fail(res,409,'E_PROFILE');
+        if(!existing&&store.data.profiles.length>=128)return fail(res,429,'E_PROFILE_LIMIT');
+        const profile=existing||{id,toolId,model:'default',credentialsRef:null};
+        profileBusy=true;
+        try {
+          const prepared=await overrides.profilePrepareExecutor({profile});
+          if(prepared?.profileId!==id||prepared.toolId!==toolId||prepared.model!==profile.model||prepared.active!==false||!/^[a-f0-9]{64}$/.test(prepared.snapshotSha256||''))return fail(res,502,'E_EXECUTOR_OUTPUT');
+          if(!existing){store.data.profiles.push(profile);store.audit('profile.saved',{profileId:id});store.save();}
+          return send(res,200,{profile});
         }finally{profileBusy=false;}
       }
       if(/^\/tools\/[a-z0-9_-]+\/configuration$/.test(route) && req.method==='POST'){
@@ -444,7 +490,7 @@ function createServer(config, overrides={}) {
         return send(res,200,{authorization:value});
       }
       if(route==='/health' && req.method==='GET') return send(res,200,{status:'ok',checkedAt:new Date().toISOString(),scope:'control-plane-only'});
-      if(route==='/capabilities' && req.method==='GET') return send(res,200,{apiVersion:1,toolPlanning:true,toolInstallation:typeof overrides.installExecutor==='function',profiles:true,modelServices:principal==='owner'&&ingress==='private',secretWrite:principal==='owner',providerConfiguration:principal==='owner',officialAccountAuthorization:typeof overrides.authorizationExecutor==='function',serviceControl:false,agentIntegration:false,deviceManagement:false});
+      if(route==='/capabilities' && req.method==='GET') return send(res,200,{apiVersion:1,hostReuse:principal==='owner'&&ingress==='private'&&typeof overrides.hostReuseExecutor==='function',toolPlanning:true,toolInstallation:typeof overrides.installExecutor==='function',profiles:true,modelServices:principal==='owner'&&ingress==='private',secretWrite:principal==='owner',providerConfiguration:principal==='owner',officialAccountAuthorization:typeof overrides.authorizationExecutor==='function',serviceControl:false,agentIntegration:false,deviceManagement:false});
       if(route==='/setup' && req.method==='GET') return send(res,200,await readSetup());
       if(route==='/status' && req.method==='GET') {
         const summary={checkedAt:new Date().toISOString(),controlPlane:'running',foreman:'unknown',relay:'unknown',device:'unknown',activeJob:store.data.jobs.find(j=>j.state==='running')?.id||null};
@@ -461,6 +507,22 @@ function createServer(config, overrides={}) {
         if(!tool)return fail(res,404,'E_TOOL');
         if(tool.supportTier==='not_compatible')return fail(res,409,'E_TOOL_NOT_COMPATIBLE');
         return send(res,200,createInstallationGuide({...tool,executionAdapter:toolCapabilities(id).factory}));
+      }
+      if(route==='/tools/reuse' && req.method==='POST') {
+        if(principal!=='owner'||ingress!=='private')return fail(res,403,'E_WEB_CONFIGURATION_ONLY');
+        const input=await body(req);
+        const tool=(await registry.listTools()).find(t=>t.id===input?.toolId);
+        if(Object.keys(input||{}).length!==1||!tool?.installationPolicy?.hostReuse||tool.supportTier!=='installed_recipe')return fail(res,400,'E_TOOL');
+        if(typeof overrides.hostReuseExecutor!=='function')return fail(res,503,'E_EXECUTOR_UNAVAILABLE');
+        if(profileBusy||codeartsBusy||jobs.active||authorizations.busy())return fail(res,409,'E_NODE_BUSY');
+        profileBusy=true;
+        try {
+          const result=await overrides.hostReuseExecutor({toolId:tool.id});
+          if(result?.toolId!==tool.id||result.status!=='installed_not_authorized'||!/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(result.version||''))return fail(res,502,'E_EXECUTOR_OUTPUT');
+          store.audit('tool.reused',{toolId:tool.id,version:result.version});store.save();
+          await modelServices.reconcile(null,tool.id);
+          return send(res,200,{toolId:tool.id,version:result.version});
+        } finally { profileBusy=false; }
       }
       if(route==='/tools/plan' && req.method==='POST') {
         const v=await body(req);

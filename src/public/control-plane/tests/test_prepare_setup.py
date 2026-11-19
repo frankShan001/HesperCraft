@@ -48,6 +48,17 @@ class PrepareSetupTests(unittest.TestCase):
         (self.out/'setup-manifest.json').write_bytes(b'different')
         with self.assertRaisesRegex(ValueError,'E_OUTPUT_EXISTS'):self.prepare()
         self.assertEqual((self.out/'setup-manifest.json').read_bytes(),b'different')
+    def test_existing_proxy_uses_two_origins_without_certbot(self):
+        del self.index['certbotWheels']
+        self.write_index()
+        with self.assertRaisesRegex(ValueError, 'E_INDEX_SCHEMA'):
+            self.prepare()
+        self.prepare(origin='https://work.example.com', proxy_origin='https://admin.example.com',
+                     without_email=False, agree_terms=False)
+        config = json.loads((self.out/'setup-manifest.json').read_text())
+        self.assertEqual(config['browserOrigin'], 'https://admin.example.com')
+        self.assertNotIn('publicHttps', config)
+
     def test_optional_offline_cli_materials_are_indexed_and_verified(self):
         data=b'fixture';bundle=self.bundle/'cli'/'codex-linux-x64-npm-cache.tar';bundle.parent.mkdir();bundle.write_bytes(data)
         digest=hashlib.sha256(data).hexdigest()

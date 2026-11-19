@@ -3,7 +3,17 @@ const {envelope:validRelayEnvelope}=require('./onboarding.cjs');
 const {activeGrant}=require('./auth.cjs');
 const sha=x=>crypto.createHash('sha256').update(x).digest();
 const error=(code,status=400)=>Object.assign(new Error(code),{code,status});
-const visible=r=>({requestId:r.requestId,deviceLabel:r.deviceLabel,fingerprint:r.fingerprint,createdAt:r.createdAt,expiresAt:r.expiresAt,state:r.state,...(r.grantId?{grantId:r.grantId,grantExpiresAt:r.grantExpiresAt}:{}),...(r.relayPairing?{relayPairing:true,relayState:r.relayState||'not_issued'}:{})});
+function visible(r) {
+  const result={requestId:r.requestId,deviceLabel:r.deviceLabel,fingerprint:r.fingerprint,createdAt:r.createdAt,expiresAt:r.expiresAt,state:r.state};
+  if (r.grantId) Object.assign(result,{grantId:r.grantId,grantExpiresAt:r.grantExpiresAt});
+  if (r.relayPairing) {
+    let relayState=r.relayState||'not_issued';
+    if (relayState==='issued' && !validRelayEnvelope(r.relayEnvelope)) relayState='uncertain';
+    if (relayState==='not_issued' && Date.parse(r.relayExpiresAt)<=Date.now()) relayState='expired';
+    Object.assign(result,{relayPairing:true,relayState});
+  }
+  return result;
+}
 class DeviceRequests {
  constructor(store,origin,enrollmentExecutor){this.store=store;this.origin=new URL(origin).origin;this.attempts=new Map();this.enrollmentExecutor=enrollmentExecutor;this.relayFlights=new Map();}
  rate(peer){const now=Date.now();let a=this.attempts.get(peer);if(!a||a.until<=now)a={count:0,until:now+60000};a.count++;this.attempts.set(peer,a);if(this.attempts.size>1000)this.attempts.delete(this.attempts.keys().next().value);if(a.count>20)throw error('E_RATE_LIMIT',429);}

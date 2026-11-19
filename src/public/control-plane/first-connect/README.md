@@ -1,6 +1,8 @@
 # 首次手机接入
 
-本目录属于 control-plane 模块：手机尚未安装 Courier 时，通过系统 IKEv2 VPN 接入云端 HDC。独立 Linux/HDC HOME、单次邀请和专用测试包名使首次接入不依赖原 Courier、Relay 或开发电脑转发。
+个人工作室的管理者可在初始化向导「接入手机」准备安装服务，然后点「生成安装二维码」。新版节点包包含构建所需的快递员源码，使用该工作室的包名、AGC 项目和普通调试签名。当前支持托管 HTTPS 的公网 IPv4，要求可用的 SDK、HDC、systemd、IKEv2 和 UDP 500/4500。二维码兑换一次，有效期一小时。装好后再用快递员扫描工作室接入码。操作步骤见[首次部署与手机接入](../../../../docs/workshop-setup.md#5-构建并首次安装快递员)。
+
+以下说明适用于独立测试部署。本目录属于 control-plane 模块：手机尚未安装 Courier 时，通过系统 IKEv2 VPN 接入云端 HDC。独立 Linux/HDC HOME、单次邀请和专用测试包名使首次接入不依赖原 Courier、Relay 或开发电脑转发。
 
 浏览器入口为 `/first-connect/`。邀请位于 URL fragment，兑换后立即清除；HTTPS HttpOnly Cookie 限定当前接入入口。CA 和 VPN 参数仅向当前会话提供。手机开启无线调试后只输入端口，目标地址从专用 VPN 的实际租约取得，不接受任意 IP。
 

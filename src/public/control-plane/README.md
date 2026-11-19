@@ -39,7 +39,7 @@ node src/public/control-plane/src/cli.js serve --state-dir /absolute/private/con
 
 ## 当前接口
 
-连接管理的“MCP 接入”为电脑 AI 签发独立的只读或管理凭据。远程入口 `/console/api/v1/mcp` 使用无状态 Streamable HTTP JSON 响应，兼容 MCP 2025-11-25；不提供旧 SSE 入口或 OAuth 自动发现。只读可查工作室、应用、会话、任务和日志，管理可按现有 API 安装 CLI、配置模型及完成账号/签名/通知设置。凭据只显示一次，磁盘仅存摘要；owner 可查看最近使用和操作记录、随时撤销。它不是任意 SSH 或 shell 通道。配置步骤和完整权限见[用本地 AI 搭建工作室与接入 MCP](../../../docs/local-ai-setup.md)。
+连接管理的“MCP 接入”为电脑 AI 签发独立的只读或管理凭据。远程入口 `/console/api/v1/mcp` 使用无状态 Streamable HTTP JSON 响应，兼容 MCP 2025-11-25；不提供旧 SSE 入口或 OAuth 自动发现。只读可查工作室、应用、会话、任务和日志，管理可按现有 API 安装 CLI、配置模型及完成账号/签名/通知设置。凭据只显示一次，磁盘仅存摘要；owner 可查看最近使用和操作记录、随时撤销。它不是任意 SSH 或 shell 通道。配置步骤和完整权限见[用服务器 AI 搭建工作室与接入 MCP](../../../docs/local-ai-setup.md)。
 
 初始化页另有可选的“测试通知”配置：通过自己的华为账号扫码确认，再由接口开通服务和创建项目级服务账号。私钥留在工作室；只复用本工作室已保存的账号，不接管其他服务账号。Web owner 专用接口为 `GET /push/status`、`POST /push/authorization`、`GET /push/authorization/{id}` 和 `POST /push/configure`，共同遵循下述会话、同源及 CSRF 保护，手机管理端口不开放这些操作。新工作室发送配置默认放在 Foreman 私有 HOME 的 `push/`；安装器预设同一路径的 `FACTORY_PUSH_CONFIG`，配置文件出现后即可读取，无需为通知重启工厂。
 
@@ -65,7 +65,7 @@ AGC 凭据由固定 root helper 写入 `/etc/harmony-node/agc-signing.json`，�
 
 安装计划固定工具、版本和完整性；客户端不能传递 shell 命令或安装路径。`createServer(config, {planExecutor, installExecutor, probeExecutor})` 为独立身份执行器提供受控注入接口。默认启动不注入执行器，安装作业会以 `E_EXECUTOR_UNAVAILABLE` 失败。部署者可在私有配置中指定受保护的 `executorConfig`；配置 `offlineCli` 时只接受受支持的工具 ID 和可选精确版本。工具安装或版本检查不等于账号授权和模型就绪。管理进程使用状态目录锁；异常锁需人工核对。
 
-没有受管安装配方的工具，可由用户自己的本地 AI 依据[用本地 AI 搭建工作室与安装 CLI](../../../docs/local-ai-setup.md)协助部署。官方固定安装命令可作为后续开发受控配方的依据；安装不自动增加执行适配或注册工具。本地 AI 只参与部署交接，日常云端任务独立运行。
+没有受管安装配方的工具，可由服务器上的 AI CLI 依据[用服务器 AI 搭建工作室与安装 CLI](../../../docs/local-ai-setup.md)协助部署。官方固定安装命令可作为后续开发受控配方的依据；安装不自动增加执行适配或注册工具。部署助手在服务器本机运行，日常云端任务独立运行。
 
 ## 新工作室单入口（候选）
 
@@ -84,7 +84,7 @@ sudo python3 /absolute/path/to/release/src/public/control-plane/scripts/setup-no
 
 `ready` 始终为 `false`，公网 HTTPS 证书与外部两入口仍需独立验证；还需 owner 显式配置并验证 AI、AGC、手机配对与实际设备交付。候选只在隔离环境验证部分阶段，不等于全新生产云工作室已完整通过。
 
-最小主机前提包括运行中的 systemd、root 执行入口、Python 3.10 和可信的现有 Ubuntu 24.04 软件源。完整材料校验与全新工作室身份检查后，执行阶段从已有签名 APT 源按固定包集补齐 sudo、python3-venv、SDK 图像转码组件需要的 libgl1 和 Podman 运行依赖；不会修改软件源或禁用签名校验。已安装工作室续跑仅在依赖完整时跳过 APT，缺项时安全停止。预检报告 CPU、可见内存及目标和缓存所在盘的可用空间；低于 1 GiB 时拒绝执行，此门槛不是已验证的整机配置要求。下载进度和超时有界。可选 `aiRuntime` 提供带摘要清单和 OCI 归档，校验后离线导入并以受限容器自检，不选择 AI 工具或账号。可选 `publicHttps` 声明公网 IPv4 或域名、联系邮箱或明确选择无邮箱注册、明确同意 ACME 条款与完整受信 Certbot 5.4 以上 wheelhouse；固定摘要校验后，独立入口自动申请生产证书并安装续期 timer。发行版 Nginx 包可能自动启动默认服务，仅在全新工作室安装时临时创建独占服务启动策略，已有策略拒绝覆盖；80、443 或 9443 已占用则停止。公网 IP 证书是约 160 小时短期证书，必须保持续期正常。公网 HTTPS 入站以及客户端实际信任仍须独立验证；缺少可选材料不会被视为已就绪。
+安装服务需要运行中的 systemd、root 和系统 Python 3.10+。在其他 Linux 发行版上按检查结果用本机软件源补齐依赖。在 Ubuntu 24.04 上，完整材料校验与首次安装身份检查后，执行阶段从已有签名 APT 源按固定包集补齐 sudo、python3-venv、SDK 图像转码组件需要的 libgl1 和 Podman 运行依赖；不会修改软件源或禁用签名校验。已安装工作室续跑仅在依赖完整时跳过 APT，缺项时安全停止。预检报告 CPU、可见内存及目标和缓存所在盘的可用空间；低于 1 GiB 时拒绝执行，此门槛不是已验证的整机配置要求。下载进度和超时有界。可选 `aiRuntime` 提供带摘要清单和 OCI 归档，校验后离线导入并以受限容器自检，不选择 AI 工具或账号。可选 `publicHttps` 声明公网 IPv4 或域名、联系邮箱或明确选择无邮箱注册、明确同意 ACME 条款与完整受信 Certbot 5.4 以上 wheelhouse；固定摘要校验后，独立入口自动申请生产证书并安装续期 timer。发行版 Nginx 包可能自动启动默认服务，仅在全新工作室安装时临时创建独占服务启动策略，已有策略拒绝覆盖；80、443 或 9443 已占用则停止。公网 IP 证书是约 160 小时短期证书，必须保持续期正常。公网 HTTPS 入站以及客户端实际信任仍须独立验证；缺少可选材料不会被视为已就绪。
 
 ### 已准备离线材料的三步安装
 
@@ -106,14 +106,14 @@ sudo python3 /absolute/path/to/release/src/public/control-plane/scripts/setup-no
 
 - `package`：新生成包的绝对路径和 SHA-256；`runtimeManifest`：runtime 子清单路径和自身 SHA-256。子清单必须包括 Node 24、JDK 17、Harmony Linux CLT 三个带 `path`、`sha256`、`archiveRoot` 的归档；SDK 只从合法授权来源取得。
 - `wheelhouse` 与 `wheels`：列出管理面锁定依赖的全部 wheel 文件名和 SHA-256；目录中的文件必须与列表完全相同。`pnpmDirectory` 含已固定校验的 `pnpm-10.28.2.tgz` 与 `pnpm-10.28.2.lock.json`。
-- `origin` 和 `browserOrigin`：手机 443 与管理 9443 的同一公网 IPv4 或域名；`browserOrigin` 留空时由 `origin` 推导。`mobilePort` 默认填写 `8766`，供回环手机 API 使用。
+- `origin` 是手机 HTTPS 入口，`browserOrigin` 是独立管理入口，可使用另一个域名或端口；留空时默认同主机 9443。`mobilePort` 默认为回环 8766。复用已有代理时省略 `publicHttps`。
 - 可选 `offlineCli` 提供 `{manifest:{path,sha256},bundles:[{path,sha256},...]}`。初始化校验清单与每个归档后存入 root 私有固定目录，仅登记清单摘要，不会选择、安装或授权工具。配置离线索引后，索引没有覆盖的已支持离线工具会提示材料不可用；不配置本项时沿用在线工具选择。
 - 可选 `codeartsCli:{path,sha256}` 指向合法获取的官方 Linux x64 原生包；只接受脚本固定的官方摘要，校验后存入独立 root 私有目录并登记，不自动安装或授权。
 - 如需自动准备 AI 沙箱，`aiRuntime` 包含 `manifest` 与 `archive` 两个 `{path,sha256}`，manifest 的归档摘要须与主清单一致；镜像本身不包含 AI 登录或账号。
 - 如需自动申请 HTTPS，`publicHttps` 包含 `identifier`、`agreeTerms`、`wheelhouse` 和 `wheels`，默认还需填写有效 `email`。如明确选择无邮箱注册，可将 `email` 设为 `null` 或省略，并设置 `registerWithoutEmail:true`；不能同时提供邮箱和无邮箱选择。`identifier` 必须与两个入口主机一致；联系方式选择和同意 ACME 条款必须由拥有者明确提供，不能替用户勾选；无邮箱不会收到证书到期、吊销或续期故障邮件，报告会保留 `W_ACME_NO_EMAIL`，应主动监控。Certbot 5.4.0 以上及所有传递依赖按目标平台提供，每个 wheel 列文件名和 SHA-256，目录不得夹杂未列文件。示例值和全零摘要只是格式演示。
 - 可省略 `downloads`，预先放置全部文件；需要下载时，逐项写明与固定缓存布局对应的文件名、可信 HTTPS URL、SHA-256 和明确许可。下载不会替代对发行方和清单的独立信任核验。不要将密钥、账号或签名材料放入该清单或发布包。
 
-首次执行前，确认服务器为全新 Ubuntu 24.04，已运行 systemd，且公网安全组、宿主防火墙放行 TCP 80（ACME HTTP-01 签发与续期）、443（手机 HTTPS）、9100（手机 Relay TLS）和 9443（仅管理员来源访问管理台）。独立部署 VPN 首装时，另允许手机来源访问 UDP 500 和 4500。各端口须从对应的外部网络验证，规则示例见[首次部署与手机接入](../../../docs/workshop-setup.md)。域名还需事先正确解析。先运行默认只读检查，确认材料和配置，再以相同清单和 origin 加 `--execute`。阶段报错时保留安装意图、身份、证书和工作目录，先按错误码处理，再用完全相同的清单续跑；不同清单会被拒绝，已有工作室不会自动迁移。极端断电如留下无法识别的 ACME 目录或包管理策略时须先人工核查，禁止盲删。
+首次执行前，先在实际 Linux 宿主运行 `bash src/public/control-plane/scripts/install.sh --inspect`。已有代理时分别配置手机与管理入口，并保证手机可连接 Relay TCP 9100；自动签证书时另需 TCP 80、443 和管理员可达的 9443。预检通过后，使用原清单和 origin 加 `--execute`。中断后保留安装意图、身份、证书和工作目录，只按原清单续跑。[完整部署步骤](../../../docs/workshop-setup.md#materials)
 
 签发及本机 Nginx 配置成功仍会报告 `publicHTTPS` 的 `E_HTTPS_EXTERNAL_VERIFICATION`。需要在独立网络的客户端，使用系统信任链和目标 IP/域名分别访问 `https://<主机>/console/` 与 `https://<主机>:9443/console/`，核对证书名称、到期时间和相应手机/管理入口；不能跳过 TLS 验证，也不能把测试 CA 的 staging 证书当公信。确认续期 timer 已启用并完成真实续期演练后，才能把证书自动续期称为验证通过。HTTPS 通过不等于 AI 授权、AGC、设备接入和装机已通过。
 

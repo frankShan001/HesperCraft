@@ -65,6 +65,10 @@ async function start(c,{toolId,version,id}){
     let connected=false;
     for(let attempt=0;attempt<15;attempt++){try{await gateway(s,'/api/v1/auth/status');connected=true;break;}catch{await new Promise(r=>setTimeout(r,500));}}
     if(!connected)throw fail('E_AUTH_GATEWAY');
+    const account=parseStatusResponse(await gateway(s,'/api/v1/auth/account/status'));
+    if(account.state==='authenticated'){
+      stop(s);s.state='authorized';delete s.password;save(c,s);return visible(s);
+    }
     const result=parseLoginResponse(await gateway(s,'/api/v1/auth/account/login',{method:'internal'}));
     if(result.state!=='awaiting_user')throw fail('E_AUTH_URL_PENDING');
     s.authorizationUrl=officialUrl(result.authUrl);s.state='waiting';save(c,s);return visible(s);

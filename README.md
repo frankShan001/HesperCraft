@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="apps/catalog.json"><img src="docs/assets/readme/browse.svg" alt="浏览作品目录"></a>
-  <a href="docs/local-ai-setup.md"><img src="docs/assets/readme/deploy.svg" alt="用本地 AI 部署"></a>
+  <a href="docs/local-ai-setup.md"><img src="docs/assets/readme/deploy.svg" alt="服务器 AI 部署"></a>
   <a href="docs/user-guide.md"><img src="docs/assets/readme/guide.svg" alt="手机使用指南"></a>
 </p>
 
@@ -39,8 +39,8 @@
 打开「工厂助手」用自然语言提需求（例如“做一个五分钟专注计时器，支持开始、暂停和重置”）。工作室里的 AI 会在独立工作区里写代码、跑编译；看到**「安装包已就绪」**就能直接装到手机试玩。想加新功能时，点「修改应用」即可回到原工程接着改，还支持单段对话协调多个独立工程。
 
 <p align="center">
-  <img src="docs/assets/readme/ai-create.jpg" width="220" alt="工厂助手首页的新建对话入口">&nbsp;&nbsp;
-  <img src="docs/assets/readme/ai-chat.jpg" width="220" alt="工厂助手的安装包已就绪卡片与下载安装按钮">&nbsp;&nbsp;
+  <img src="docs/assets/readme/ai-create.jpg" width="220" alt="手机工厂助手使用码道开始新对话">&nbsp;&nbsp;
+  <img src="docs/assets/readme/ai-chat.jpg" width="220" alt="码道示例应用交付完成后，可在操作详情打开应用">&nbsp;&nbsp;
   <img src="docs/assets/readme/my-apps.jpg" width="220" alt="我的应用列表，可筛选已安装或已收藏的应用">
 </p>
 
@@ -58,35 +58,31 @@
 
 | 准备项 | 要求说明 |
 | --- | --- |
-| **云服务器** | 全新 **Ubuntu 24.04 LTS（x86_64）**，至少 2 核 CPU、2 GB 内存、20 GB 磁盘，带固定公网 IPv4。 |
+| **云服务器** | 可以复用已有 Linux 服务器、域名、证书和反向代理。建议为工作室预留至少 2 核 CPU、2 GB 内存和 20 GB 可用磁盘。手机需要能连到工作室的 HTTPS 入口和 Relay（TCP 9100）。 |
 | **华为开发者账号** | 用于在 AppGallery Connect（AGC）管理应用与调试签名（[创建指南](docs/workshop-setup.md#3-配置自己的华为开发者账号)）。 |
 | **鸿蒙手机** | 建议 **HarmonyOS 6.1.1** 或更高版本，用于安装客户端「快递员」并运行作品。 |
-| **AI 工具账号** | 首推**华为云码道（CodeArts CLI）**，也支持 **CodeBuddy CLI** 等兼容模型服务（[连接说明](docs/workshop-setup.md#5-连接-ai)）。 |
+| **AI 工具** | 推荐华为云码道。准备已开通码道服务的华为云账号，在向导里选择模型并测试。[连接 AI](docs/workshop-setup.md#4-连接-ai) |
 
 ---
 
 ## 快速上手
 
-### 方式一：让本地 AI 助手带路并代劳（推荐）
-直接把下面这句话发给你电脑上的 AI 助手（即使你现在还什么都没准备，它也会先帮你盘点还缺什么，再一步步带你配好并代为执行服务器部署）：
+1. **安装工作室。** 在 Windows 电脑打开[工作室安装助手](src/public/control-plane/scripts/workshop-launcher.pyw)，填写服务器地址和 SSH 账号，依次点击「检查服务器」「安装工作室」。准备项及网络选择见[部署步骤](docs/workshop-setup.md#materials)。工作室已安装时，直接登录管理台。
 
-```text
-请先阅读 docs/local-ai-setup.md 和 docs/workshop-setup.md，带我从零部署并初始化长庚开物工作室；先确认我目前已经准备了哪些条件，再一步步引导我补齐缺少的准备项，并在我确认后通过 SSH 完成服务器部署。
-```
+<details>
+<summary>改用服务器上已有的码道协助部署</summary>
 
-### 方式二：手动三步部署
+在目标服务器的码道中发送：“请按本项目部署指南检查这台服务器，告诉我还缺哪些材料。我确认后，请帮我安装工作室并验证管理台入口。” [服务器本机部署指南](docs/local-ai-setup.md)
 
-1. **启动一键部署向导**　通过 SSH 以 `root` 登录全新 **Ubuntu 24.04（x86_64）** 云服务器，放行安全组端口（TCP `80 / 443 / 9100 / 9443 / 22`），运行下面这行命令并跟着向导提示完成安装（[详细说明与离线方式](docs/workshop-setup.md#materials)）：
-   ```sh
-   curl -fsSL https://api.gitcode.com/api/v5/repos/shansjl/HesperCraft/raw/src/public/control-plane/scripts/install.sh | bash
-   ```
+</details>
+
 2. **在网页管理台初始化**　安装完成后，打开终端输出的管理台访问链接，使用初始密码 `666666` 登录并设置新密码，跟着六步向导配好 AGC 签名与 AI 工具。[管理台说明](docs/workshop-console.md)
 
 <p align="center">
-  <img src="docs/assets/node-console/onboarding-steps.png" width="520" alt="工作室管理台六步初始化向导">
+  <img src="docs/assets/node-console/onboarding-steps.png" width="680" alt="初始化向导第一步，显示管理台、执行器、连接服务、执行服务和构建工具的检查结果">
 </p>
 
-3. **安装「快递员」并扫码配对**　通过首接页面或电脑 DevEco Studio 将快递员装到手机上，扫码接入你的工作室并在网页点一下批准，即可开始体验或创作。[首装与配对步骤](docs/workshop-setup.md#4-构建并首次安装快递员)
+3. **安装「快递员」并扫码配对**　进入初始化向导的「接入手机」。支持手机安装的工作室可在这里生成安装二维码，用手机浏览器扫码，按提示完成安装；也可用电脑通过 USB 安装。装好后，用快递员扫描工作室接入码，在管理台批准这台手机。[安装与配对步骤](docs/workshop-setup.md#5-构建并首次安装快递员)
 
 ---
 

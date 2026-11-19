@@ -106,9 +106,22 @@ function main() {
     if(path.dirname(parent)===parent)break;
   }
   fs.mkdirSync(output,{recursive:true}); if(fs.lstatSync(output).isSymbolicLink()) throw Error('Output directory is a link');
-  const files=[];for(const tree of trees)walk(tree,files);for(const single of singles)addFile(single,files);addJson5(files);
+  // Include only the published Courier build inputs. Local trust and signing files
+  // can exist beside these sources in a developer checkout.
+  const published=JSON.parse(fs.readFileSync(path.join(root,'src/public/devtools/release/public-files.json'),'utf8')).files;
+  const courierFiles=new Set(['AppScope/app.json5','entry/build-profile.json5','entry/hvigorfile.ts','entry/oh-package.json5',
+    'entry/obfuscation-rules.txt','hvigor/hvigor-config.json5','hvigorfile.ts','oh-package.json5','build-profile.example.json5',
+    'official-version.json','scripts/package-gate.cjs','scripts/package_gate.py']);
+  const files=[];
+  for(const file of published.filter(file=>file.startsWith('src/public/courier/'))){
+    const relative=file.slice('src/public/courier/'.length);
+    if(courierFiles.delete(relative)||relative.startsWith('AppScope/resources/')||relative.startsWith('entry/src/main/'))addFile(file,files);
+  }
+  if(courierFiles.size)throw Error('Missing published Courier build inputs: '+[...courierFiles].join(', '));
+  for(const file of ['server.py','index.html','styles.css','app.js'])addFile('src/public/control-plane/first-connect/'+file,files);
+  for(const tree of trees)walk(tree,files);for(const single of singles)addFile(single,files);addJson5(files);
   for (const required of ['src/public/control-plane/scripts/codearts-sandbox.cjs','src/public/control-plane/src/codearts-client.cjs','src/public/control-plane/src/tool-capabilities.cjs','src/public/control-plane/src/model-reference-data.json','src/public/control-plane/src/model-discovery.cjs','src/public/control-plane/src/model-services.cjs','src/public/control-plane/scripts/node-helper.cjs','src/public/control-plane/scripts/git-credential.cjs','src/public/control-plane/src/git-accounts.cjs','src/public/control-plane/scripts/codearts-runtime.cjs','src/public/control-plane/scripts/codearts-native.cjs','src/public/control-plane/scripts/codearts-native-extract.py','src/public/control-plane/scripts/offline-cli.cjs','src/public/control-plane/scripts/offline-cli-extract.py','src/public/control-plane/scripts/bootstrap-node.py','src/public/control-plane/scripts/cold-init.py','src/public/control-plane/scripts/install-runtime.py',
-    'src/public/control-plane/scripts/setup-node.py','src/public/control-plane/scripts/prepare-setup.py','src/public/control-plane/scripts/fresh-relay.py','src/public/control-plane/scripts/public-https.py','src/public/control-plane/scripts/ai-runtime.py','src/public/control-plane/scripts/host-prerequisites.py','src/public/relay/scripts/pairing.py','src/public/relay/scripts/registry_mutate.py',
+    'src/public/control-plane/scripts/setup-node.py','src/public/control-plane/scripts/prepare-setup.py','src/public/control-plane/scripts/fresh-relay.py','src/public/control-plane/scripts/public-https.py','src/public/control-plane/scripts/ai-runtime.py','src/public/control-plane/scripts/host-prerequisites.py','src/public/control-plane/scripts/inspect-host.py','src/public/relay/scripts/pairing.py','src/public/relay/scripts/registry_mutate.py',
     'src/public/relay/scripts/device-registry.cjs','src/public/control-plane/scripts/device-access.cjs','src/public/foreman/src/device-context.js','src/public/foreman/src/existing-install.js','src/public/delivery/harmony_delivery/signing/profile_revision.py','src/public/delivery/harmony_delivery/repackage.py',
     'src/public/control-plane/src/installation-guide.cjs','src/public/control-plane/docs/ai-assisted-cli-installation.md','docs/local-ai-setup.md',
     'src/public/foreman/src/index.js','src/public/foreman/src/session-service.js','src/public/foreman/src/assistant-actions.js',

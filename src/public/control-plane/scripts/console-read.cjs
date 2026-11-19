@@ -125,6 +125,10 @@ function execute(c,a={},deps={}){
  const logFor=s=>path.join(dir,'conversations',crypto.createHash('sha256').update(JSON.stringify([s.ownerId,s.deviceId,s.sessionId])).digest('hex')+'.jsonl');
  const deletedRows=()=> (sessions.deletedSessions||[]).map(s=>{const legacy=tasks.filter(t=>t.kind==='chat'&&t.ownerId===s.ownerId&&t.deviceId===s.deviceId&&t.sessionId===s.sessionId),first=readEvents(logFor(s),{metadataOnly:true}).find(e=>e.type==='user'),sample=first?.text||legacy[0]?.text;return {...s,deleted:true,historyAvailable:!!first||legacy.length>0,title:sample?redactUser(sample).replace(/\s+/g,' ').slice(0,64):'已删除会话',createdAt:first?.at||legacy[0]?.createdAt,updatedAt:first?.at||legacy.at(-1)?.updatedAt};});
  const sorted=rows=>rows.sort((x,y)=>(y.seq||0)-(x.seq||0));
+ if(a.kind==='guide-delivery'){
+   const deliveries=visible.filter(t=>['create','improve','workspace_install'].includes(t.kind)&&t.state==='succeeded');
+   return {installed:apps.some(item=>successfulVersions(item,deliveries).length>0)};
+ }
  if(a.kind==='summary'){const states={};for(const t of visible)states[t.state]=(states[t.state]||0)+1;return {counts:{applications:apps.length,sessions:sessions.sessions.length,tasks:visible.length,states},recentTasks:sorted(visible.map(task)).slice(0,8)};}
  if(a.kind==='applications')return page(filter(sorted(apps.map(x=>app(x,visible,c))),a,['name','bundleName','appId']),{...a,pageSize:Math.min(a.pageSize??8,8)});
  if(a.kind==='sessions'){const source=a.deleted==='only'?deletedRows():sessions.sessions,rows=source.map(s=>({...session(s),...(s.deleted?{deleted:true}: {})})).sort((x,y)=>Number(y.pinned===true)-Number(x.pinned===true)||(Date.parse(y.updatedAt)||0)-(Date.parse(x.updatedAt)||0)||(y.seq||0)-(x.seq||0));const result=page(filter(rows,a,['title','sessionId']),{...a,pageSize:Math.min(a.pageSize??20,20)});result.items=withAvailability(result.items.map(s=>source.find(x=>x.sessionId===s.sessionId&&x.ownerId===s.ownerId&&x.deviceId===s.deviceId)));return result;}

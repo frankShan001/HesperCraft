@@ -27,7 +27,8 @@
   const groups={connections:['phone','git','mcp'],settings:['signing','push','security','first']},lastSection={connections:'phone',settings:'signing'};
   const titles={phone:'手机接入',signing:'应用签名',push:'通知',git:'代码托管',mcp:'MCP 接入',security:'账号安全',first:'首次配置'};
   let initialized=false,active='phone',alive=false,revision=0,pushTimer=null,pushBusy=false,pushAuth=null,pushConfigured=false;
-  let connectionValue='',deviceRequests=[],deviceBusy=null,agcStatus=null,agcDeviceDirty=false,projects=[];
+  let pushRead=0,pushReadError='';
+  let connectionValue='',deviceRequests=[],deviceBusy=null,agcStatus=null,agcDeviceDirty=false,agcRead=0,projects=[];
   let mcpBusy=false,mcpLostResult=false,mcpEpoch=0;
   let gitRevision=0,gitSaving=false;const gitRendered=new Map(),gitPermissionFlights=new Map(),gitPermissionAuto=new Set();
 
@@ -45,6 +46,7 @@
     if(active==='mcp'&&id!=='mcp')clearMcpSecret();
     if(active==='git'&&id!=='git')clearGitSecrets();
     if(active!==id)clearSettingsSecrets();
+    if(id!==active)clearInstall();
     active=id;if(HC.state.page==='connections'||HC.state.page==='settings')lastSection[HC.state.page]=id;
     for(const key of sections){$('settings-'+key).hidden=key!==id;}
     $('settings-root').querySelectorAll('[data-settings-tab]').forEach(tab=>{const selected=tab.dataset.settingsTab===id;tab.classList.remove('primary');tab.classList.toggle('secondary',!selected);tab.classList.toggle('active',selected);tab.setAttribute('aria-selected',String(selected));});
@@ -52,7 +54,7 @@
     if(alive)void refresh(id);
   }
   async function refresh(id){
-    if(id==='phone'){const results=await Promise.all([loadConnection(),loadDevices()]);return results.every(Boolean);}
+    if(id==='phone'){const results=await Promise.all([loadConnection(),loadDevices(),phoneInstall().then(()=>true)]);return results.every(Boolean);}
     if(id==='signing')return loadAgc();
     if(id==='push')return loadPush();
     if(id==='git')return loadGit();
@@ -66,7 +68,67 @@
     if(description)wrap.append(node('p','muted',description));
     $(id).append(wrap);return wrap;
   }
+  let installTimer, installRequest=0;
+  function clearInstall(){
+    clearTimeout(installTimer);installRequest++;
+    const canvas=$('phone-install-qr');
+    if(canvas){canvas.hidden=true;canvas.width=0;}
+  }
+  async function phoneInstall(action='status'){
+    clearInstall();
+    const turn=installRequest, feedback=$('phone-install-feedback'), control=$('phone-install-action');
+    control.hidden=true;
+    message(feedback,action==='start'?'正在启动安装服务…':'正在检查安装服务…');
+    const offer=(label,next)=>{control.textContent=label;control.hidden=false;control.onclick=()=>phoneInstall(next);};
+    try{
+      const result=await HC.api('/onboarding/phone-install'+(action==='issue'?'/invitation':''),
+        action==='status'?{}:{method:'POST',body:'{}'});
+      if(turn!==installRequest||!alive||active!=='phone')return;
+      const hints={
+        available:'第一次使用时，需要在服务器准备 VPN、无线调试服务和快递员工程。请先在云防火墙放行 UDP 500 和 4500。',
+        preparing:'正在准备手机安装服务并试编译快递员，完成后可生成二维码。',
+        ready:'可以生成安装二维码。扫码并允许无线调试后，工作室将使用你的华为开发者账号登记这台手机并签名。',
+        signing:'请先在「应用签名」中保存华为开发者凭据，选定项目并验证项目访问。',
+        network:'扫码安装目前需要由工作室管理 HTTPS 证书的公网 IPv4 地址。当前网络配置可通过电脑和 USB 安装快递员。',
+        tools:'服务器缺少手机安装所需的 HDC、Java 或签名运行环境。请先完成工作室构建工具的安装，然后重新检查。',
+        conflict:'服务器上已有其他手机安装配置。请保留原配置，或通过电脑和 USB 安装。',
+        service:'手机安装服务已停止，请在服务器检查 VPN、HDC 和手机安装服务的运行状态。',
+        scanned:'安装邀请已在手机上打开。请回到手机浏览器继续操作。',
+        installed:'工作室已核对安装结果。请打开手机上的快递员，扫描下方的工作室接入码。',
+        unavailable:'当前节点没有手机安装执行器。可用电脑上的 DevEco Studio 通过 USB 安装。'
+      };
+      if(result.state==='issued'){
+        const canvas=$('phone-install-qr');canvas.hidden=false;HC.qr(canvas,result.url);
+        const expires=result.expiresAt*1000;
+        message(feedback,'用手机浏览器扫码。二维码可使用一次，有效至 '+new Date(expires).toLocaleTimeString()+'。');
+        installTimer=setTimeout(()=>phoneInstall(),Math.max(0,expires-Date.now()));
+      }else if(result.state==='failed'){
+        const failures={E_PHONE_VPN_PACKAGES:'VPN 软件安装失败，请检查系统软件源和已有 VPN 服务。',
+          E_PHONE_VPN_SETUP:'VPN 未能启动，请检查 HTTPS 证书、VPN 地址段和 UDP 500、4500 端口。',
+          E_PHONE_PREPARE:'安装服务或快递员试编译失败，请检查 SDK、构建工具和服务器日志。'};
+        message(feedback,failures[result.code]||'安装服务准备失败，请检查服务器日志。',true);
+        offer('重新准备安装服务','start');
+      }else{
+        if(!hints[result.state])throw Error();
+        message(feedback,hints[result.state]);
+        if(result.state==='available')offer('准备手机安装服务','start');
+        else if(result.state==='service')offer('启动手机安装服务','start');
+        else if(result.state==='ready')offer('生成安装二维码','issue');
+        else if(result.state==='preparing')installTimer=setTimeout(()=>phoneInstall(),4000);
+        else offer('重新检查','status');
+      }
+    }catch(error){
+      if(turn!==installRequest)return;
+      message(feedback,'暂时无法检查手机安装服务。请确认工作室的 HTTPS 和连接配置后重试。',true);
+      offer('重新检查','status');
+    }
+  }
   function buildPhone(){
+    const install=panel('settings-phone','首次安装快递员','手机已经安装快递员时，直接使用下方的工作室接入码。');
+    const info=node('p','feedback');info.id='phone-install-feedback';info.setAttribute('role','status');
+    const action=node('button','button secondary');action.id='phone-install-action';action.type='button';action.hidden=true;
+    const image=node('canvas');image.id='phone-install-qr';image.hidden=true;image.setAttribute('aria-label','快递员安装二维码');
+    install.append(info,action,image);
     const connect=panel('settings-phone','扫码接入','用快递员扫描接入码，在手机核对工作室名称与证书指纹后，再批准该手机的申请。二维码不含管理令牌。');
     connect.append(button('刷新接入码',loadConnection));
     const qr=document.createElement('canvas');qr.id='settings-connection-qr';qr.setAttribute('aria-label','个人工作室接入二维码');qr.hidden=true;connect.append(qr);
@@ -98,7 +160,7 @@
   }
   async function loadDevices({preserveFeedback=false}={}){
     const generation=revision;if(!preserveFeedback)message($('settings-device-feedback'),'正在读取申请…');
-    try{const data=await HC.api('/device-requests');if(generation!==revision)return false;deviceRequests=Array.isArray(data.requests)?data.requests:[];renderDevices();if(!preserveFeedback)message($('settings-device-feedback'),'');return true;}
+    try{const data=await HC.api('/device-requests');if(generation!==revision)return false;if(!Array.isArray(data.requests))throw Object.assign(Error(),{code:'E_DEVICE_STATUS'});deviceRequests=data.requests;renderDevices();if(!preserveFeedback)message($('settings-device-feedback'),'');return true;}
     catch(error){if(generation!==revision)return false;const prefix=preserveFeedback?$('settings-device-feedback').textContent+' ':'';message($('settings-device-feedback'),`${prefix}列表刷新失败（${errorCode(error)}）。请刷新核对，不要重复提交。`,true);return false;}
   }
   function renderDevices(){
@@ -111,6 +173,18 @@
       content.append(node('span','help','密钥指纹：'+(item.fingerprint||'未知')));
       content.append(node('span','help','申请时间：'+HC.time(item.createdAt)));
       content.append(node('span','help',item.state==='approved'?'管理授权：'+(item.grantExpiresAt===null?'长期有效，直至撤销':HC.time(item.grantExpiresAt||item.expiresAt)):'申请有效至：'+HC.time(item.expiresAt)));
+      if (item.relayPairing && item.state==='approved') {
+        const progress={
+          not_issued:'待领取。请在快递员中检查授权结果，点击「领取开发连接」。',
+          provisioning:'正在签发。请稍后刷新状态。',
+          issued:'凭据已签发。请在手机上确认工作室已连接。',
+          expired:'领取期限已过。请在手机重新发起接入申请。',
+          uncertain:'签发结果未确认。请先刷新状态，并在手机核对已有连接。'
+        };
+        const relayState=item.relayState || 'not_issued';
+        content.append(node('span','help','开发连接 · '+(progress[relayState]||'状态未知，请刷新核对。')));
+        if (relayState!=='issued') row.dataset.setupState=relayState==='uncertain'?'error':'configured';
+      }
       row.append(content);
       const approved=item.state==='approved';
       const action=button(approved?'撤销手机管理':item.relayPairing?'批准管理与开发连接':'批准此手机',()=>approved?revokeDevice(item):approveDevice(item),approved?'button danger':'button primary');
@@ -151,12 +225,13 @@
     device.append(node('p','help','仅绑定当前已配对手机；关闭后不会删除已有 AGC 设备记录。实际登记发生在新应用签名准备时。'));wrap.append(device);
     const feedback=node('p','feedback');feedback.id='settings-agc-feedback';feedback.setAttribute('role','status');wrap.append(feedback);
   }
-  async function loadAgc(){
-    const generation=revision;
-    try{const value=await HC.api('/signing/agc');if(generation!==revision)return;agcStatus=value;const credentials=$('settings-agc-credentials');if(!credentials.dataset.loaded){credentials.open=!value.configured;credentials.dataset.loaded='true';}credentials.querySelector('summary').textContent=value.configured?'更换 API Client 凭据':'配置 API Client 凭据';
+  async function loadAgc(snapshot){
+    const generation=revision,read=++agcRead;
+    try{if(snapshot===null)throw Object.assign(Error(),{code:'E_SIGNING_STATUS_UNAVAILABLE'});
+      const value=snapshot?.state?snapshot:await HC.api('/signing/agc');if(generation!==revision||read!==agcRead)return;agcStatus=value;const credentials=$('settings-agc-credentials');if(!credentials.dataset.loaded&&value.state!=='executor_unavailable'){credentials.open=value.state==='not_configured';credentials.dataset.loaded='true';}credentials.querySelector('summary').textContent=value.configured?'更换 API Client 凭据':'配置 API Client 凭据';
       const summary={ready:'上次只读项目检查通过；新应用仍需逐一签名与核验。',selection_required:'凭据可用，待选择项目。',checking:'正在检查项目。',check_failed:`上次只读检查失败（${value.code||'E_AGC_CHECK_FAILED'}）。配置保留。`,configured_unchecked:'配置已保存，待只读检查。',not_configured:'尚未配置 AGC API Client。',executor_unavailable:'签名配置执行器不可用。'};
       message($('settings-agc-status'),summary[value.state]||'状态待检查',value.state==='check_failed'||value.state==='executor_unavailable');
-      configurationState($('settings-agc-status'),['check_failed','executor_unavailable'].includes(value.state)?'error':value.state==='ready'?'ready':value.configured?'configured':'missing',['check_failed','executor_unavailable'].includes(value.state)?'检查失败':value.state==='ready'?'项目访问已验证':value.configured?'已配置':'未配置');
+      configurationState($('settings-agc-status'),...HC.signingBadge(value.state));
       $('settings-agc-check').textContent=value.state==='ready'?'重新检查项目访问':'检查项目访问';
       $('settings-agc-check').disabled=!value.configured;
       if(!agcDeviceDirty)$('settings-agc-allow').checked=value.allowDeviceRegistration===true;
@@ -165,7 +240,7 @@
       $('settings-agc-device-save').hidden=!agcDeviceDirty;
       $('settings-agc-picker').hidden=projects.length===0;
       return true;
-    }catch(error){if(generation!==revision)return false;message($('settings-agc-status'),`状态暂不可用（${errorCode(error)}）。已有配置不会清除。`,true);configurationState($('settings-agc-status'),'error','状态暂不可用');return false;}
+    }catch(error){if(generation!==revision||read!==agcRead)return false;message($('settings-agc-status'),`签名状态读取失败（${errorCode(error)}），请刷新状态。`,true);configurationState($('settings-agc-status'),...HC.signingBadge());return false;}
   }
   async function saveAgcCredentials(event){
     event.preventDefault();const form=event.currentTarget,id=form.elements.clientId,secret=form.elements.clientSecret;
@@ -176,12 +251,13 @@
     finally{submit.disabled=false;}
   }
   async function checkAgc(){
-    message($('settings-agc-status'),'正在检查项目访问…');configurationState($('settings-agc-status'),'configured','检查中');message($('settings-agc-feedback'),'正在只读查询项目…');
+    agcRead++;
+    message($('settings-agc-status'),'正在检查项目访问…');configurationState($('settings-agc-status'),...HC.signingBadge('checking'));message($('settings-agc-feedback'),'正在只读查询项目…');
     try{const value=await HC.api('/signing/agc/check',{method:'POST',body:'{}'});projects=Array.isArray(value.projects)?value.projects:[];
       const select=$('settings-agc-project');select.replaceChildren();const prompt=document.createElement('option');prompt.value='';prompt.textContent='请选择签名项目';select.append(prompt);
       for(const project of projects){const item=document.createElement('option');item.value=project.projectId;item.textContent=project.name+' ('+project.projectId+')';select.append(item);}
       $('settings-agc-picker').hidden=!projects.length;const success=value.status==='ready'?'项目访问已验证。':'请选择项目并保存，然后再次检查。';message($('settings-agc-feedback'),success);if(!await loadAgc())message($('settings-agc-feedback'),`${success} 状态刷新失败，请刷新核对。`,true);
-    }catch(error){message($('settings-agc-status'),'本次项目检查未完成。',true);configurationState($('settings-agc-status'),'error','检查未完成');message($('settings-agc-feedback'),`只读检查失败（${errorCode(error)}）。配置保留。`,true);}
+    }catch(error){message($('settings-agc-feedback'),`本次项目检查未完成（${errorCode(error)}），请查看当前签名状态。`,true);await loadAgc();}
   }
   async function saveAgcProject(){
     const projectId=$('settings-agc-project').value;if(!projectId)return;
@@ -206,12 +282,21 @@
   }
   function stopPush(){clearTimeout(pushTimer);pushTimer=null;}
   function renderPush(){
+    if(pushReadError){
+      stopPush();
+      for(const id of ['settings-push-start','settings-push-configure','settings-push-qr'])$(id).hidden=true;
+      configurationState($('settings-push-status'),'error','状态暂不可用');
+      message($('settings-push-status'),pushReadError,true);
+      return;
+    }
     const state=pushAuth?.state;
     $('settings-push-start').disabled=pushBusy||pushConfigured;
     $('settings-push-configure').disabled=pushBusy||pushConfigured||state!=='authorized';
     $('settings-push-start').hidden=pushConfigured||state==='authorized';
     $('settings-push-configure').hidden=pushConfigured||state!=='authorized';
-    configurationState($('settings-push-status'),pushConfigured?'configured':state==='failed'?'error':'missing',pushConfigured?'发送端已配置':state==='authorized'?'待完成配置':'未配置');
+    const badge={waiting_scan:'等待扫码',waiting_confirmation:'等待手机确认',authorized:'待完成配置',expired:'二维码已过期',failed:'授权失败'};
+    const tone=({expired:'error',failed:'error',authorized:'configured',waiting_scan:'configured',waiting_confirmation:'configured'})[state]||'missing';
+    configurationState($('settings-push-status'),pushConfigured?'configured':tone,pushConfigured?'发送端已配置':badge[state]||'未配置');
     const labels={waiting_scan:'等待扫码。',waiting_confirmation:'等待手机确认授权。',authorized:'授权成功，请明确开通并配置测试通知。',expired:'二维码已过期，可重新生成。',failed:`授权失败（${pushAuth?.errorCode||'E_AUTH'}），可重新生成。`};
     message($('settings-push-status'),pushConfigured?'测试通知已配置；设备接收和 Profile 仍需分别核验。':labels[state]||'尚未配置测试通知。');
     const canvas=$('settings-push-qr');canvas.hidden=true;
@@ -219,11 +304,11 @@
     if(alive&&document.visibilityState==='visible'&&active==='push'&&!pushConfigured&&['waiting_scan','waiting_confirmation'].includes(state)){stopPush();pushTimer=setTimeout(pollPush,2000);}
   }
   async function loadPush(){
-    stopPush();const generation=revision;
-    try{const result=await HC.api('/push/status');if(generation!==revision)return;pushConfigured=result.configured===true;pushAuth=result.authorization||null;renderPush();
+    stopPush();const generation=revision,read=++pushRead;
+    try{const result=await HC.api('/push/status');if(generation!==revision||read!==pushRead)return;pushReadError='';pushConfigured=result.configured===true;pushAuth=result.authorization||null;renderPush();
       message($('settings-push-feedback'),result.activationRequired?'发送端已配置；请完成 Courier 身份与含 Push 能力的 Profile。':result.profileRefreshRequired?'需要更新相关应用 Profile 并重新构建，实际接收仍待核验。':'');
       return true;
-    }catch(error){if(generation!==revision)return false;message($('settings-push-feedback'),`通知状态暂不可用（${errorCode(error)}）。请刷新核对。`,true);configurationState($('settings-push-status'),'error','状态暂不可用');return false;}
+    }catch(error){if(generation!==revision||read!==pushRead)return false;pushReadError=`通知状态读取失败（${errorCode(error)}），请刷新状态。`;message($('settings-push-feedback'),'');renderPush();return false;}
   }
   async function startPush(){
     if(pushBusy)return;pushBusy=true;renderPush();message($('settings-push-feedback'),'正在获取华为官方授权二维码…');
@@ -233,10 +318,10 @@
   }
   async function pollPush(){
     if(pushBusy||!alive||active!=='push'||!pushAuth?.id)return;
-    pushBusy=true;let failed=false;
-    try{const result=await HC.api('/push/authorization/'+encodeURIComponent(pushAuth.id));if(!alive||active!=='push')return;pushAuth={...pushAuth,...result.authorization};}
-    catch(error){failed=true;if(alive&&active==='push')message($('settings-push-feedback'),`授权状态暂不可读（${errorCode(error)}）。请手动刷新。`,true);}
-    finally{pushBusy=false;if(alive&&active==='push'){renderPush();if(failed)stopPush();}}
+    pushBusy=true;const read=pushRead,generation=revision;
+    try{const result=await HC.api('/push/authorization/'+encodeURIComponent(pushAuth.id));if(!alive||active!=='push'||read!==pushRead||generation!==revision)return;pushAuth={...pushAuth,...result.authorization};}
+    catch(error){if(alive&&active==='push'&&read===pushRead&&generation===revision)pushReadError=`授权状态读取失败（${errorCode(error)}），请刷新状态。`;}
+    finally{pushBusy=false;if(alive&&active==='push')renderPush();}
   }
   async function configurePush(){
     if(pushBusy||pushConfigured||pushAuth?.state!=='authorized')return;
@@ -558,16 +643,16 @@
       return true;
     }catch(error){if(generation!==revision)return false;message($('settings-first-feedback'),`无法读取配置进度（${errorCode(error)}）。已有配置不会清除。`,true);return false;}
   }
-  async function loadSettings({section}={}){
+  async function loadSettings({section,guideSigning}={}){
     alive=false;const requested=section||(!initialized?new URLSearchParams(location.search).get('settings'):null),page=HC.state.page;
     if(page==='settings'&&groups.connections.includes(requested)){await HC.navigate('connections',{section:requested});return {ok:true};}
     build();if(page==='settings'||page==='connections'){
       $(page+'-page').append($('settings-root'));const group=groups[page];for(const tab of $('settings-root').querySelectorAll('[data-settings-tab]'))tab.hidden=!group.includes(tab.dataset.settingsTab);
       show(group.includes(requested)?requested:lastSection[page]);$('settings-root').querySelector('[role=tablist]').setAttribute('aria-label',page==='connections'?'连接管理':'工作室设置');
     }else{for(const tab of $('settings-root').querySelectorAll('[data-settings-tab]'))tab.hidden=false;if(requested&&sections.includes(requested))show(requested);}
-    alive=true;revision++;return {ok:await refresh(active)};
+    alive=true;revision++;return {ok:active==='signing'&&guideSigning!==undefined?await loadAgc(guideSigning):await refresh(active)};
   }
-  const settingsController={load:loadSettings,pause:()=>{stopPush();},resume:async()=>{alive=true;return {ok:await refresh(active)};},stop:()=>{alive=false;revision++;stopPush();clearMcpSecret();clearGitSecrets();clearSettingsSecrets();}};
+  const settingsController={load:loadSettings,syncGuideSigning:loadAgc,pause:()=>{stopPush();clearInstall();},resume:async()=>{alive=true;return {ok:await refresh(active)};},stop:()=>{alive=false;revision++;clearInstall();stopPush();clearMcpSecret();clearGitSecrets();clearSettingsSecrets();}};
   HC.register('settings',settingsController);HC.register('connections',settingsController);
 
 })();

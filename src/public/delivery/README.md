@@ -51,7 +51,7 @@ npm --prefix src/public/delivery ci --registry=https://registry.npmjs.org --igno
 
 新应用使用自己的 AGC Connect API 配置和独立签名身份；节点服务以私有配置和可信 HDC 目标调用。设备登记需要拥有者明确授权。远端写入结果不明确时保留状态并先查询，不盲目重放。Python 签名准备依赖 `cryptography` 和 `json5`；配置见[本地开发与配置指南](../../../docs/development.md)。隔离模拟通过不代表真实 AGC 新身份和安装通过。
 
-首次连接测试用的独立 Courier 由 `python -m harmony_delivery.signing.first_courier` 处理，使用标准输入传入 JSON，执行 `stage`、`warmup`、`prepare`、`recover` 和 `build`。它创建独立工程和签名身份，运行前需准备固定版本公开源码、受信节点描述及相应 SDK、AGC 配置和设备信息；不会读取既有 Courier 的签名材料。保留的历史身份保护仅用于拒绝误用既有生产身份，不限制用户自有节点。独立部署的 VPN 首接路径已在维护者协助下完成真机安装。标准节点包和电脑首装的适用条件见[首次部署与手机接入](../../../docs/workshop-setup.md)。
+首次连接测试用的独立 Courier 由 `python -m harmony_delivery.signing.first_courier` 处理，使用标准输入传入 JSON，执行 `stage`、`warmup`、`prepare`、`recover` 和 `build`。它创建独立工程和签名身份，运行前需准备固定版本公开源码、受信节点描述及相应 SDK、AGC 配置和设备信息；不会读取既有 Courier 的签名材料。保留的历史身份保护仅用于拒绝误用既有生产身份，不限制用户自有节点。维护者已协助完成真机验证，通过单独部署的 VPN 连接首次安装了快递员。标准节点包和电脑首装的适用条件见[首次部署与手机接入](../../../docs/workshop-setup.md)。
 
 Delivery 优先使用进程环境变量 `FACTORY_DELIVERY_ENV_FILE` 所指定的私有配置文件，未设置时使用 `FACTORY_ENV_FILE` 或默认配置；显式 SSH 环境变量仍优先。Foreman 使用独立 AI 配置时，建议同时指定两份配置，避免 SSH 交付误读引擎配置。
 
