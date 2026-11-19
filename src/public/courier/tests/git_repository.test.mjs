@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gitAuthorizationReturnId, readSavedGitAuthorization, officialGitUrl, validGitStatus, validGitAuthorization, repositoryLookupError } from '../entry/src/main/ets/model/GitRepository.ts';
 import { validWorkspaceOperation } from '../entry/src/main/ets/model/WorkspaceProtocol.ts';
+import { communityState, listingDirectoryState } from '../entry/src/main/ets/model/RepositoryCommunity.ts';
 
 test('repository lookup validates a full name before making a read request', () => {
   for (const value of ['', '   ', 'owner', 'owner/', '/repo', 'owner/repo/extra', 'https://gitcode.com/owner/repo', 'owner/a b', 'o/'.padEnd(257,'a')])
@@ -35,6 +36,26 @@ test('repository operations use the same bounded RPC namespace as the relay', ()
     assert.equal(validWorkspaceOperation(op),true);
   assert.equal(validWorkspaceOperation('repositories.visibility.confirm'),false);
   assert.equal(validWorkspaceOperation('repositories.exec-shell'),false);
+});
+
+test('an open update has its own progress while the directory still lists the previous commit', () => {
+  const update = {
+    action: 'listing', listingAction: 'update', state: 'succeeded', appId: 'app-a',
+    sourceKey: 'https://gitcode.com/developer/timer.git', result: { state: 'open' }
+  };
+  const directory = {
+    appId: 'app-a', fullName: 'developer/timer', commit: 'b'.repeat(40),
+    listed: true, listedCommit: 'a'.repeat(40), stale: false
+  };
+
+  assert.equal(communityState(update), '更新申请已提交 · 待处理');
+  assert.equal(listingDirectoryState(update, directory), '当前目录 · 已收录 · aaaaaaaaaaaa');
+  assert.equal(listingDirectoryState(update, { ...directory, stale: true }), '目录缓存 · 已收录 · aaaaaaaaaaaa');
+  assert.equal(listingDirectoryState(update, { ...directory, appId: 'app-b' }), '目录状态待核对');
+  assert.equal(listingDirectoryState(update, { ...directory, fullName: 'developer/another-repo' }), '目录状态待核对');
+  assert.equal(listingDirectoryState(update), '目录状态待核对');
+  assert.equal(communityState({ ...update, result: { state: 'open', reviewState: 'needs_information' } }), '需补充 · 请查看回复');
+  assert.equal(communityState({ ...update, result: { state: 'closed' } }), '申请已结束 · 请查看回复');
 });
 
 test('GitHub return accepts only the fixed app route and resumes only its saved node scope',()=>{

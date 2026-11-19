@@ -1,23 +1,23 @@
 {
   "version": 1,
-  "files": 841,
-  "sourceSHA": "7945a0026c5eb39dc1eb1869c465a9e34219576bb54678fa65f85cec88b5ec36",
-  "bytes": 23156942,
+  "files": 850,
+  "sourceSHA": "50cbe6c60fd5cb77f03290b3511bb9df30abaa52c608c38a1c37e1ea820663fa",
+  "bytes": 24823993,
   "entries": [
     {
       "path": ".gitcode/ISSUE_TEMPLATE/app-create.yml",
-      "bytes": 946,
-      "sha256": "01490cf31d2ff5e787c351fa4dbf1a3b2cc0ddca44b10d2c5b09c8118b294273"
+      "bytes": 987,
+      "sha256": "4794336d4c9ac427a94cc7674376ab29f8c8f6ab358af96c5abf00f4c2d55090"
     },
     {
       "path": ".gitcode/ISSUE_TEMPLATE/app-update.yml",
-      "bytes": 982,
-      "sha256": "b62e80475c14eb6afa644c8eb7f871eb3bda9d9ff71765f61b233b5b9f71d895"
+      "bytes": 1023,
+      "sha256": "7b9aedc82502653ad8b2d9183e68675af9763b0426052bca74103093dd93b3a2"
     },
     {
       "path": ".gitcode/ISSUE_TEMPLATE/app-withdraw.yml",
-      "bytes": 785,
-      "sha256": "bc583e0b8ab812263375c3f58e3391143ba1ccb2ee6b062aa992ee544aeb5dfc"
+      "bytes": 819,
+      "sha256": "151502fe75683faf07d79f73fb239f67e140fff4b36276d81b372712a935a744"
     },
     {
       "path": ".gitcode/ISSUE_TEMPLATE/config.yml",
@@ -36,13 +36,13 @@
     },
     {
       "path": "README.md",
-      "bytes": 6380,
-      "sha256": "aa4ad9fde20ba2ad2fc2ba37537f8367f9a4b66809823bf3cd9b16eff4726baa"
+      "bytes": 7403,
+      "sha256": "6ed8050f75ddab7092f8a0410101321793a82cc4354f96306d731579d3f125f9"
     },
     {
       "path": "apps/README.md",
-      "bytes": 1039,
-      "sha256": "c7ab215a25d367b218cfb367115ecd4aaf2075bc0fe6dce5ca8306ec1c920990"
+      "bytes": 929,
+      "sha256": "48a3411fbc670d61ddc6f9e5a13b6ea061a8adaab33eafd8c4c90ed2ce25189d"
     },
     {
       "path": "apps/catalog.json",
@@ -72,12 +72,12 @@
     {
       "path": "docs/README.md",
       "bytes": 3692,
-      "sha256": "a722e05dd1e6a707508ff0c021f300e6882c1f19137ec75242e325d6898ec0af"
+      "sha256": "492f967b2645a762d580100ed8def20481a8fcf59569c4562be2cee2ce4c923b"
     },
     {
       "path": "docs/app-submission.md",
-      "bytes": 5901,
-      "sha256": "fd17f7b1be18ebf30498bef00b02e0c99b6523b4f2845d0915bde58fe847c9cf"
+      "bytes": 5966,
+      "sha256": "0a373418ef608f80b33f5141fd2dab58f2035f89ace87c5641d06d862b538b8c"
     },
     {
       "path": "docs/assets/node-console/mcp-create-client.png",
@@ -86,28 +86,73 @@
     },
     {
       "path": "docs/assets/node-console/onboarding-steps.png",
-      "bytes": 21398,
-      "sha256": "60c7952332445fa3c8a1e16e220069061b10d7b611ac31aa6f86cf104e9385b3"
+      "bytes": 21958,
+      "sha256": "e54c04a9f12fb214cc08bc0acba402306a115b6758401907c3a30b5ee743660e"
+    },
+    {
+      "path": "docs/assets/readme/ai-chat.jpg",
+      "bytes": 198811,
+      "sha256": "e6f02c6aba880d1cac7860a3643529090545219449f0427fe0683f03dc46c936"
+    },
+    {
+      "path": "docs/assets/readme/ai-create.jpg",
+      "bytes": 186215,
+      "sha256": "6fc09dbf54a6210dfc13c1e2eb9e82c430b40befeef8e758441fe699421fbf12"
     },
     {
       "path": "docs/assets/readme/browse.svg",
       "bytes": 560,
-      "sha256": "494765bb99608b11a65ca8e676cf5662e7dc596f3f2f5949ae1cd5bc06973843"
+      "sha256": "5c0e6aa52bdc07a2f43f827b8ee897634cd50606e4da21faef988ab6de152d0a"
     },
     {
       "path": "docs/assets/readme/deploy.svg",
       "bytes": 618,
-      "sha256": "71e96a39aa69466f7e07aff3e576eb0de8fe882b72c475ef16abb0866551c693"
+      "sha256": "e6951bf66452684c921dd7e8237caf7d0c044c5b521ea4a27919909947cd15e2"
+    },
+    {
+      "path": "docs/assets/readme/discover-home.jpg",
+      "bytes": 214846,
+      "sha256": "52091ef220e8bf9cc8143e573af6f8cb3d3bee28d24c2d1620d257c0414da5c5"
+    },
+    {
+      "path": "docs/assets/readme/discover-latest.jpg",
+      "bytes": 218678,
+      "sha256": "a82bad0df17a2927da7a778ed63728a167b6d09c8f7abd08956d8fa67c6ff25c"
+    },
+    {
+      "path": "docs/assets/readme/discover-search.jpg",
+      "bytes": 218221,
+      "sha256": "ef30c48a9dd68ea782dea441bfcc7fb3a972ee0c55aea06854a1416ca7b5b515"
     },
     {
       "path": "docs/assets/readme/guide.svg",
       "bytes": 598,
-      "sha256": "4f19f0a2d1ed83e661d7dcdeafa4ba3b5d2c669f32b1d29a275007c0f5e22329"
+      "sha256": "441df3e35a6fd268364c2a784e978de35f9cd9f11cadc06910e7e11755081cc1"
     },
     {
       "path": "docs/assets/readme/hespercraft-workshop.jpg",
       "bytes": 463663,
       "sha256": "82f946e10fb97b37aff055e4736603b450281ec62faa681f0d86c2c1654fc396"
+    },
+    {
+      "path": "docs/assets/readme/my-apps.jpg",
+      "bytes": 240553,
+      "sha256": "27aabc2e244a064170a5729c808c34d131942c4b2a8543c8a8fa50afd7058c7b"
+    },
+    {
+      "path": "docs/assets/readme/share-actions-full.jpg",
+      "bytes": 136618,
+      "sha256": "a7b5d1e674110a61822cbccb8909c13b8cdb1cadd3e72e2a5c23eec08c38799d"
+    },
+    {
+      "path": "docs/assets/readme/share-actions.jpg",
+      "bytes": 70678,
+      "sha256": "e0904db466b0d3baa5cd203fcc07a80c101dd2296f55200498e321f9f249a94c"
+    },
+    {
+      "path": "docs/assets/readme/share-submission.jpg",
+      "bytes": 155326,
+      "sha256": "76730578866b46a12dabb3a590f7b8d3878dd519df8ea5c05ce1eae0934c45af"
     },
     {
       "path": "docs/assets/user-guide/client-update.jpg",
@@ -136,8 +181,8 @@
     },
     {
       "path": "docs/assets/user-guide/share-feedback.jpg",
-      "bytes": 18072,
-      "sha256": "ae28a38d1cc0cb04efd639eebce04b7818e27147f7b5904c677d222f6bd83eaf"
+      "bytes": 40790,
+      "sha256": "edbc1371948765c6e78d459ecddf99a9cb76709de67499e383f91bff08d01096"
     },
     {
       "path": "docs/assets/user-guide/workshop-login.jpg",
@@ -211,13 +256,13 @@
     },
     {
       "path": "docs/overview.md",
-      "bytes": 5845,
-      "sha256": "a9464910d085fa4bb57d9633f426bfe70b249537a4851938ca081edc99156cad"
+      "bytes": 5893,
+      "sha256": "5b0b4e0e9f36a25f1faaa749423b020dad3e9e50fb042bb5e442222e88f91e2a"
     },
     {
       "path": "docs/user-guide.md",
-      "bytes": 6228,
-      "sha256": "e9d751a8dc066b9aefc5319ee402cbdbee2054adead9c8a55c6f6b71f1761d8f"
+      "bytes": 6286,
+      "sha256": "c7cd9511f1460e80621017098d3ea721d75f1eb8bde42a12861accbdddeb011d"
     },
     {
       "path": "docs/workshop-console.md",
@@ -1262,7 +1307,7 @@
     {
       "path": "src/public/courier/AppScope/app.json5",
       "bytes": 282,
-      "sha256": "3d079da75b51367b21fb5edf66407f5952ef639fd8e504c74371ce8033b3d510"
+      "sha256": "d13edae37b681e77ccd2651db1bc04f060017a3b554be6917d459de9fa711972"
     },
     {
       "path": "src/public/courier/AppScope/resources/base/element/string.json",
@@ -1421,8 +1466,8 @@
     },
     {
       "path": "src/public/courier/entry/src/main/ets/components/repository/CommunityPage.ets",
-      "bytes": 21545,
-      "sha256": "bf4b9b3ba6c3a193f0aa69f89d7f52d0e5dfed5d6fc166c01d4e06b361f3e420"
+      "bytes": 21222,
+      "sha256": "6dddb8ee6aded390f33e2cc5112690ef2da3629dee327b8c8769cef2ea8e0ee7"
     },
     {
       "path": "src/public/courier/entry/src/main/ets/components/repository/RepositoryPage.ets",
@@ -1601,8 +1646,8 @@
     },
     {
       "path": "src/public/courier/entry/src/main/ets/model/RepositoryCommunity.ts",
-      "bytes": 3651,
-      "sha256": "2adbde0c370820c73727f3c80bc054b368ea16db13ec107e7d5cd96165a92e44"
+      "bytes": 4631,
+      "sha256": "3c75649eae7e59adea3caa59d6e7c6c4741d3db60c825c3f55487af39d87a0d7"
     },
     {
       "path": "src/public/courier/entry/src/main/ets/model/RequestOutbox.ts",
@@ -2072,7 +2117,7 @@
     {
       "path": "src/public/courier/official-version.json",
       "bytes": 55,
-      "sha256": "82cb44685dace9575fd55867656b3523910935d2af070340bbf147790ebf7900"
+      "sha256": "86c94dd3d25c8bab2bf48e49ef87d95044cc474100ab1f0ad563ab23d55d0723"
     },
     {
       "path": "src/public/courier/oh-package.json5",
@@ -2241,8 +2286,8 @@
     },
     {
       "path": "src/public/courier/tests/git_repository.test.mjs",
-      "bytes": 4420,
-      "sha256": "42e0f4ff172ed913a536fd5ed3e13410a51b678d8c45bc7fde365915380ea607"
+      "bytes": 5874,
+      "sha256": "71eddcfcda7894c048baa23843f04d1a2d4ffabb357840ba617c1c8b7242302b"
     },
     {
       "path": "src/public/courier/tests/history_partitions.test.mjs",
@@ -3026,8 +3071,8 @@
     },
     {
       "path": "src/public/devtools/release/public-files.json",
-      "bytes": 51389,
-      "sha256": "76cefbbf909b410e14b49a55824ee1b87b31e7428e26bf83db144cea814fe6fb"
+      "bytes": 51790,
+      "sha256": "dd26a0dbb38d25ee53c97ca2ac4d1f7c64579f7a94ce11ec8b1dc4ee5ea45894"
     },
     {
       "path": "src/public/devtools/requirements-assets.txt",
@@ -3752,7 +3797,7 @@
     {
       "path": "src/public/foreman/src/repository-community.js",
       "bytes": 19724,
-      "sha256": "5bf0212087c7d9033f92cca9b37eee31c5b0873c16878ab34ed6515ea9032965"
+      "sha256": "1ae18c1202e8b212d83d6a10cba4c23bd71176f80bc71731dcf0f9e4aef727d6"
     },
     {
       "path": "src/public/foreman/src/repository-provider.js",
@@ -4066,8 +4111,8 @@
     },
     {
       "path": "src/public/foreman/tests/repository-community.test.cjs",
-      "bytes": 15427,
-      "sha256": "1e8d1b54473417dfdafbde0587dd8e36b11479b483ac393d8a73bbd3e30fdb42"
+      "bytes": 15542,
+      "sha256": "0f43d4459324550ce916757b2d575e878ebe0c31eb2c12130e3faf4ab7c25ed7"
     },
     {
       "path": "src/public/foreman/tests/repository-service.test.cjs",

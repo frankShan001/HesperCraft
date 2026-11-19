@@ -20,6 +20,8 @@
 
 长庚开物就是为此而生的：你在自己的云服务器上搭一套**个人工作室**，手机上装好客户端**快递员（Courier）**——发现心仪的开源作品时，工作室在云端自动拉取源码、隔离编译并用你自己的开发者身份签名，手机直接下载安装；想自己做个小工具时，直接在手机上和 AI 聊几句就能出包试玩。
 
+> **长庚开物，就是一个汇聚了鸿蒙开源项目的应用市场。**
+
 ---
 
 ## 能用来干什么
@@ -28,15 +30,27 @@
 在手机「发现」页浏览长庚开物收录的鸿蒙应用与元服务（如聚会小游戏「冒险大转盘」），或者在「我的应用」手动添加任意 GitCode / GitHub / Gitee 开源仓库。选定版本点**「安装」**，你的工作室会自动完成源码检查、编译、自有身份签名与装机核验，无需再把手机插到电脑上。
 
 <p align="center">
-  <img src="docs/assets/user-guide/discover-controls.jpg" width="280" alt="发现页分类与榜单入口">&nbsp;&nbsp;
-  <img src="docs/assets/user-guide/install-action.jpg" width="280" alt="列表右侧直接点击安装">
+  <img src="docs/assets/readme/discover-home.jpg" width="220" alt="应用发现首页的应用类型、应用榜单和最新应用入口">&nbsp;&nbsp;
+  <img src="docs/assets/readme/discover-latest.jpg" width="220" alt="最新应用列表与各作品的安装按钮">&nbsp;&nbsp;
+  <img src="docs/assets/readme/discover-search.jpg" width="220" alt="搜索应用页的应用、元服务筛选和安装按钮">
 </p>
 
 ### 2. 在手机上用 AI 创作并持续改版
 打开「工厂助手」用自然语言提需求（例如“做一个五分钟专注计时器，支持开始、暂停和重置”）。工作室里的 AI 会在独立工作区里写代码、跑编译；看到**「安装包已就绪」**就能直接装到手机试玩。想加新功能时，点「修改应用」即可回到原工程接着改，还支持单段对话协调多个独立工程。
 
-### 3. 把自己的作品分享给社区
-把可编译的源码推到你有写权限的 GitCode 公开仓库，在手机「应用详情 → 发布与收录」（或直接在 [GitCode 提交表单](https://gitcode.com/shansjl/HesperCraft/issues)）核对仓库、工程目录和版本即可申请收录。被长庚开物收录后，其他开发者就能在「发现」页直接编译装机，或去你的仓库提建议交流。
+<p align="center">
+  <img src="docs/assets/readme/ai-create.jpg" width="220" alt="工厂助手首页的新建对话入口">&nbsp;&nbsp;
+  <img src="docs/assets/readme/ai-chat.jpg" width="220" alt="工厂助手的安装包已就绪卡片与下载安装按钮">&nbsp;&nbsp;
+  <img src="docs/assets/readme/my-apps.jpg" width="220" alt="我的应用列表，可筛选已安装或已收藏的应用">
+</p>
+
+### 3. 发布自己的作品并申请收录
+把可编译的源码推到你有写权限的 GitCode 公开仓库。在手机「我的应用」打开自己制作的应用详情，点「发布与收录」，核对仓库、工程目录和版本后向长庚开物提交申请。你也可以直接使用 [GitCode 收录申请表单](https://gitcode.com/shansjl/HesperCraft/issues)。收录后，其他开发者就能在「发现」页找到你的作品并编译装机。
+
+<p align="center">
+  <img src="docs/assets/readme/share-actions-full.jpg" width="220" alt="演示应用详情页的源码与更新、发布与收录入口">&nbsp;&nbsp;
+  <img src="docs/assets/readme/share-submission.jpg" width="220" alt="演示应用的首次收录申请已提交，可刷新查看收录状态">
+</p>
 
 ---
 

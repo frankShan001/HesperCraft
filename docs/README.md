@@ -23,7 +23,7 @@
 | 文档 | 内容说明 |
 |---|---|
 | **[workshop-console.md](workshop-console.md)** | **工作室管理台与离线通知**：网页管理台各页面说明、统一模型服务、华为云码道（CodeArts）配置，以及华为 Push 测试通知开通。 |
-| **[app-submission.md](app-submission.md)** | **作品发布与目录收录指南**：提交首次收录、应用更新或撤回收录申请的流程，以及公开目录 `apps/catalog.json` 的读取与缓存机制。 |
+| **[app-submission.md](app-submission.md)** | **作品发布与目录收录指南**。介绍首次收录、更新收录和撤回收录的申请流程，以及公开目录 `apps/catalog.json` 的读取与缓存机制。 |
 | **[linux-operations.md](linux-operations.md)** | **Linux 工作室底层安装、AI 容器与 CLI 参考**：制包、离线安装、受控升级、AI 容器镜像（OCI）以及 21 款云端 CLI 的支持边界。 |
 | **[development.md](development.md)** | **本地开发、工作区配置与开源发布规范**：工作区测试检查、独立运行目录客户端、环境变量配置、公开源码清单导出与安全反馈规范。 |
 

@@ -7,7 +7,7 @@ import { NodeManagementService } from '../../service/NodeManagementService';
 import { WorkspaceArgs } from '../../model/Workspace';
 import { GitPlatform, GitAccount, GitProvider, GitPreviewFile, gitPlatformLabel } from '../../model/GitRepository';
 import { CommunityPreview, CommunityReply, CommunityRecord, CommunityComment, PublicationStatus,
-  communityState, communityError } from '../../model/RepositoryCommunity';
+  communityState, listingDirectoryState, communityError } from '../../model/RepositoryCommunity';
 
 interface CommunityAccount { platform: GitPlatform; account: GitAccount; }
 interface CommunityDraft { title:string; body:string; listingAction:string; }
@@ -156,16 +156,6 @@ export struct CommunityPage {
     Button(label).height(48).width('100%').fontColor(this.theme.blue).backgroundColor(this.theme.blueTint)
       .enabled(!this.busy).onClick(action).id(id).attributeModifier(new ActionMaterial(this.theme, 14, this.fontScale))
   }
-  private progress(record: CommunityRecord): string {
-    if (record.action !== 'listing') return communityState(record);
-    if (record.state !== 'succeeded') return communityState(record);
-    if (record.stale) return '申请状态待刷新 · 已有记录保留';
-    if (record.result?.reviewState === 'needs_information') return '需补充 · 请查看回复并补充';
-    if (this.publication?.stale) return '申请已提交 · 目录状态待刷新';
-    if (record.listingAction === 'withdraw') return this.publication?.listed ? '撤回已提交 · 当前仍收录' : '撤回已提交 · 当前未收录';
-    if (this.publication?.listed) return '已收录 · 请核对源码版本';
-    return record.result?.state === 'closed' ? '申请已结束 · 请查看回复' : '已提交 · 待处理';
-  }
   build() {
     Column({ space: 10 }) {
       SecondaryPageHeader({ title: this.mode === 'publish' ? '发布与收录' : this.mode === 'all' ? '我的建议与投稿' : '提建议', onBack: this.onBack })
@@ -234,22 +224,30 @@ export struct CommunityPage {
           }
           if (this.selected && !this.preview) {
             Column({ space: 10 }) {
-              Text(this.progress(this.selected) + ' · ' + this.selected.title).fontSize(16).fontColor(this.theme.ink).width('100%')
+              Text(communityState(this.selected) + ' · ' + this.selected.title).fontSize(16).fontColor(this.theme.ink).width('100%')
               Text('记录更新于 ' + new Date(this.selected.updatedAt).toLocaleString()).fontSize(12).fontColor(this.theme.secondary).width('100%')
               if (this.selected.action === 'listing') {
-                Text(this.publication?.listed ? '已收录 · ' + (this.publication?.listedCommit || '').slice(0,12) : '尚未在公开目录中收录').fontSize(13).fontColor(this.theme.secondary)
-                this.button('刷新收录状态', () => this.send('publicationStatus', {appId:this.selected?.appId}))
+                Text(listingDirectoryState(this.selected, this.publication)).fontSize(13).fontColor(this.theme.secondary)
+                if (this.selected.appId) {
+                  this.button('刷新收录状态', () => this.send('publicationStatus', {appId:this.selected?.appId}))
+                }
               }
               Text(this.selected.fullName + (this.selected.result?.number ? ' #' + this.selected.result.number : '')).fontSize(12).fontColor(this.theme.secondary).copyOption(CopyOptions.LocalDevice)
               if (this.selected.result?.body) { Text(this.selected.result.body).fontSize(13).fontColor(this.theme.ink).copyOption(CopyOptions.LocalDevice) }
               if (this.selected.stale) { Text('刷新失败，当前显示上次结果。').fontSize(12).fontColor(this.theme.amber) }
               this.button('刷新进度', () => { if (this.selected) this.refreshRecord(this.selected); }, 'community-status-refresh')
-              if (this.selected.result?.url) { this.button('官网查看完整讨论 ↗', () => this.openRecord()) }
+              if (this.selected.result?.url) {
+                this.button(this.selected.action === 'listing' ? '在 GitCode 打开原申请 ↗' : '官网查看完整讨论 ↗', () => this.openRecord())
+              }
               if (this.commentsUnavailable) { Text('暂时无法读取回复，请稍后刷新。').fontSize(12).fontColor(this.theme.secondary) }
               ForEach(this.comments, (c: CommunityComment, index: number) => {
                 Text(c.author + '\n' + c.body).fontSize(13).fontColor(this.theme.ink).width('100%')
               }, (c: CommunityComment, index: number) => c.createdAt + String(index))
               if (this.selected.kind !== 'pr' && this.selected.state === 'succeeded' && this.selected.result?.number && !['comment','close'].includes(this.selected.action)) {
+                if (!this.selected.stale && this.selected.action === 'listing' && this.selected.result?.reviewState === 'needs_information') {
+                  Text('补充说明可直接回复。更正仓库、工程目录或版本时，请到 GitCode 编辑原申请。')
+                    .fontSize(13).fontColor(this.theme.secondary).width('100%')
+                }
                 this.field(this.replyText, '继续补充或回复', (v: string) => { this.replyText=v; this.preview=undefined; })
                 this.button('预览回复', () => this.makePreview('comment'))
                 if (this.selected.result.state === 'open') { this.button('关闭我的建议…', () => this.makePreview('close')) }
