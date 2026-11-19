@@ -1,8 +1,8 @@
 {
   "version": 1,
   "files": 863,
-  "sourceSHA": "b2b2d925ed3212ea7395c679dffa88a6a0d6492a8f832074f4ac0a50af9e9751",
-  "bytes": 24389725,
+  "sourceSHA": "e21818e47fb84825ee324d0bfbf73ee50d80ccc4514ee21d469327ded67e3e30",
+  "bytes": 24315684,
   "entries": [
     {
       "path": ".gitcode/ISSUE_TEMPLATE/app-create.yml",
@@ -36,8 +36,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 7477,
-      "sha256": "b7da3ff590a82dba5f64e0c942373720ff4a09f2d5f5ba66c9a31ad099c931c0"
+      "bytes": 7456,
+      "sha256": "29395d569bb5413b96fd2529c0dc1a4c366c719782f80141c3c299a45c176673"
     },
     {
       "path": "apps/README.md",
@@ -111,13 +111,13 @@
     },
     {
       "path": "docs/assets/readme/ai-chat.jpg",
-      "bytes": 118719,
-      "sha256": "f1516fdaf2b73e853a513ebf728805659d614e192efc726e4c189ed9b85b10ac"
+      "bytes": 149795,
+      "sha256": "e55fb8fe29f9dafd9f700edd1d6baee46f6a735351a0bcb2c29fde160a4cadeb"
     },
     {
       "path": "docs/assets/readme/ai-create.jpg",
-      "bytes": 95639,
-      "sha256": "81b8e4c81771c588864660f07baa01f5db78d803ea021986a02683a743c58769"
+      "bytes": 140245,
+      "sha256": "0ca15f335d49148ce829fa0d670466d041309570e47700f1367ea066523862e6"
     },
     {
       "path": "docs/assets/readme/browse.svg",
@@ -156,13 +156,13 @@
     },
     {
       "path": "docs/assets/readme/my-apps.jpg",
-      "bytes": 240553,
-      "sha256": "27aabc2e244a064170a5729c808c34d131942c4b2a8543c8a8fa50afd7058c7b"
+      "bytes": 175580,
+      "sha256": "463cc42712baacb72afab6374d74b7d187d5b44c7ce2fbd80344a9683a309e6c"
     },
     {
       "path": "docs/assets/readme/share-actions-full.jpg",
-      "bytes": 136618,
-      "sha256": "a7b5d1e674110a61822cbccb8909c13b8cdb1cadd3e72e2a5c23eec08c38799d"
+      "bytes": 92413,
+      "sha256": "21cb4a8bc33700b6c375295fe9e188bb6229b5a83afd246f5ea014c0c7c9f492"
     },
     {
       "path": "docs/assets/readme/share-actions.jpg",
@@ -171,8 +171,8 @@
     },
     {
       "path": "docs/assets/readme/share-submission.jpg",
-      "bytes": 155326,
-      "sha256": "76730578866b46a12dabb3a590f7b8d3878dd519df8ea5c05ce1eae0934c45af"
+      "bytes": 113480,
+      "sha256": "1bee1bb4d9d40d40f07bee1f8babe3f5f6b9932a80843fda00383a38293e6bb8"
     },
     {
       "path": "docs/assets/user-guide/client-update.jpg",
@@ -286,8 +286,8 @@
     },
     {
       "path": "docs/linux-operations.md",
-      "bytes": 15243,
-      "sha256": "f25e526228cbe00c4a649b45e04564f97a89809a1e06fdbe10830f89e5b9ffe5"
+      "bytes": 15246,
+      "sha256": "7e0fc5d4f4cb99397dcdf2fcd1f22ac0baa893e02cc594776f17cbd604efb161"
     },
     {
       "path": "docs/local-ai-setup.md",
@@ -306,13 +306,13 @@
     },
     {
       "path": "docs/workshop-console.md",
-      "bytes": 15831,
-      "sha256": "9534818e3cd2d6f8d4bfb7bbfe7a50b974ae2f0b37462a82ba57faa67b3b1104"
+      "bytes": 15839,
+      "sha256": "4363c8768d18c00a6e26c8a66a1979a1324d51080ede1313c8a231260a25b3df"
     },
     {
       "path": "docs/workshop-setup.md",
-      "bytes": 22548,
-      "sha256": "4a153dacae02a871a8926ae73f3ec7ee2ad5fb4b0353c0547a4e6082ed641c51"
+      "bytes": 23859,
+      "sha256": "6cb6e00b4230b097cb087f5af89e22b06cf4b5f1e6fde4d4292c1e04c642ab61"
     },
     {
       "path": "src/public/AGENTS.md",

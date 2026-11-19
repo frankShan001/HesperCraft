@@ -185,4 +185,4 @@
 > - **消息分类**：默认使用无需额外申请权益的 `MARKETING` 类别；如需正式生产业务提醒类别，需按华为官方规则另行申请。
 > - **提醒 ≠ 已装机**：收到「构建和签名已完成」通知仅代表安装包已在工作室就绪，点开通知回「快递员」即可继续下载安装。
 
-**官方参考**：[华为 Push 请求体参数](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/push-scenariozed-api-request-param/) · [通知消息说明](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/push-send-alert/) · [Push 签名配置](https://developer.huawei.com/consumer/cn/doc/harmonyos-guides/push-config-setting)
+**官方参考**：[华为 Push 请求体参数](https://developer.huawei.com/consumer/cn/doc/doccenter-references/api/push-scenariozed-api-request-param) · [通知消息说明](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/push-send-alert) · [Push 签名配置](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/push-config-setting)

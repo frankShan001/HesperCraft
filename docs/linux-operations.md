@@ -81,7 +81,7 @@ curl --silent --output /dev/null --write-out '%{http_code}\n' -H 'Host: <服务�
 新应用默认走 AGC Connect API 准备调试签名：同一工作室与 API Client 下可复用受控调试证书与私钥，但**每个应用仍拥有独立包名、应用记录与调试 Profile**（见 [华为官方关于调试证书复用与 Profile 区分说明](https://developer.huawei.com/consumer/cn/forum/topic/0203200134691581620)）。在管理台保存凭据、选定项目并配对手机后，勾选 **`「允许登记当前已配对手机用于调试签名」`**。
 
 > [!WARNING]
-> 若遇 `E_AGC_DEVICE_REGISTRATION_UNCERTAIN`、`E_AGC_UNCERTAIN` 或 `E_AGC_CERT_CREATE_REJECTED`，系统会留存私有请求记录供只读核对，**切勿盲目删除日志、锁文件或密钥强行重发**（证书配额限制见 [华为官方故障说明](https://developer.huawei.com/consumer/cn/doc/harmonyos-faqs/signature-service-troubleshooting-0001)）。
+> 若遇 `E_AGC_DEVICE_REGISTRATION_UNCERTAIN`、`E_AGC_UNCERTAIN` 或 `E_AGC_CERT_CREATE_REJECTED`，系统会留存私有请求记录供只读核对，**切勿盲目删除日志、锁文件或密钥强行重发**（证书配额限制见 [华为官方故障说明](https://developer.huawei.com/consumer/cn/doc/doccenter-tools-faq/signature-service-troubleshooting-0001)）。
 
 ### 4. 受控源码升级
 
@@ -178,7 +178,7 @@ podman run --pull=never --rm --network none --read-only --cap-drop=ALL \
 | **Codex CLI** | 开源；npm `@openai/codex`（`installed_recipe`） | Node.js `20+`；支持 `codex exec` 单次调用。 | [CLI 文档](https://learn.chatgpt.com/docs/codex/cli) · [示例](https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex) |
 | **Claude Code** | 商业；npm `@anthropic-ai/claude-code`（`installed_recipe`） | Node.js `22+`；原生入口当前仅核验 `2.1.318` Linux x64 glibc 可选包；支持 `claude -p`。 | [安装](https://code.claude.com/docs/en/setup) · [无头运行](https://code.claude.com/docs/en/headless) |
 | **DeepSeek Harness (DSH)** | 开源 MIT；npm `@deepseek-ai/dsh`（`installed_recipe`） | 固定预览包 `0.2.1-rc.5`、Node.js `≥24.9.0`；通过统一模型服务配置端点与 Key。 | [仓库](https://github.com/deepseek-ai/deepseek-harness/blob/master/README.md) · [headless](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/headless/README.md) |
-| **OpenCode / Copilot / Cline / Crush** | npm（`installed_recipe`） | 可在管理台计划并安装受管版本，暂未内置自动执行适配。 | [OpenCode](https://opencode.ai/v2/docs) · [Copilot](https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli) · [Cline](https://github.com/cline/cline/blob/main/apps/cli/README.md) · [Crush](https://github.com/charmbracelet/crush) |
+| **OpenCode / Copilot / Cline / Crush** | npm（`installed_recipe`） | 可在管理台计划并安装受管版本，暂未内置自动执行适配。 | [OpenCode](https://opencode.ai/docs/) · [Copilot](https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli) · [Cline](https://github.com/cline/cline/blob/main/apps/cli/README.md) · [Crush](https://github.com/charmbracelet/crush) |
 | **Kimi / Qoder / Cursor / Kiro / Goose / Aider / Continue / Mistral Vibe** | `manual_guided` | 提供官方指引，可由 [服务器 AI 协助安装](local-ai-setup.md#三请服务器-ai-协助安装-cli)。 | [Kimi](https://github.com/MoonshotAI/kimi-code) · [Qoder](https://docs.qoder.com/zh/cli/installation) · [Cursor](https://cursor.com/docs/cli/overview) · [Kiro](https://kiro.dev/docs/getting-started/installation/) · [Goose](https://github.com/aaif-goose/goose) · [Aider](https://aider.chat/docs/install.html) · [Continue](https://docs.continue.dev/cli/quickstart) · [Mistral](https://docs.mistral.ai/getting-started/quickstarts/vibe-code/install-cli) |
 | **iFlow CLI / OpenHands CLI（旧）** | `not_compatible` | iFlow 要求内存 `≥4 GiB`（超出 2 GiB 工作室规格）；OpenHands 旧 CLI 已停止维护。 | [心流](https://platform.iflow.cn/cli/quickstart) · [OpenHands](https://github.com/OpenHands/docs/blob/main/openhands/usage/cli/quick-start.mdx) |
 
