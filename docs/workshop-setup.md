@@ -10,7 +10,7 @@
 
 | 步骤 | 做什么 | 在哪操作 | 完成标志 |
 | :---: | :--- | :--- | :--- |
-| **1** | [检查环境并安装工作室](#1-检查环境并安装工作室) | 🖥️ 电脑安装助手 + 云服务器 | 窗口输出管理台访问地址 |
+| **1** | [检查环境并安装工作室](#1-检查环境并安装工作室) | 🖥️ Linux 云服务器的终端 | 安装向导显示管理台地址 |
 | **2** | [登录管理台与六步向导](#2-登录管理台与六步向导) | 🌐 电脑浏览器 | 改密成功，看到 `准备个人工作室 · 已配置` |
 | **3** | [配置华为开发者账号](#3-配置自己的华为开发者账号) | 🌐 电脑浏览器 | 看到 `项目访问已验证` |
 | **4** | [连接 AI](#4-连接-ai) | 🌐 电脑浏览器 | 看到 `调用测试通过` 并设为默认 |
@@ -36,46 +36,62 @@
 
 <a name="materials"></a>
 
-> **`操作位置`**　🖥️ Windows 电脑（使用内置图形安装助手）
-
-### 第 1 步：打开 Windows 安装助手
-下载本项目源码并解压，进入目录 `src → public → control-plane → scripts`，双击运行 **`workshop-launcher.pyw`**（[查看脚本源码](../src/public/control-plane/scripts/workshop-launcher.pyw)）。
-
-> [!TIP]
-> 如果 Windows 弹出“选择打开方式”，请先安装带 Tk 组件的 Python 3。助手会调用 Windows 自带的 OpenSSH 客户端连接服务器。
-
-### 第 2 步：检查服务器环境
-1. 在云厂商控制台打开**「实例详情」**，记下服务器的**公网地址**。
-2. 在助手中填入**公网地址**、**SSH 登录用户名**和 **SSH 端口**（默认为 `22`），点击 **`「检查服务器」`**。
-3. 在弹出的 SSH 窗口按提示输入密码或确认密钥登录；首次连接请核对服务器指纹。
+> **`操作位置`**　自己的 Linux 云服务器。可以在云服务商的控制台打开这台服务器的网页终端，也可以从 macOS、Linux 或 Windows 通过 SSH 登录。
 
 > [!NOTE]
-> 如果检查报告提示服务器上**已经装过工作室**，无需重装，直接打开原管理台地址，从 [第 2 节](#2-登录管理台与六步向导) 继续即可。
+> **按你的场景选择安装方式**（已经能打开管理台的用户，请直接跳到 [第 2 节：登录管理台](#2-登录管理台与六步向导)）：
+> - **全新服务器 / 已有站点想复用反代（推荐命令行）** → 按下方「在服务器终端启动安装向导」操作，向导会先只读检查，支持安全复用已有 HTTPS 反代。
+> - **Windows 电脑不想敲命令或手动上传工具包** → 展开下方的 [Windows 图形安装助手](#windows-launcher)（macOS / Linux 桌面请直接用终端或 AI 助手）。
+> - **习惯让 AI 代劳（电脑本机 AI 或服务器已有 AI 工具）** → 展开下方「让 AI 助手协助检查与部署」，或直接阅读 [AI 部署指南](local-ai-setup.md)。
+> - **离线 / 受限内网环境** → 查看 [离线安装参考](linux-operations.md)。
 
-### 第 3 步：准备华为编译工具包
-前往 [华为开发者联盟下载中心](https://developer.huawei.com/consumer/cn/download/) 下载 **Linux Command Line Tools** 压缩包，并记下下载页给出的 **`SHA-256` 校验值**（工作室用它编译鸿蒙应用）。
+### 在服务器终端启动安装向导
 
-回到安装助手，点击 **`「选择电脑上的工具包」`** 选中刚下载的压缩包，安装时助手会自动上传。
+1. **放行端口并下载华为编译工具包**：确认安全组端口已放行，并从 [华为开发者联盟下载中心](https://developer.huawei.com/consumer/cn/download/) 下载 **Linux Command Line Tools** 压缩包，记下下载页的 **`SHA-256` 校验值**，把原压缩包传到云服务器并记下完整路径。
 
-### 第 4 步：填写配置并开始安装
-回到助手，点击 **`「安装工作室」`**，按弹窗依次填写：
-- **校验值**：粘贴刚才复制的 `SHA-256` 校验值（如果工具包已提前上传到服务器，可跳过上传并直接填写服务器文件路径）。
-- **HTTPS 访问方式**（二选一）：
-  - **已有 HTTPS 反向代理** → 选择 **`「复用」`**；
-  - **由工作室自动管理证书** → 填入域名或固定公网 IPv4、证书通知邮箱，并确认条款。
+<p align="center">
+  <img src="assets/workshop-setup/prepare-server.png" width="680" alt="启动安装向导前确认端口放行与华为 Linux 编译工具包"><br>
+  <sub>图 1-1：安装前确认云安全组端口与华为 Linux 编译工具包</sub>
+</p>
 
-安装完成后，助手窗口会直接显示你的**管理台访问地址**。
+2. **在服务器终端运行一键向导**（若已用 `root` 登录，可省略命令中的 `sudo`）：
+
+   ```sh
+   curl -fsSL https://api.gitcode.com/api/v5/repos/shansjl/HesperCraft/raw/src/public/control-plane/scripts/install.sh | sudo bash
+   ```
+
+3. **按交互提示完成配置**：命令会先只读检查服务器（若显示 `review-existing`，先核对已有工作室或安装记录）。首次安装且检查通过时，在「继续准备安装？」输入 `y`，依次填写域名或固定公网 IPv4、工具包路径与校验值；已有 HTTPS 反向代理选择**复用**，由工作室自动申请证书则填写通知邮箱并确认条款。
+4. **记下管理台访问地址**：确认摘要并完成安装后，终端会直接输出**管理台访问地址**（复用已有反代时，按提示接入并重载代理配置）。接着即可直接进入下方 [第 2 节：登录管理台](#2-登录管理台与六步向导)。
+
+<p align="center">
+  <img src="assets/workshop-setup/interactive-wizard.png" width="680" alt="交互式一键部署向导与安装完成输出管理台地址示意"><br>
+  <sub>图 1-2：交互向导完成安装后，终端会直接给出管理台地址与初始密码（图中 IP 为示例地址）</sub>
+</p>
+
+<a name="windows-launcher"></a>
 
 <details>
-<summary><strong>🤖 进阶：服务器上已有可用的码道，想让 AI 直接代为部署</strong></summary>
+<summary><strong>在 Windows 电脑上使用图形安装助手</strong></summary>
+
+助手通过 SSH 登录云服务器，在服务器上启动同一个安装向导。
+
+1. 下载本项目源码并解压，进入 `src → public → control-plane → scripts`，双击 **`workshop-launcher.pyw`**。如果 Windows 提示选择打开方式，先安装带 Tk 组件的 Python 3。如果助手提示找不到 SSH，在 Windows 的「可选功能」中安装 OpenSSH 客户端。[查看安装助手源码](../src/public/control-plane/scripts/workshop-launcher.pyw)
+2. 从云服务商的实例详情复制服务器公网地址，在助手中填入地址、SSH 用户名和端口（默认 `22`），点击「检查服务器」。首次连接时核对服务器指纹，再按 SSH 提示登录。
+3. 点击「选择电脑上的工具包」，选中从华为下载的 **Linux Command Line Tools** 压缩包，助手会在安装时上传。工具包已在服务器上时可以跳过上传。
+4. 检查通过后点击「安装工作室」，在弹出的终端中按提示填写校验值和 HTTPS 配置。如果跳过了上传，还要填写工具包在服务器上的完整路径。安装完成后，终端会显示管理台地址。
+
+</details>
+
+<details>
+<summary><strong>🤖 让 AI 助手协助检查与部署（电脑本机 AI / 服务器已有 AI 工具）</strong></summary>
 
 <br>
 
-在目标服务器的码道会话中发送下面这句话即可：
+将下面这段话发给你电脑上的 AI 助手，或发给目标服务器上已有的 AI 工具：
 
-> “请按照本项目的部署指南检查服务器、已有站点和端口，列出需要补齐的材料。等我确认后安装工作室，并告诉我管理台地址。”
+> “请先查阅 https://gitcode.com/shansjl/HesperCraft 中的 docs/local-ai-setup.md 和 docs/workshop-setup.md，检查我的环境、已有站点和端口，列出需要补齐的材料与变更计划。等我确认后安装工作室，并告诉我管理台地址。”
 
-详见 [服务器本机部署指南](local-ai-setup.md)。
+详见 [用 AI 部署工作室与 MCP 接入指南](local-ai-setup.md)。
 
 </details>
 
@@ -97,11 +113,39 @@
 </details>
 
 <details>
-<summary><strong>🛠️ 备选：使用 macOS / Linux 电脑部署、离线安装或断点续装</strong></summary>
+<summary><strong>🛠️ 离线安装或断点续装</strong></summary>
 
 <br>
 
-可由服务器上的码道按 [服务器本机部署指南](local-ai-setup.md) 协助部署，或由管理员通过 [源码与离线安装入口](../src/public/control-plane/README.md) 手动执行。若安装中途中断，请先核对原安装清单和报错原因，修复后沿用原清单继续安装。
+离线安装请参阅[源码与离线安装入口](../src/public/control-plane/README.md)。若安装中途中断，请先核对原安装清单和报错原因，修复后沿用原清单继续安装。
+
+</details>
+
+<details>
+<summary><strong>❓ 排障：服务启动失败或管理台打不开怎么办？</strong></summary>
+
+<br>
+
+安装脚本在成功退出前会强校验 `harmony-control`、`hm-tunnel`、`harmony-foreman` 服务均为运行中；如果安装中途报错，或装完后浏览器打不开管理台，按以下 3 步在服务器终端排查：
+
+1. **检查服务是否都在 `active (running)`**：
+   ```sh
+   sudo systemctl status harmony-control hm-tunnel harmony-foreman nginx --no-pager
+   ```
+   若某项为 `failed` 或 `inactive`，查看它的最近日志定位原因（按实际服务名替换）：
+   ```sh
+   sudo journalctl -u harmony-control -n 50 --no-pager
+   ```
+   修复报错后，重新运行安装命令（或沿用 `/root/harmony-install/output/setup-manifest.json`）即可断点续跑。
+2. **检查管理台本机回环是否正常**：
+   ```sh
+   curl -I -H 'Host: <你的公网IP或域名>:9443' http://127.0.0.1:8765/console/
+   ```
+   - 返回 `200` 或 `302` → 说明工作室本身运行正常，问题出在**云安全组、主机防火墙或反向代理**；
+   - 连不上 → 运行 `sudo ss -lntup | grep -E '8765|8766|9100|9443|443'` 核对端口监听。
+3. **检查公网防火墙与反代入口**：
+   - **工作室自动管证书**：核对云厂商安全组与 `sudo ufw status` 是否放行了 `TCP 9443`（管理台）、`TCP 443`、`TCP 9100`、`TCP 80`。
+   - **复用已有反代**：确认已把安装器生成的手机/管理配置接入站点，并执行 `sudo nginx -t && sudo systemctl reload nginx`。
 
 </details>
 

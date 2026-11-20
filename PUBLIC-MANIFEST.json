@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "files": 863,
-  "sourceSHA": "e21818e47fb84825ee324d0bfbf73ee50d80ccc4514ee21d469327ded67e3e30",
-  "bytes": 24315684,
+  "files": 866,
+  "sourceSHA": "e98f7434c30a0e2b13242a1a7807b4b2dc18e8ec7e719d38718c1d46809de101",
+  "bytes": 24559169,
   "entries": [
     {
       "path": ".gitcode/ISSUE_TEMPLATE/app-create.yml",
@@ -36,8 +36,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 7456,
-      "sha256": "29395d569bb5413b96fd2529c0dc1a4c366c719782f80141c3c299a45c176673"
+      "bytes": 7789,
+      "sha256": "be49032be7b67af843a73c952ae94333f7af3323fb8b9e31ec482920909e7ef1"
     },
     {
       "path": "apps/README.md",
@@ -71,8 +71,8 @@
     },
     {
       "path": "docs/README.md",
-      "bytes": 4590,
-      "sha256": "463335ebc031aad30c00ea1177477836297ca960faa452cf543cbccbb1780746"
+      "bytes": 4830,
+      "sha256": "dd48a56e10bb3c648ca303eec33ea0569d8f28fb57af8c14466af37ce81c749b"
     },
     {
       "path": "docs/app-submission.md",
@@ -215,6 +215,11 @@
       "sha256": "21af9ea5ac1f05e7d279c7f14657436a1637a88bf6b269436c3a8b551e7bb670"
     },
     {
+      "path": "docs/assets/workshop-setup/ai-deploy-inspect.png",
+      "bytes": 150868,
+      "sha256": "68d843cc1dba6e0140b65612a63de51fa17c1851f7f68c6119f042be67926c57"
+    },
+    {
       "path": "docs/assets/workshop-setup/ai-install.png",
       "bytes": 14899,
       "sha256": "f22435515032b26034de2cb6134179d0a38414dc74344e3b53e1697199d0b8d0"
@@ -266,8 +271,13 @@
     },
     {
       "path": "docs/assets/workshop-setup/prepare-server.png",
-      "bytes": 101754,
-      "sha256": "71b5e9485feadd494174d0bc2a77501dedfdda6734df6ffa61d549135e87f61c"
+      "bytes": 131219,
+      "sha256": "d48a30ecc9b5c0aef6b26a60771615158622d0ee0803cd548f9c3d92a277d8a9"
+    },
+    {
+      "path": "docs/assets/workshop-setup/windows-launcher.png",
+      "bytes": 55452,
+      "sha256": "e1603e171e5d162869846c612f539897c78b8ee40619eb05f0970ce1a7a030fc"
     },
     {
       "path": "docs/assistant-guide.md",
@@ -291,13 +301,18 @@
     },
     {
       "path": "docs/local-ai-setup.md",
-      "bytes": 8539,
-      "sha256": "0d2467bafdd7a537567b72c29a089d091ad92408c14134cd583cc50f21059a19"
+      "bytes": 7693,
+      "sha256": "75cf4c4ed43a97f6eeddf170362962cfb3ea4cb1c285fb4484d72cda6d6ae290"
     },
     {
       "path": "docs/overview.md",
       "bytes": 5214,
       "sha256": "921f6aab4a865551f5b3a8eae64dcf1bac9151f65352b4c12175a629f2b0a422"
+    },
+    {
+      "path": "docs/setup-windows.md",
+      "bytes": 4142,
+      "sha256": "974e3923b9866b1c0587954c80ad816bb75d243f4164f97d46e8ed5fa3ff792e"
     },
     {
       "path": "docs/user-guide.md",
@@ -311,8 +326,8 @@
     },
     {
       "path": "docs/workshop-setup.md",
-      "bytes": 23859,
-      "sha256": "6cb6e00b4230b097cb087f5af89e22b06cf4b5f1e6fde4d4292c1e04c642ab61"
+      "bytes": 27547,
+      "sha256": "62fd82a61df5b4261f5ff22ab37837a1f64647d228ac7a6b7f523d079152c503"
     },
     {
       "path": "src/public/AGENTS.md",
@@ -3136,8 +3151,8 @@
     },
     {
       "path": "src/public/devtools/release/public-files.json",
-      "bytes": 52542,
-      "sha256": "49e7d08bb862fdeab946c4ec40c2f18d665c33fbc427078593d68c18a0113908"
+      "bytes": 52685,
+      "sha256": "00d4686a61d9e793e2210e50b655fcfb7164469a0025430d484e528065a41244"
     },
     {
       "path": "src/public/devtools/requirements-assets.txt",
