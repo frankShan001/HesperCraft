@@ -1,8 +1,8 @@
 {
   "version": 1,
   "files": 866,
-  "sourceSHA": "e98f7434c30a0e2b13242a1a7807b4b2dc18e8ec7e719d38718c1d46809de101",
-  "bytes": 24559169,
+  "sourceSHA": "43850bc27f1bb6d742c53b214de18f3e7b80675958dedf7162707b1c7e0010f8",
+  "bytes": 24587728,
   "entries": [
     {
       "path": ".gitcode/ISSUE_TEMPLATE/app-create.yml",
@@ -216,8 +216,8 @@
     },
     {
       "path": "docs/assets/workshop-setup/ai-deploy-inspect.png",
-      "bytes": 150868,
-      "sha256": "68d843cc1dba6e0140b65612a63de51fa17c1851f7f68c6119f042be67926c57"
+      "bytes": 160204,
+      "sha256": "669b7010a13b0cb162b874b48a2b3226a4c840f352d2442ce29fe54725f7433b"
     },
     {
       "path": "docs/assets/workshop-setup/ai-install.png",
@@ -256,8 +256,8 @@
     },
     {
       "path": "docs/assets/workshop-setup/interactive-wizard.png",
-      "bytes": 273320,
-      "sha256": "bd87da503ff1bca0e4ce49b48505eb9125e4f625a731cee46d9487514febcae2"
+      "bytes": 287163,
+      "sha256": "7e62ba5af7b378b10378aad4e86ac273bc33d6995af86a9f9ce8c7a1a34abacc"
     },
     {
       "path": "docs/assets/workshop-setup/phone-approval.png",
@@ -276,8 +276,8 @@
     },
     {
       "path": "docs/assets/workshop-setup/windows-launcher.png",
-      "bytes": 55452,
-      "sha256": "e1603e171e5d162869846c612f539897c78b8ee40619eb05f0970ce1a7a030fc"
+      "bytes": 60832,
+      "sha256": "2c190f1259ac078d6bbf8b68afd74c17e8d6ae4eb617c9cd3ca1d0ddb33cc08b"
     },
     {
       "path": "docs/assistant-guide.md",
