@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-INSTALLER = "https://api.gitcode.com/api/v5/repos/shansjl/HesperCraft/raw/src/public/control-plane/scripts/install.sh"
+INSTALLER = "https://api.gitcode.com/api/v5/repos/shansjl/HesperCraft/raw/src/public/control-plane/scripts/install.sh?ref=v2.2.7"
 
 
 def ssh_arguments(mode, host, user, port, archive_dir=None):

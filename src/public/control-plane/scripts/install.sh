@@ -10,14 +10,17 @@ esac
 command -v python3 >/dev/null || { echo '请先在目标 Linux 主机准备 Python 3，再运行环境探测。' >&2; exit 1; }
 repo=/root/HesperCraft
 scripts=src/public/control-plane/scripts
+release_tag=v2.2.7
+using_checkout=false
 if [[ -f "${BASH_SOURCE[0]:-}" ]]; then
   script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
   report=$(python3 -B "$script_dir/inspect-host.py")
   if [[ "$script_dir" == */"$scripts" && -e "${script_dir%/"$scripts"}/.git" ]]; then
     repo=${script_dir%/"$scripts"}
+    using_checkout=true
   fi
 else
-  report=$(curl -fsSL "https://api.gitcode.com/api/v5/repos/shansjl/HesperCraft/raw/$scripts/inspect-host.py" | python3 -B -)
+  report=$(curl -fsSL "https://api.gitcode.com/api/v5/repos/shansjl/HesperCraft/raw/$scripts/inspect-host.py?ref=$release_tag" | python3 -B -)
 fi
 if [[ "$mode" != --install ]]; then printf '%s\n' "$report"; fi
 [[ "$mode" != --inspect ]] || exit 0
@@ -63,7 +66,14 @@ if (( ${#missing[@]} )); then
   fi
 fi
 if [[ ! -e "$repo/.git" ]]; then
-  git clone --depth 1 https://gitcode.com/shansjl/HesperCraft.git "$repo"
+  git clone --depth 1 --branch "$release_tag" https://gitcode.com/shansjl/HesperCraft.git "$repo"
+elif [[ "$using_checkout" == false ]]; then
+  if ! expected=$(git -C "$repo" rev-parse --verify "refs/tags/$release_tag^{commit}") ||
+     [[ "$(git -C "$repo" rev-parse HEAD)" != "$expected" ]] ||
+     [[ -n "$(git -C "$repo" status --porcelain)" ]]; then
+    echo "已有源码目录与 $release_tag 的干净检出不一致。请核对本地修改，或在自己的检出中运行安装脚本。" >&2
+    exit 1
+  fi
 fi
 if ( : </dev/tty ) 2>/dev/null; then
   exec python3 -B "$repo/$scripts/setup-from-git.py" "$@" </dev/tty

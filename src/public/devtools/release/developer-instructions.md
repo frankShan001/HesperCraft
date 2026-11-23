@@ -4,6 +4,8 @@
 
 ## 维护本地定制版本
 
+HesperCraft 的原创公开源码采用 Apache-2.0。GitCode 用户 `shansjl` 维护官方版本和官方作品目录。发布独立派生版时，请使用自己的发行名称，并在 README 或发布说明中注明源自 [HesperCraft](https://gitcode.com/shansjl/HesperCraft)，附上所基于的上游版本或提交。
+
 上游官方版本使用三段式版本号（对应 `vX.Y.Z` 发布标签及 `src/public/courier/official-version.json`）。当你基于某个官方版本做本地修改并重新打包交付时，请在三段基础版本号后面追加第 4 段正整数修订号（例如 `2.3.0.1`、`2.3.0.2`）；只有合并并核对了新的上游官方版本后，才更新前三段版本号，且首次基于新官方版本交付时从 `.1` 开始递增。
 
 在项目 Git 根目录下运行以下命令，即可同步更新工程版本号与 `developer-version.json`（其中 `COMMIT` 为当前合并的官方完整提交号，`CODE` 为高于手机当前已安装版本的整数 `versionCode`）：

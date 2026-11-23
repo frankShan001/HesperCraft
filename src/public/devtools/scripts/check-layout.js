@@ -5,7 +5,7 @@ const { spawnSync } = require('child_process');
 
 const root = path.resolve(__dirname, '../../../..');
 const source = path.join(root, 'src');
-const rootNames = new Set(['src', 'apps', 'reports', 'planning', 'docs', 'promotion', 'local', 'README.md', 'PUBLIC-MANIFEST.json', 'AGENTS.md', '.gitignore', '.git', '.gitcode', '.codegraph']);
+const rootNames = new Set(['src', 'apps', 'reports', 'planning', 'docs', 'promotion', 'local', 'README.md', 'LICENSE', 'PUBLIC-MANIFEST.json', 'AGENTS.md', '.gitignore', '.git', '.gitcode', '.codegraph']);
 const modules = new Set(['courier', 'relay', 'foreman', 'delivery', 'devtools', 'examples', 'catalog', 'control-plane']);
 const generated = new Set(['build', 'dist', '.hvigor', '.idea', 'oh_modules', 'node_modules', '__pycache__', '.venv']);
 const code = new Set(['.js', '.cjs', '.mjs', '.ts', '.ets', '.py', '.ps1', '.sh', '.bat', '.html', '.css', '.scss', '.jsx', '.tsx', '.vue', '.svelte', '.c', '.h', '.cpp', '.rs']);

@@ -17,6 +17,7 @@ const trees = [
   'docs/assets/node-console',
 ];
 const singles = [
+  'LICENSE',
   'src/public/control-plane/package.json', 'src/public/control-plane/README.md', 'src/public/foreman/package.json', 'src/public/relay/package.json',
   'src/public/delivery/package.json', 'src/public/delivery/package-lock.json', 'src/public/delivery/pyproject.toml',
   'src/public/catalog/data/center.json','src/public/catalog/data/legacy-listings.json',
@@ -27,13 +28,13 @@ const singles = [
   'docs/linux-operations.md', 'docs/local-ai-setup.md', 'docs/workshop-console.md', 'docs/external-projects.md',
 ];
 const ignored = new Set(['__pycache__', '.pytest_cache', 'node_modules', '.git', 'local', 'screenshots']);
-function addFile(rel, files) {
-  if (!safe(rel)) throw Error(`Unsafe source path: ${rel}`);
+function addFile(rel, files, archivePath = rel) {
+  if (!safe(rel) || !safe(archivePath)) throw Error(`Unsafe source path: ${rel}`);
   const source = path.join(root, ...rel.split('/'));
   const st = fs.lstatSync(source);
   if (!st.isFile() || st.isSymbolicLink() || st.nlink !== 1 || st.size > 8 * 1024 * 1024) throw Error(`Unsupported source file: ${rel}`);
   const bytes = fs.readFileSync(source);
-  files.push({path: prefix + rel, bytes, sha256: sha(bytes)});
+  files.push({path: prefix + archivePath, bytes, sha256: sha(bytes)});
 }
 function walk(rel, files) {
   const st = fs.lstatSync(path.join(root, ...rel.split('/')));
@@ -53,18 +54,21 @@ function addJson5(files) {
     if (lock.packages?.['']?.dependencies?.json5 !== '2.2.3' || p?.version !== '2.2.3' ||
         p?.resolved !== 'https://registry.npmjs.org/json5/-/json5-2.2.3.tgz' ||
         p?.integrity !== 'sha512-XmOWe7eyHYH14cLdVPoyg+GOH3rYX++KpzrylJwSW98t3Nk+U8XOl8FWKOgwtzdb8lXGf6zYwDUzeHMWfxasyg==') throw Error(`JSON5 ${moduleName} lock mismatch`);
-    const dep = path.join(root,`src/public/${moduleName}/node_modules/json5`);
+    const destination = `src/public/${moduleName}/node_modules/json5`;
+    const source = fs.lstatSync(path.join(root,destination), {throwIfNoEntry:false})
+      ? destination : 'src/public/node_modules/json5';
+    const dep = path.join(root,source);
     for (const item of [dep,path.join(dep,'lib')]) {
       const st=fs.lstatSync(item);if(!st.isDirectory()||st.isSymbolicLink())throw Error('JSON5 dependency directory is unsafe');
     }
     const pkg = JSON.parse(fs.readFileSync(path.join(dep,'package.json'),'utf8'));
     if (pkg.name !== 'json5' || pkg.version !== '2.2.3' || pkg.main !== 'lib/index.js') throw Error('JSON5 installed package mismatch');
-    addFile(`src/public/${moduleName}/node_modules/json5/package.json`,files);
-    addFile(`src/public/${moduleName}/node_modules/json5/LICENSE.md`,files);
+    addFile(source+'/package.json',files,destination+'/package.json');
+    addFile(source+'/LICENSE.md',files,destination+'/LICENSE.md');
     for (const name of fs.readdirSync(path.join(dep,'lib')).sort()) {
       if (/^[A-Za-z0-9_.-]+\.d\.ts$/.test(name)) continue;
       if (!/^[A-Za-z0-9_.-]+\.js$/.test(name)) throw Error('Unexpected JSON5 runtime file');
-      addFile(`src/public/${moduleName}/node_modules/json5/lib/${name}`,files);
+      addFile(`${source}/lib/${name}`,files,`${destination}/lib/${name}`);
     }
     if (!files.some(x=>x.path===prefix+`src/public/${moduleName}/node_modules/json5/lib/index.js`)) throw Error(`Missing ${moduleName} JSON5 entry`);
   }

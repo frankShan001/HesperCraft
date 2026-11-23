@@ -19,6 +19,7 @@ const profile = {version:2,host:'localhost',port:1234,serverName:'localhost',ca:
   serverCertSha256:crypto.createHash('sha256').update(cert).digest('hex'),credentialId:'cred',
   token:'test-secret-never-log',ownerId:'owner',deviceId:'device',role:'foreman'};
 function fixture(t) {
+  fs.mkdirSync(path.join(root,'local'), {recursive:true});
   const dir=fs.mkdtempSync(path.join(root,'local','foreman-device-gate-'));
   const manifest=path.join(dir,'manifest.json'), receipt=path.join(dir,'receipt.json');
   const env={COURIER_UPDATE_MANIFEST:manifest,COURIER_UPDATE_RECEIPT:receipt};

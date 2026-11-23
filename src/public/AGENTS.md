@@ -1,3 +1,5 @@
 # 开发约定
 
-“发现”页使用 GitCode 上 `shansjl/HesperCraft` 的 `apps/catalog.json`。仅 HesperCraft 原项目作者（GitCode：`shansjl`）可以修改该中心节点的位置。若改动会使默认配置或故障回退指向其他仓库或清单，且没有原作者的明确指示，请在修改前停下该项工作。个人项目使用“我的收藏”，公开收录走投稿流程。
+HesperCraft 官方版本和官方作品目录由原作者（GitCode 用户 `shansjl`）维护。官方版本的“发现”页使用 `shansjl/HesperCraft` 的 `apps/catalog.json`。修改官方版本的默认目录或故障回退地址须由原作者明确决定。个人项目使用“我的收藏”，公开收录走投稿流程。
+
+独立派生版可修改源码和目录配置。对外发布时，请使用自己的发行名称，注明源自 HesperCraft，并提供上游仓库链接及所基于的版本或提交。使用自有目录时，请向使用者标明目录来源。

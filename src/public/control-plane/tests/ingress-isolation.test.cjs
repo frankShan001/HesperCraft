@@ -8,6 +8,8 @@ const net=require('node:net');
 const http=require('node:http');
 const crypto=require('node:crypto');
 const {spawn}=require('node:child_process');
+const {once}=require('node:events');
+const {createInterface}=require('node:readline');
 const {createServer}=require('../src/server.cjs');
 
 const privateOrigin='https://node.example:9443';
@@ -98,13 +100,30 @@ test('private owner session and public mobile grant stay on separate listeners',
 
 test('CLI closes private listener when mobile listener cannot bind',async t=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'control-ingress-cli-'));
-  const reservation=net.createServer();await listen(reservation);
-  const mobilePort=reservation.address().port;
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  // Node listeners enable address reuse. Reserve a genuinely unavailable TCP port.
+  const reservation=spawn(process.platform==='win32'?'py':'python3',['-c',[
+    'import socket, sys',
+    'with socket.socket() as server:',
+    '    if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):',
+    '        server.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)',
+    '    server.bind(("127.0.0.1", 0))',
+    '    server.listen()',
+    '    print(server.getsockname()[1], flush=True)',
+    '    sys.stdin.read()',
+  ].join('\n')],{stdio:['pipe','pipe','inherit']});
+  t.after(()=>reservation.stdin.end());
+  await once(reservation,'spawn');
+  let mobilePort;
+  for await (const line of createInterface({input:reservation.stdout})) {
+    mobilePort=Number(line);
+    break;
+  }
+  assert.ok(Number.isInteger(mobilePort) && mobilePort>0 && mobilePort<=65535);
   const probe=net.createServer();await listen(probe);const port=probe.address().port;await close(probe);
   const config={schema:1,host:'127.0.0.1',port,mobilePort,origin:mobileOrigin,browserOrigin:privateOrigin};
   fs.writeFileSync(path.join(dir,'config.json'),JSON.stringify(config),{mode:0o600});
   fs.writeFileSync(path.join(dir,'owner-token'),ownerToken+'\n',{mode:0o600});
-  t.after(async()=>{await close(reservation);fs.rmSync(dir,{recursive:true,force:true});});
   const child=spawn(process.execPath,[path.join(__dirname,'../src/cli.js'),'serve','--state-dir',dir],{stdio:['ignore','pipe','pipe']});
   t.after(()=>{if(child.exitCode===null)child.kill();});
   let output='';child.stderr.on('data',chunk=>output+=chunk.toString());

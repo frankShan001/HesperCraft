@@ -155,7 +155,9 @@ function createRelay(config) {
   }
   function deny(sock, code) {
     const known = safeMessages[code] ? code : 'E_MESSAGE_FORMAT';
-    if (!sock.destroyed) sock.end('AUTH_ERROR ' + JSON.stringify({ code: known, message: safeMessages[known] }) + '\n');
+    if (sock.destroyed || sock.writableEnded) return;
+    sock.pause();
+    sock.end('AUTH_ERROR ' + JSON.stringify({ code: known, message: safeMessages[known] }) + '\n');
   }
   function status(identity) {
     for(const phone of couriers.values())if(same(phone.identity,identity))json(phone.sock,'STATUS',{foremanReady:foremen.has(key(identity))});

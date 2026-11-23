@@ -5,7 +5,7 @@ const path = require('node:path');
 const {pathToFileURL}=require('node:url');
 const sourceRoot = path.resolve(__dirname, '../..');
 const python = process.platform === 'win32' ? 'py' : 'python3';
-const env = { ...process.env, PYTHONDONTWRITEBYTECODE:'1',
+const env = { ...process.env, PYTHONDONTWRITEBYTECODE:'1', PYTHONUTF8:'1',
   PYTHONPATH:[path.join(sourceRoot,'delivery'), process.env.PYTHONPATH].filter(Boolean).join(path.delimiter) };
 function run(command, args, cwd) {
   const result = spawnSync(command, args, { cwd, env, stdio:'inherit' });

@@ -57,7 +57,7 @@
 2. **在服务器终端运行一键向导**（若已用 `root` 登录，可省略命令中的 `sudo`）：
 
    ```sh
-   curl -fsSL https://api.gitcode.com/api/v5/repos/shansjl/HesperCraft/raw/src/public/control-plane/scripts/install.sh | sudo bash
+   curl -fsSL https://api.gitcode.com/api/v5/repos/shansjl/HesperCraft/raw/src/public/control-plane/scripts/install.sh?ref=v2.2.7 | sudo bash
    ```
 
 3. **按交互提示完成配置**：命令会先只读检查服务器（若显示 `review-existing`，先核对已有工作室或安装记录）。首次安装且检查通过时，在「继续准备安装？」输入 `y`，依次填写域名或固定公网 IPv4、工具包路径与校验值；已有 HTTPS 反向代理选择**复用**，由工作室自动申请证书则填写通知邮箱并确认条款。

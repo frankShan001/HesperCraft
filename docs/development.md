@@ -142,7 +142,9 @@ node src/public/devtools/scripts/export-public.cjs --output D:/releases/hespercr
 
 ## 四、贡献准备与安全问题报告
 
-- **贡献准备**：公开仓库位于 [HesperCraft](https://gitcode.com/shansjl/HesperCraft)。目前开源许可证尚待最终确定，暂未开放外部平台源码合并（PR）。如需分享你制作的鸿蒙应用或元服务，请直接通过 [作品发布与目录收录指南](app-submission.md) 的三个表单提交，无需修改本仓库代码。
+HesperCraft 的原创公开源码采用 [Apache License 2.0](../LICENSE)。分发修改后的源码时，请附上许可证，保留适用的原有声明，并在改过的文件中注明修改。发布派生版时，请按[项目维护约定](../README.md#开源许可与官方维护)标明自己的发行名称和上游来源。
+
+平台源码暂未开放外部合并请求（PR）。分享你制作的鸿蒙应用或元服务，请使用[作品发布与目录收录指南](app-submission.md)中的表单。
 
 > [!CAUTION]
 > **安全问题反馈规范**  

@@ -95,6 +95,8 @@
 
 ## 目录与文档
 
+获取官方 2.2.7 源码可运行 `git clone --branch v2.2.7 https://gitcode.com/shansjl/HesperCraft.git`。在检出目录运行 `git rev-parse HEAD` 可查看完整提交号，反馈问题时请附上这个值。
+
 - **公开源码（`src/public/`）**：`courier/`（鸿蒙手机客户端）、`control-plane/`（工作室管理台与初始化）、`foreman/` & `delivery/`（AI 编排、编译签名与装机）、`relay/`（加密隧道中继）、`catalog/`（目录与源码检查）。
 - **本地开发检查**（Node.js 24 + Python）：
   ```sh
@@ -102,4 +104,8 @@
   ```
 - **常用文档**：[文档总导航](docs/README.md) · [手机使用指南](docs/user-guide.md) · [连续会话与多工程](docs/assistant-guide.md) · [外部项目与代码托管](docs/external-projects.md) · [收录申请指南](docs/app-submission.md) · [开发与开源规范](docs/development.md)
 
-项目开源许可证尚待最终确认，第三方组件和素材沿用各自许可。[项目概览与公开范围](docs/overview.md)
+## 开源许可与官方维护
+
+HesperCraft 的原创公开源码采用 [Apache License 2.0](LICENSE)。第三方组件、素材和目录收录的作品各自遵循原许可。
+
+GitCode 用户 `shansjl` 维护 HesperCraft 官方版本和[官方作品目录](apps/catalog.json)。发布派生版时，请使用自己的发行名称，在 README 或发布说明中注明源自 [HesperCraft](https://gitcode.com/shansjl/HesperCraft)，并标明所基于的上游版本或提交。若派生版使用自己的作品目录，请向使用者标明目录来源。

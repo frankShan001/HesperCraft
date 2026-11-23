@@ -4,6 +4,6 @@
   "description": "HDC Courier entry module",
   "main": "",
   "author": "",
-  "license": "",
+  "license": "Apache-2.0",
   "dependencies": {}
 }

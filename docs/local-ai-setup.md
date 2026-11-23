@@ -39,7 +39,7 @@ AI 会先在目标服务器运行只读检查（`install.sh --inspect`），盘�
 在平时运行 CLI 的服务器账号下打开终端，先以普通账号运行只读命令（若当前处于开发机或沙箱，须标明观察位置，再到目标机复查；账号密码与密钥由用户自行输入）：
 
 ```sh
-curl -fsSL https://api.gitcode.com/api/v5/repos/shansjl/HesperCraft/raw/src/public/control-plane/scripts/install.sh | bash -s -- --inspect
+curl -fsSL https://api.gitcode.com/api/v5/repos/shansjl/HesperCraft/raw/src/public/control-plane/scripts/install.sh?ref=v2.2.7 | bash -s -- --inspect
 ```
 
 #### 2. 盘点已有资源

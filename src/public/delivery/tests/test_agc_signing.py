@@ -272,7 +272,9 @@ class AGCSigningTests(unittest.TestCase):
             'certDownloadUrl':'https://fixture/cert'}] if self.client.cert else [])}
 
     def test_removed_shared_certificate_stops_before_app_creation_and_preserves_material(self):
-        self.private.mkdir(parents=True,mode=0o700);ensure_material(self.config,self.private)
+        self.private.mkdir(parents=True, exist_ok=True, mode=0o700)
+        if os.name != 'nt':
+            ensure_material(self.config, self.private)
         _shared_certificate(self.private,self.config,self.args['client_id'],self.client)
         folder=self.private/'shared-certificates'/hashlib.sha256(self.args['client_id'].encode()).hexdigest()
         before={p.relative_to(folder).as_posix():p.read_bytes() for p in folder.rglob('*') if p.is_file()}
