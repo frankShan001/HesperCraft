@@ -68,9 +68,9 @@ test('publication produces canonical form fields and keeps submission separate f
  const f=fixture(t),p=await f.preview('listing',{state:'create'});assert.equal(p.fullName,'shansjl/HesperCraft');assert.match(p.body,/### 申请类型\n\n首次收录/);assert.match(p.body,/### 工程目录\n\n\./);assert.match(p.body,/### 目标版本\n\na{40}/);
  const r=await f.service.handle(f.req('communitySubmit',{previewId:p.previewId},'listing'));assert.equal(r.record.state,'succeeded');
  assert.equal((await f.service.handle(f.req('publicationStatus',{appId:'app'}))).publication.listed,false);
- const changed=await f.preview('listing',{state:'update'});
- assert.match(changed.title,/^\[更新收录\] /);assert.match(changed.body,/### 申请类型\n\n更新收录/);
- f.setSnapshot({appId:'app',commit:'b'.repeat(40)});await assert.rejects(f.service.handle(f.req('communitySubmit',{previewId:changed.previewId},'update')),{code:'E_COMMUNITY_CHANGED'});
+ await assert.rejects(f.preview('listing',{state:'update'}),{code:'E_COMMUNITY_INPUT'});
+ const p2=await f.preview('listing',{state:'create',text:'补充说明'});
+ f.setSnapshot({appId:'app',commit:'b'.repeat(40)});await assert.rejects(f.service.handle(f.req('communitySubmit',{previewId:p2.previewId},'listing-changed')),{code:'E_COMMUNITY_CHANGED'});
  const withdrawn=await f.preview('listing',{state:'withdraw'});assert.doesNotMatch(withdrawn.body,/### 目标版本/);
 });
 test('tracked suggestions support confirmed replies and close with author checks',async t=>{

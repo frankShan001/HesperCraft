@@ -30,7 +30,7 @@ if(fs.existsSync(templates)) {
   assert.deepEqual(fs.readdirSync(templates),['ISSUE_TEMPLATE'],'E_REPOSITORY_METADATA');
   const forms=path.join(templates,'ISSUE_TEMPLATE');
   assert(fs.lstatSync(forms).isDirectory() && !fs.lstatSync(forms).isSymbolicLink(),'E_REPOSITORY_METADATA');
-  const names=new Set(['app-create.yml','app-update.yml','app-withdraw.yml','config.yml']);
+  const names=new Set(['app-create.yml','app-withdraw.yml','config.yml','feedback.yml']);
   for(const file of fs.readdirSync(forms,{withFileTypes:true}))assert(file.isFile() && names.has(file.name),'E_REPOSITORY_METADATA');
 }
 // These two management directories hold metadata (reports remain private), never maintained code,

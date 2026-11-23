@@ -106,7 +106,7 @@ export struct CommunityPage {
         this.afterIdle(() => this.loadRecords());
       }
       if (r.publication) {
-        this.publication = r.publication; this.listingAction = r.publication.listed ? 'update' : 'create';
+        this.publication = r.publication; this.listingAction = r.publication.listed ? 'withdraw' : 'create';
         this.afterIdle(() => this.loadRecords());
       }
       if (r.communityPreview) this.preview = r.communityPreview;
@@ -183,9 +183,9 @@ export struct CommunityPage {
               Text(this.publication.stale ? '目录暂时离线，当前显示缓存结果。' : this.publication.listed ? '已收录 · ' + this.publication.listedCommit.slice(0,12) : '尚未在公开目录中收录')
                 .fontSize(13).fontColor(this.theme.ink).id('publication-state')
             }
-            Select([{ value:'首次收录' },{ value:'更新收录' },{ value:'撤回收录' }]).selected(this.listingAction === 'update' ? 1 : this.listingAction === 'withdraw' ? 2 : 0)
-              .value(this.listingAction === 'update' ? '更新收录' : this.listingAction === 'withdraw' ? '撤回收录' : '首次收录')
-              .onSelect((index: number) => { this.listingAction = ['create','update','withdraw'][index]; this.preview = undefined; }).width('100%')
+            Select([{ value:'首次收录' },{ value:'撤回收录' }]).selected(this.listingAction === 'withdraw' ? 1 : 0)
+              .value(this.listingAction === 'withdraw' ? '撤回收录' : '首次收录')
+              .onSelect((index: number) => { this.listingAction = ['create','withdraw'][index]; this.preview = undefined; }).width('100%')
             this.field(this.body, '补充说明（可选）', (v: string) => { this.body = v; this.preview = undefined; }, 'publication-note')
             this.button('2. 预览收录申请', () => this.makePreview('listing'), 'publication-preview')
             Text('仓库、工程目录和固定版本会自动填写。提交申请后，可在下方查询进度；公开目录收录后才会显示“已收录”。').fontSize(12).fontColor(this.theme.secondary)

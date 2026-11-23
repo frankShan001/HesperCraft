@@ -32,7 +32,6 @@ export function communityState(record: CommunityRecord): string {
     if (record.result?.reviewState === 'needs_information') return '需补充 · 请查看回复';
     if (record.result?.state === 'closed') return '申请已结束 · 请查看回复';
     if (record.result?.state !== 'open') return '申请已提交';
-    if (record.listingAction === 'update') return '更新申请已提交 · 待处理';
     if (record.listingAction === 'withdraw') return '撤回申请已提交 · 待处理';
     return '收录申请已提交 · 待处理';
   }

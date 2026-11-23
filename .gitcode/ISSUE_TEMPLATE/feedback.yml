@@ -1,0 +1,38 @@
+name: 问题与建议
+description: 向长庚开物项目反馈缺陷、提出功能建议或咨询部署文档问题
+title: "[反馈] "
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: 反馈类型
+      default: 0
+      options:
+        - 功能建议
+        - 缺陷报告
+        - 部署与文档问题
+        - 其他
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版本或提交号
+      description: 可选。反馈缺陷或部署问题时，可附上客户端版本、发布标签或 git rev-parse HEAD
+      placeholder: 例如 v2.2.7 或 commit SHA
+    validations:
+      required: false
+  - type: textarea
+    id: detail
+    attributes:
+      label: 问题描述与建议内容
+      description: 请说明使用场景、复现步骤、预期效果或改进想法。切勿粘贴真实服务器 IP、密码、令牌、私钥或完整签名材料。
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充信息
+      description: 可选。例如服务器系统版本、HarmonyOS 版本或脱敏后的报错信息。
+    validations:
+      required: false

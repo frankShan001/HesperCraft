@@ -1,18 +1,13 @@
 {
   "version": 1,
   "files": 867,
-  "sourceSHA": "e94a2738ef10881778002dab55179fe02de6bb0f96f46d3aad0268a031712f2a",
-  "bytes": 24603097,
+  "sourceSHA": "f5d57c0a04808ca2d55633048bb29cbf154dbb6091027644e8dc4e720d68b005",
+  "bytes": 24602879,
   "entries": [
     {
       "path": ".gitcode/ISSUE_TEMPLATE/app-create.yml",
       "bytes": 987,
       "sha256": "4794336d4c9ac427a94cc7674376ab29f8c8f6ab358af96c5abf00f4c2d55090"
-    },
-    {
-      "path": ".gitcode/ISSUE_TEMPLATE/app-update.yml",
-      "bytes": 1023,
-      "sha256": "7b9aedc82502653ad8b2d9183e68675af9763b0426052bca74103093dd93b3a2"
     },
     {
       "path": ".gitcode/ISSUE_TEMPLATE/app-withdraw.yml",
@@ -23,6 +18,11 @@
       "path": ".gitcode/ISSUE_TEMPLATE/config.yml",
       "bytes": 28,
       "sha256": "1f103c6a9dd07cd13a9a6f17ace6b813f47747eb9cb7e00488cb2073caaf91bb"
+    },
+    {
+      "path": ".gitcode/ISSUE_TEMPLATE/feedback.yml",
+      "bytes": 1193,
+      "sha256": "d02e98dc9b294964489ffe240a81b2a2c71520bab3c04636429bc66c8f75db2a"
     },
     {
       "path": ".gitignore",
@@ -46,8 +46,8 @@
     },
     {
       "path": "apps/README.md",
-      "bytes": 929,
-      "sha256": "48a3411fbc670d61ddc6f9e5a13b6ea061a8adaab33eafd8c4c90ed2ce25189d"
+      "bytes": 914,
+      "sha256": "029204f515a62c175cf0a17b7453c2311b9124702142b7be36ab71532dbda191"
     },
     {
       "path": "apps/catalog.json",
@@ -76,13 +76,13 @@
     },
     {
       "path": "docs/README.md",
-      "bytes": 4830,
-      "sha256": "dd48a56e10bb3c648ca303eec33ea0569d8f28fb57af8c14466af37ce81c749b"
+      "bytes": 4815,
+      "sha256": "d5a32be571c7f6c544a743285f6cd776e27bc46ad8f6220150a1a4b7c63e8cfe"
     },
     {
       "path": "docs/app-submission.md",
-      "bytes": 5846,
-      "sha256": "109e1e27143f3148998ef77767ee6f6d70178b6f9697dabfc4e089984e2a9bf6"
+      "bytes": 5716,
+      "sha256": "05810b93c6f2414b9223d3f13897734654879d1d3a71764200a86ed552591768"
     },
     {
       "path": "docs/assets/node-console/ai-status-retry.png",
@@ -296,8 +296,8 @@
     },
     {
       "path": "docs/external-projects.md",
-      "bytes": 7348,
-      "sha256": "bd3404bbadc76921196a4dbf896f093dc8685258badf757f35816e4473037f1a"
+      "bytes": 7339,
+      "sha256": "e2b64b628173c695407b08718d8c65b5f1a69c30cab16243f7a4fc2d4286f2b1"
     },
     {
       "path": "docs/linux-operations.md",
@@ -311,8 +311,8 @@
     },
     {
       "path": "docs/overview.md",
-      "bytes": 5214,
-      "sha256": "921f6aab4a865551f5b3a8eae64dcf1bac9151f65352b4c12175a629f2b0a422"
+      "bytes": 5251,
+      "sha256": "51ab73fb6617777b53283764b49a30824ffa5fa44991b284eea723e990885c3e"
     },
     {
       "path": "docs/setup-windows.md",
@@ -321,8 +321,8 @@
     },
     {
       "path": "docs/user-guide.md",
-      "bytes": 7603,
-      "sha256": "8cb61a766c4fab1a158d546781594333b1aec75a73fb60aa04f46ef0576a38ca"
+      "bytes": 7600,
+      "sha256": "81ce8306919ef59d5908311fc38b802aff56123f4fbd1d53b413780abb543262"
     },
     {
       "path": "docs/workshop-console.md",
@@ -1551,8 +1551,8 @@
     },
     {
       "path": "src/public/courier/entry/src/main/ets/components/repository/CommunityPage.ets",
-      "bytes": 21222,
-      "sha256": "6dddb8ee6aded390f33e2cc5112690ef2da3629dee327b8c8769cef2ea8e0ee7"
+      "bytes": 21101,
+      "sha256": "671ff5a5afce35749acbd4eba11d7b98383df46525a5f80beb002d30f99e356b"
     },
     {
       "path": "src/public/courier/entry/src/main/ets/components/repository/RepositoryPage.ets",
@@ -1731,8 +1731,8 @@
     },
     {
       "path": "src/public/courier/entry/src/main/ets/model/RepositoryCommunity.ts",
-      "bytes": 4631,
-      "sha256": "3c75649eae7e59adea3caa59d6e7c6c4741d3db60c825c3f55487af39d87a0d7"
+      "bytes": 4542,
+      "sha256": "e3279ab29cb9e103f78b6f28b579c3e007bf30684056bd25a4d739a370adec68"
     },
     {
       "path": "src/public/courier/entry/src/main/ets/model/RequestOutbox.ts",
@@ -3156,8 +3156,8 @@
     },
     {
       "path": "src/public/devtools/release/public-files.json",
-      "bytes": 52701,
-      "sha256": "f80a0f15e6f4ed03e71da5ce448fd5968309f4f47fc0b0328a7575c4cb78d4e5"
+      "bytes": 52699,
+      "sha256": "03a03cecd717ee2d3334a14ba3b9d87d4965091cf090d8856a052e84e2790363"
     },
     {
       "path": "src/public/devtools/requirements-assets.txt",
@@ -3181,8 +3181,8 @@
     },
     {
       "path": "src/public/devtools/scripts/check-layout.js",
-      "bytes": 6767,
-      "sha256": "1e0747976fe7f20da2da98016e20c1874dd9c044ceedcc30a6829ab079b3c676"
+      "bytes": 6765,
+      "sha256": "8e23185215690074e9c5f399e483c8bb5ad2ad70af9f719ee2974a7264ea6172"
     },
     {
       "path": "src/public/devtools/scripts/codebuddy-ssh-provider.py",
@@ -3216,8 +3216,8 @@
     },
     {
       "path": "src/public/devtools/scripts/guides/user-guide.json",
-      "bytes": 8611,
-      "sha256": "5a4e4be606a62c2d1b8fe0379b8c14070fb53aa45d7e323bf217a6049d300b84"
+      "bytes": 8608,
+      "sha256": "2e8ac2fa838f6dbe1b51d1e7f47f082bf57ee5682d0a4d429f638d441f2fb37f"
     },
     {
       "path": "src/public/devtools/scripts/lan-phone-probe.cjs",
@@ -3881,8 +3881,8 @@
     },
     {
       "path": "src/public/foreman/src/repository-community.js",
-      "bytes": 19724,
-      "sha256": "1ae18c1202e8b212d83d6a10cba4c23bd71176f80bc71731dcf0f9e4aef727d6"
+      "bytes": 19693,
+      "sha256": "03980d3546d6912e62aedaea17b220344a0dda628a1f05cfb4f39e99c6de9796"
     },
     {
       "path": "src/public/foreman/src/repository-provider.js",
@@ -4196,8 +4196,8 @@
     },
     {
       "path": "src/public/foreman/tests/repository-community.test.cjs",
-      "bytes": 15542,
-      "sha256": "0f43d4459324550ce916757b2d575e878ebe0c31eb2c12130e3faf4ab7c25ed7"
+      "bytes": 15537,
+      "sha256": "e4a7d1f88f6260d57bdde335ff5a3900bb8255a8f282c59f1777a51d1ab10d75"
     },
     {
       "path": "src/public/foreman/tests/repository-service.test.cjs",

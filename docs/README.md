@@ -35,7 +35,7 @@
 | 文档 | 适用人群 | 核心内容 |
 | :--- | :--- | :--- |
 | **[workshop-console.md](workshop-console.md)** | 工作室管理员 | **工作室管理台与离线通知**：管理台各页面说明、统一模型服务、华为云码道（CodeArts）配置，以及华为 Push 测试通知开通。 |
-| **[app-submission.md](app-submission.md)** | 作品作者 | **作品发布与目录收录指南**：首次收录、更新收录与撤回收录的申请步骤，以及公开目录 `apps/catalog.json` 的读取与缓存机制。 |
+| **[app-submission.md](app-submission.md)** | 作品作者 | **作品发布与目录收录指南**：首次收录与撤回收录的申请步骤，以及公开目录 `apps/catalog.json` 的读取与缓存机制。 |
 | **[linux-operations.md](linux-operations.md)** | Linux 运维与离线环境 | **Linux 工作室底层安装、AI 容器与 CLI 参考**：制包、离线安装、受控升级、AI 容器镜像（OCI）及 21 款云端 CLI 支持边界。 |
 | **[development.md](development.md)** | 项目贡献者 | **本地开发、工作区配置与开源发布规范**：工作区检查、独立运行目录客户端、环境变量、公开清单导出与安全反馈规范。 |
 

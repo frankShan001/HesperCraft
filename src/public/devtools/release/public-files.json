@@ -2,9 +2,9 @@
   "version": 1,
   "files": [
     ".gitcode/ISSUE_TEMPLATE/app-create.yml",
-    ".gitcode/ISSUE_TEMPLATE/app-update.yml",
     ".gitcode/ISSUE_TEMPLATE/app-withdraw.yml",
     ".gitcode/ISSUE_TEMPLATE/config.yml",
+    ".gitcode/ISSUE_TEMPLATE/feedback.yml",
     ".gitignore",
     "AGENTS.md",
     "LICENSE",

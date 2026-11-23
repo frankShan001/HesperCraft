@@ -79,11 +79,11 @@ class RepositoryCommunity {
    if(action==='close'&&(item.authorId!==who.id||item.state!=='open'))throw fail('E_COMMUNITY_PERMISSION');
    title=item.title;extra={number:item.number,parentId:job.id};
   }else if(action==='listing'){
-   if(!['create','update','withdraw'].includes(a.state))throw fail('E_COMMUNITY_INPUT');
+   if(!['create','withdraw'].includes(a.state))throw fail('E_COMMUNITY_INPUT');
    const p=await this.publicationTarget(req,a.state!=='withdraw');ctx=p.ctx;sourceKey=p.repositoryUrl;appId=a.appId;repository=await this.provider.get({...ctx,repositoryId:undefined},'shansjl/HesperCraft');
    const [account,source]=await Promise.all([this.provider.identity(ctx),this.provider.get(ctx,p.binding.fullName)]);
    if(source.fullName.split('/')[0]!==account.login&&source.permissions?.push!==true&&source.permissions?.admin!==true)throw fail('E_COMMUNITY_PERMISSION');
-   const label={create:'首次收录',update:'更新收录',withdraw:'撤回收录'}[a.state];
+   const label={create:'首次收录',withdraw:'撤回收录'}[a.state];
    title='['+label+'] '+p.app.name;
    body='### 申请类型\n\n'+label+'\n\n### 源码仓库\n\n'+p.repositoryUrl+'\n\n### 工程目录\n\n'+(p.subPath||'.')+(a.state==='withdraw'?'':'\n\n### 目标版本\n\n'+p.commit)+'\n\n### 补充说明\n\n'+(typeof a.text==='string'?a.text.trim().slice(0,4000):'由长庚开物客户端提交');
    extra={listingAction:a.state,publication:p.snapshot};
