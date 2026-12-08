@@ -1,0 +1,44 @@
+name: App Submission (Initial)
+description: Submit an open-source HarmonyOS app or Atomic Service for catalog listing
+title: "[App Submission] "
+body:
+  - type: dropdown
+    id: action
+    attributes:
+      label: Request Type
+      default: 0
+      options:
+        - Initial Submission (首次收录)
+    validations:
+      required: true
+  - type: input
+    id: repository
+    attributes:
+      label: Source Repository
+      description: Public HTTPS Git repository URL (do not include credentials or tokens)
+      placeholder: https://github.com/owner/repo or https://gitcode.com/owner/repo
+    validations:
+      required: true
+  - type: input
+    id: subpath
+    attributes:
+      label: Project Subdirectory
+      description: Enter . for repository root (leave blank for single-project repos); specify a relative path such as apps/timer for multi-project repos
+      placeholder: . or apps/timer
+    validations:
+      required: false
+  - type: input
+    id: ref
+    attributes:
+      label: Target Revision
+      description: Release tag, commit SHA, or Git ref to pin for inspection
+      placeholder: v1.0.0 or full commit SHA
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Additional Notes
+      description: Optional highlights, usage notes, or hardware requirements
+    validations:
+      required: false

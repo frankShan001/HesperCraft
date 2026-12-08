@@ -7,6 +7,10 @@
 <p align="center">把编译与签名放上云端工作室，在鸿蒙真机上随时随地发现、创作并安装开源应用。</p>
 
 <p align="center">
+  <a href="README.en.md">English</a> · <strong>简体中文</strong>
+</p>
+
+<p align="center">
   <a href="apps/catalog.json"><img src="docs/assets/readme/browse.svg" alt="浏览作品目录"></a>
   <a href="docs/local-ai-setup.md"><img src="docs/assets/readme/deploy.svg" alt="服务器 AI 部署"></a>
   <a href="docs/user-guide.md"><img src="docs/assets/readme/guide.svg" alt="手机使用指南"></a>

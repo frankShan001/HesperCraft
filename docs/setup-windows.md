@@ -1,5 +1,7 @@
 # Windows 图形安装助手部署指南
 
+<p><strong>简体中文</strong> · <a href="en/setup-windows.md">English</a></p>
+
 > [!NOTE]
 > **适用场景**：习惯图形界面的 Windows 用户，不想手动敲 SSH 命令或用 SCP 上传编译工具包。  
 > 本文只负责**第一步：把工作室安装到你的 Linux 云服务器并拿到管理台地址**；安装完成后，统一进入 [初始化与手机接入指南](workshop-setup.md#2-登录管理台与六步向导)。

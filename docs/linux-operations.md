@@ -1,5 +1,7 @@
 # Linux 工作室底层安装、AI 容器与 CLI 参考
 
+<p><strong>简体中文</strong> · <a href="en/linux-operations.md">English</a></p>
+
 > [!NOTE]
 > **面向进阶运维与离线环境**  
 > 如果你是从零搭建个人工作室，推荐优先使用 [首次部署与手机接入指南](workshop-setup.md) 或 [服务器 AI 部署指南](local-ai-setup.md)。本文汇总底层制包、离线安装、受控升级、AI 容器镜像（OCI）以及 21 款云端 CLI 的安装来源与支持边界。

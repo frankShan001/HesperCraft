@@ -1,5 +1,7 @@
 # 项目文档导航
 
+<p><strong>简体中文</strong> · <a href="en/README.md">English</a></p>
+
 > [!NOTE]
 > 长庚开物（HesperCraft）的文档按使用场景整理为 **11 篇核心指南**，覆盖从零部署、手机日常体验、AI 连续创作、作品收录到源码开发的完整链路。
 >

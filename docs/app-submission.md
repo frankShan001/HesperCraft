@@ -1,5 +1,7 @@
 # 作品发布与目录收录指南
 
+<p><strong>简体中文</strong> · <a href="en/app-submission.md">English</a></p>
+
 > [!NOTE]
 > **收录申请入口已开放**  
 > 你可以直接在手机客户端 **`我的应用 → 应用详情 → 发布与收录`** 中发起，也可以前往 [HesperCraft Issue 页面](https://gitcode.com/shansjl/HesperCraft/issues) 选择对应表单提交。  

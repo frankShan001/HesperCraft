@@ -5,7 +5,7 @@ const { spawnSync } = require('child_process');
 
 const root = path.resolve(__dirname, '../../../..');
 const source = path.join(root, 'src');
-const rootNames = new Set(['src', 'apps', 'reports', 'planning', 'docs', 'promotion', 'local', 'README.md', 'LICENSE', 'PUBLIC-MANIFEST.json', 'AGENTS.md', '.gitignore', '.git', '.gitcode', '.codegraph']);
+const rootNames = new Set(['src', 'apps', 'reports', 'planning', 'docs', 'promotion', 'local', 'README.md', 'README.en.md', 'LICENSE', 'PUBLIC-MANIFEST.json', 'AGENTS.md', '.gitignore', '.git', '.gitcode', '.github', '.codegraph']);
 const modules = new Set(['courier', 'relay', 'foreman', 'delivery', 'devtools', 'examples', 'catalog', 'control-plane']);
 const generated = new Set(['build', 'dist', '.hvigor', '.idea', 'oh_modules', 'node_modules', '__pycache__', '.venv']);
 const code = new Set(['.js', '.cjs', '.mjs', '.ts', '.ets', '.py', '.ps1', '.sh', '.bat', '.html', '.css', '.scss', '.jsx', '.tsx', '.vue', '.svelte', '.c', '.h', '.cpp', '.rs']);
@@ -24,14 +24,16 @@ function walk(directory) {
 }
 
 for (const name of fs.readdirSync(root)) assert(rootNames.has(name), `E_ROOT_LAYOUT: unexpected root entry ${name}`);
-const templates = path.join(root,'.gitcode');
-if(fs.existsSync(templates)) {
-  assert(!fs.lstatSync(templates).isSymbolicLink() && fs.lstatSync(templates).isDirectory(),'E_REPOSITORY_METADATA');
-  assert.deepEqual(fs.readdirSync(templates),['ISSUE_TEMPLATE'],'E_REPOSITORY_METADATA');
-  const forms=path.join(templates,'ISSUE_TEMPLATE');
-  assert(fs.lstatSync(forms).isDirectory() && !fs.lstatSync(forms).isSymbolicLink(),'E_REPOSITORY_METADATA');
-  const names=new Set(['app-create.yml','app-withdraw.yml','config.yml','feedback.yml']);
-  for(const file of fs.readdirSync(forms,{withFileTypes:true}))assert(file.isFile() && names.has(file.name),'E_REPOSITORY_METADATA');
+for (const metaDir of ['.gitcode', '.github']) {
+  const templates = path.join(root, metaDir);
+  if (fs.existsSync(templates)) {
+    assert(!fs.lstatSync(templates).isSymbolicLink() && fs.lstatSync(templates).isDirectory(),'E_REPOSITORY_METADATA');
+    assert.deepEqual(fs.readdirSync(templates),['ISSUE_TEMPLATE'],'E_REPOSITORY_METADATA');
+    const forms=path.join(templates,'ISSUE_TEMPLATE');
+    assert(fs.lstatSync(forms).isDirectory() && !fs.lstatSync(forms).isSymbolicLink(),'E_REPOSITORY_METADATA');
+    const names=new Set(['app-create.yml','app-withdraw.yml','config.yml','feedback.yml']);
+    for(const file of fs.readdirSync(forms,{withFileTypes:true}))assert(file.isFile() && names.has(file.name),'E_REPOSITORY_METADATA');
+  }
 }
 // These two management directories hold metadata (reports remain private), never maintained code,
 // build configuration, hooks, nested workspaces or symbolic links.

@@ -1,5 +1,7 @@
 # 工厂助手：连续对话与多工程隔离
 
+<p><strong>简体中文</strong> · <a href="en/assistant-guide.md">English</a></p>
+
 > **`操作位置`**　📱 鸿蒙手机 → `快递员 → 工厂助手`
 
 > [!NOTE]

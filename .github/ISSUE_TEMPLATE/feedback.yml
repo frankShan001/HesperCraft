@@ -1,0 +1,38 @@
+name: Feedback & Issues
+description: Report a bug, suggest a feature, or ask about HesperCraft deployment and documentation
+title: "[Feedback] "
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      default: 0
+      options:
+        - Feature Request
+        - Bug Report
+        - Deployment & Documentation
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or Commit SHA
+      description: Optional client version, release tag, or output of git rev-parse HEAD
+      placeholder: e.g. v2.2.7 or commit SHA
+    validations:
+      required: false
+  - type: textarea
+    id: detail
+    attributes:
+      label: Description
+      description: Describe your use case, reproduction steps, expected behavior, or suggestion. Never paste real server IPs, passwords, tokens, private keys, or signing materials.
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Environment & Additional Context
+      description: Optional OS version, HarmonyOS version, or sanitized error codes/logs
+    validations:
+      required: false

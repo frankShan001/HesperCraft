@@ -1,0 +1,35 @@
+name: App Withdrawal
+description: Request removal of a previously listed project from the public catalog
+title: "[App Withdrawal] "
+body:
+  - type: dropdown
+    id: action
+    attributes:
+      label: Request Type
+      default: 0
+      options:
+        - Withdraw Listing (撤回收录)
+    validations:
+      required: true
+  - type: input
+    id: repository
+    attributes:
+      label: Source Repository
+      description: Public HTTPS Git repository URL of the listed project
+    validations:
+      required: true
+  - type: input
+    id: subpath
+    attributes:
+      label: Project Subdirectory
+      description: Enter . for repository root (leave blank for single-project repos); specify the relative path such as apps/timer for multi-project repos
+      placeholder: . or apps/timer
+    validations:
+      required: false
+  - type: textarea
+    id: notes
+    attributes:
+      label: Additional Notes
+      description: Optional reason or notes for withdrawal
+    validations:
+      required: false
